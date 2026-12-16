@@ -396,7 +396,7 @@ export function DemoExperience() {
               variant="outline"
               className="h-14 w-full justify-start"
               onClick={() => {
-                            go("agenda");
+                go("agenda");
               }}
             >
               <CarFront size={20} /> Receber veículo
@@ -421,10 +421,20 @@ export function DemoExperience() {
         {(screen === "agenda" || screen === "operation") && (
           <section className="space-y-4">
             <div className="grid grid-cols-2 gap-2">
-              <Button variant={screen === "operation" ? "outline" : "default"} onClick={() => { go("agenda"); }}>
+              <Button
+                variant={screen === "operation" ? "outline" : "default"}
+                onClick={() => {
+                  go("agenda");
+                }}
+              >
                 Agenda
               </Button>
-              <Button variant={screen === "operation" ? "default" : "outline"} onClick={() => { go("operation"); }}>
+              <Button
+                variant={screen === "operation" ? "default" : "outline"}
+                onClick={() => {
+                  go("operation");
+                }}
+              >
                 Em operação
               </Button>
             </div>
