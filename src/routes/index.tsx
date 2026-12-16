@@ -9,6 +9,7 @@ import { MerchantHome } from "@/features/home/components/merchant-home";
 import { AuthGate } from "@/features/auth/components/auth-gate";
 import { Button } from "@/components/ui/button";
 import { SalePanel } from "@/features/sales/components/sale-panel";
+import { FinancePanel } from "@/features/finance/components/finance-panel";
 import { CustomerPanel } from "@/features/customers/components/customer-panel";
 import { AgendaPanel } from "@/features/agenda/components/agenda-panel";
 import { loadAgendaDay, loadOperationQueue } from "@/features/agenda/application/agenda-actions";
@@ -208,6 +209,8 @@ function MerchantPreview({
           saleId={checkoutOrderId ? linkedSaleId : standaloneSaleId}
           onSaleId={checkoutOrderId ? setLinkedSaleId : setStandaloneSaleId}
         />
+      ) : section === "finance" && role === "owner" ? (
+        <FinancePanel key={tenantId} tenantId={tenantId} />
       ) : section === "customers" ? (
         <CustomerPanel key={tenantId} tenantId={tenantId} />
       ) : section === "agenda" || section === "operation" ? (
@@ -280,9 +283,7 @@ function MerchantPreview({
           )}
           <FeedbackState
             kind="empty"
-            title={
-              section === "finance" ? "Financeiro em desenvolvimento" : "Módulo em desenvolvimento"
-            }
+            title="Módulo em desenvolvimento"
             description="Este módulo ainda está em desenvolvimento."
           />
           {section === "more" && (
