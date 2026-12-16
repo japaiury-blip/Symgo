@@ -67,3 +67,6 @@ Migration 20261216140659_multi_service_reservations aplicada/versionada. SQL D01
 
 ## D024
 Leia TRACKING.md. Migration 20261216141631_individual_tracking_links aplicada e versionada, teste SQL aprovado. D023 CI estrito aprovado. Código tracking, QR local e WhatsApp manual; CI 0b93c008e65f91f63fcbaf4814626163dc0238c2 a verificar/restaurar frozen/strict. Tracking flag desligada; rate limit, logs/HTTP, scanner e dispositivo ainda pendentes. Próxima fatia: fechar gates e venda/comanda/caixa.
+
+## D025
+Leia SALES.md e TRACKING.md. D024 CI 49818961360 aprovado (41 testes); QR reintroduzido, lock ainda pendente. D025 migration 20261216143446 aplicada/versionada, SQL PASS e tipos gerados; UI/API checkout e demo. CI 0580d9987ba037b741ca834ccee923c832612c00 a verificar e restaurar frozen/strict, não deixar manifest/lock divergentes. Não ativar flags nem publicar. Próximo: completar validação, lista de vendas, estornos/permissões UI e caixa.
