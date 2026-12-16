@@ -12,6 +12,7 @@ import {
   newTrackingToken,
   hashTrackingToken,
 } from "@/features/tracking/application/tracking-crypto.server";
+import { saleAccessInput, createSaleInput, readSaleInput, paymentInput, saleProjection, saleCatalog, type SaleProjection, type SaleCatalog } from "@/features/sales/domain/sale-input";
 import type { Database } from "@/lib/database.types";
 import {
   createAuthClient,
@@ -479,4 +480,66 @@ export const readTrackingLink = createServerFn({ method: "POST" })
     } catch {
       return { ok: false, message: invalid };
     }
+  });
+
+async function salesContext(tenantId: string) {
+  if (process.env["SYMGO_SALES_ENABLED"] !== "true") throw new Error("Sales disabled");
+  const context = await staffContext(tenantId);
+  const member = await context.client.from("tenant_memberships").select("role,can_receive_payments").eq("tenant_id", tenantId).eq("user_id", context.userId).eq("status", "active").single();
+  if (member.error || (member.data.role !== "owner" && !member.data.can_receive_payments)) throw new Error("Sales unauthorized");
+  return context;
+}
+
+export const loadSaleCatalog = createServerFn({ method: "POST" })
+  .inputValidator(saleAccessInput)
+  .handler(async ({ data }): Promise<Result<SaleCatalog>> => {
+    try {
+      const { client } = await salesContext(data.tenantId);
+      const result = await client.from("services").select("id,name,price_cents").eq("tenant_id", data.tenantId).eq("active", true).order("name").limit(200);
+      const parsed = saleCatalog.safeParse(result.data);
+      return result.error || !parsed.success ? { ok: false, message: unavailable } : { ok: true, value: parsed.data };
+    } catch { return { ok: false, message: "Vendas indisponíveis ou acesso não autorizado." }; }
+  });
+
+export const createSale = createServerFn({ method: "POST" })
+  .inputValidator(createSaleInput)
+  .handler(async ({ data }): Promise<Result<string>> => {
+    try {
+      const { server, userId } = await salesContext(data.tenantId);
+      const result = await server.rpc("create_service_sale", {
+        p_user_id: userId, p_tenant_id: data.tenantId, p_request_id: data.requestId,
+        ...(data.source === "order" ? { p_work_order_id: data.orderId } : { p_service_ids: data.serviceIds }),
+      });
+      return result.error || !result.data ? { ok: false, message: unavailable } : { ok: true, value: result.data };
+    } catch { return { ok: false, message: unavailable }; }
+  });
+
+export const readSale = createServerFn({ method: "POST" })
+  .inputValidator(readSaleInput)
+  .handler(async ({ data }): Promise<Result<SaleProjection | null>> => {
+    try {
+      const { server, userId } = await salesContext(data.tenantId);
+      const result = await server.rpc("read_service_sale", {
+        p_user_id: userId, p_tenant_id: data.tenantId,
+        ...(data.source === "order" ? { p_work_order_id: data.orderId } : { p_sale_id: data.saleId }),
+      });
+      if (result.error) return { ok: false, message: unavailable };
+      if (result.data === null) return { ok: true, value: null };
+      const parsed = saleProjection.safeParse(result.data);
+      return parsed.success ? { ok: true, value: parsed.data } : { ok: false, message: unavailable };
+    } catch { return { ok: false, message: "Vendas indisponíveis ou acesso não autorizado." }; }
+  });
+
+export const recordSalePayment = createServerFn({ method: "POST" })
+  .inputValidator(paymentInput)
+  .handler(async ({ data }): Promise<Result<string>> => {
+    try {
+      const { server, userId } = await salesContext(data.tenantId);
+      const result = await server.rpc("record_manual_payment", {
+        p_user_id: userId, p_tenant_id: data.tenantId, p_sale_id: data.saleId,
+        p_request_id: data.requestId, p_method: data.method, p_amount_cents: data.amountCents,
+      });
+      if (result.error?.code === "23514") return { ok: false, message: "Confira o saldo em aberto e atualize a comanda." };
+      return result.error || !result.data ? { ok: false, message: unavailable } : { ok: true, value: result.data };
+    } catch { return { ok: false, message: unavailable }; }
   });
