@@ -245,7 +245,16 @@ export function AuthGate({
       (selected.role === "owner" || selected.role === "manager")
     ) {
       return (
-        <ConnectSetup key={selected.id} tenantId={selected.id} name={selected.name} slug={selected.slug} busy={busy} error={error} onSubmit={saveConnect} onSignOut={signOut} />
+        <ConnectSetup
+          key={selected.id}
+          tenantId={selected.id}
+          name={selected.name}
+          slug={selected.slug}
+          busy={busy}
+          error={error}
+          onSubmit={saveConnect}
+          onSignOut={signOut}
+        />
       );
     }
     return children(selected, signOut, busy, error);
