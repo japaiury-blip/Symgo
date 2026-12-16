@@ -1,6 +1,6 @@
 # Contrato obrigatório de engenharia — Symgo
 
-Leia primeiro docs/START-HERE.md, docs/PRODUCT.md, docs/SCREEN-MAP.md, docs/DESIGN-SYSTEM.md, docs/ARCHITECTURE.md, docs/SECURITY.md, docs/ROADMAP.md, docs/PWA.md, docs/ONBOARDING.md, docs/BASELINE-AUDIT.md e o final de docs/DECISIONS.md. GitHub é a fonte oficial; não invente estado a partir de conversas antigas.
+Leia primeiro docs/START-HERE.md, docs/HYBRID-PRODUCT.md (contrato vigente D020), docs/PRODUCT.md, docs/SCREEN-MAP.md, docs/DESIGN-SYSTEM.md, docs/ARCHITECTURE.md, docs/SECURITY.md, docs/ROADMAP.md, docs/PWA.md, docs/ONBOARDING.md, docs/BASELINE-AUDIT.md e o final de docs/DECISIONS.md. GitHub é a fonte oficial; não invente estado a partir de conversas antigas.
 
 ## Restrições do proprietário (15/12/2026)
 - ZERO créditos Lovable, em qualquer momento. Proibidos prompts, agentes, build por IA, Cloud/AI e operações que consumam créditos. Sincronização GitHub e publicação direta sem agente estão autorizadas pelo proprietário somente quando gratuitas e após gates; confirmar custo e versão antes de publicar. Não gerar imagens no chat.
