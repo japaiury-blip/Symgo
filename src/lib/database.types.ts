@@ -326,6 +326,71 @@ export type Database = {
           },
         ]
       }
+      finance_manual_entries: {
+        Row: {
+          actor_user_id: string
+          amount_cents: number
+          category: string
+          created_at: string
+          description: string
+          direction: string
+          entry_day: string
+          id: string
+          request_id: string
+          reversal_of: string | null
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id: string
+          amount_cents: number
+          category: string
+          created_at?: string
+          description: string
+          direction: string
+          entry_day: string
+          id?: string
+          request_id: string
+          reversal_of?: string | null
+          tenant_id: string
+        }
+        Update: {
+          actor_user_id?: string
+          amount_cents?: number
+          category?: string
+          created_at?: string
+          description?: string
+          direction?: string
+          entry_day?: string
+          id?: string
+          request_id?: string
+          reversal_of?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "finance_manual_entries_tenant_id_actor_user_id_fkey"
+            columns: ["tenant_id", "actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["tenant_id", "user_id"]
+          },
+          {
+            foreignKeyName: "finance_manual_entries_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "finance_manual_entries_tenant_id_reversal_of_fkey"
+            columns: ["tenant_id", "reversal_of"]
+            isOneToOne: true
+            referencedRelation: "finance_manual_entries"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       manual_payment_entries: {
         Row: {
           actor_user_id: string
@@ -955,6 +1020,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      add_finance_entry: {
+        Args: {
+          p_amount_cents: number
+          p_category: string
+          p_day: string
+          p_description: string
+          p_direction: string
+          p_request_id: string
+          p_tenant_id: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       attach_customer_vehicle: {
         Args: {
           p_customer_id: string
@@ -1057,6 +1135,15 @@ export type Database = {
         Args: { p_customer_id: string; p_tenant_id: string; p_user_id: string }
         Returns: Json
       }
+      read_finance_month: {
+        Args: {
+          p_month?: string
+          p_offset?: number
+          p_tenant_id: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       read_multi_service_slots: {
         Args: {
           p_day: string
@@ -1120,6 +1207,16 @@ export type Database = {
       require_sale_access: {
         Args: { p_owner_only?: boolean; p_tenant_id: string; p_user_id: string }
         Returns: undefined
+      }
+      reverse_finance_entry: {
+        Args: {
+          p_entry_id: string
+          p_reason: string
+          p_request_id: string
+          p_tenant_id: string
+          p_user_id: string
+        }
+        Returns: string
       }
       reverse_manual_payment: {
         Args: {
