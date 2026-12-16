@@ -7,41 +7,29 @@ export const demoServices = [
   { id: "interior", name: "Higienização interna", price_cents: 15000, duration_minutes: 90 },
 ];
 
-export const demoAppointments: AppointmentItem[] = [
-  {
-    id: "f0000000-0000-4000-8000-000000000011",
-    start: "2026-12-16T11:00:00Z",
-    end: "2026-12-16T12:00:00Z",
-    customer: "Cliente exemplo A",
-    vehicle: "Corolla",
-    plate: "DEM1A01",
-    service: "Lavagem premium",
-    price_cents: 8500,
+const examples = [
+  { vehicle: "Toyota Corolla", hour: 10, minute: 0, service: "Lavagem completa", state: "scheduled" },
+  { vehicle: "Honda Civic", hour: 8, minute: 0, service: "Lavagem completa", state: "ready" },
+  { vehicle: "Jeep Compass", hour: 9, minute: 0, service: "Lavagem premium", state: "in_service" },
+  { vehicle: "Fiat Strada", hour: 9, minute: 15, service: "Lavagem completa", state: "in_service" },
+  { vehicle: "Hyundai HB20", hour: 9, minute: 30, service: "Lavagem completa", state: "in_service" },
+  { vehicle: "VW Polo", hour: 8, minute: 30, service: "Lavagem completa", state: "ready" },
+  ...[11, 12, 13, 14, 15].map((hour) => ({ vehicle: "Veículo " + hour, hour, minute: 0, service: "Lavagem completa", state: "scheduled" as const })),
+  ...Array.from({ length: 7 }, (_, index) => ({ vehicle: "Veículo " + (index + 1), hour: 7 + Math.floor(index / 3), minute: (index % 3) * 15, service: "Lavagem completa", state: "delivered" as const })),
+] as const;
+
+export const demoAppointments: AppointmentItem[] = examples.map((item, index) => {
+  const start = new Date(Date.UTC(2026, 11, 16, item.hour + 3, item.minute));
+  return {
+    id: `f0000000-0000-4000-8000-${String(index + 11).padStart(12, "0")}`,
+    start: start.toISOString(),
+    end: new Date(start.getTime() + 45 * 60_000).toISOString(),
+    customer: "Cliente exemplo " + (index + 1),
+    vehicle: item.vehicle,
+    plate: "DEM1A" + String(index + 1).padStart(2, "0"),
+    service: item.service,
+    price_cents: item.service === "Lavagem premium" ? 8500 : 6000,
     status: "scheduled",
-    operation_status: "in_service",
-  },
-  {
-    id: "f0000000-0000-4000-8000-000000000012",
-    start: "2026-12-16T12:00:00Z",
-    end: "2026-12-16T12:45:00Z",
-    customer: "Cliente exemplo B",
-    vehicle: "Civic",
-    plate: "DEM1A02",
-    service: "Lavagem completa",
-    price_cents: 6000,
-    status: "scheduled",
-    operation_status: "received",
-  },
-  {
-    id: "f0000000-0000-4000-8000-000000000013",
-    start: "2026-12-16T13:00:00Z",
-    end: "2026-12-16T14:30:00Z",
-    customer: "Cliente exemplo C",
-    vehicle: "Compass",
-    plate: "DEM1A03",
-    service: "Higienização interna",
-    price_cents: 15000,
-    status: "scheduled",
-    operation_status: "ready",
-  },
-];
+    operation_status: item.state,
+  };
+});
