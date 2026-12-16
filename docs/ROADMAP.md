@@ -4,7 +4,7 @@ Pesos de escopo, não tempo. Fases só concluídas após definição de pronto d
 | Fase | Peso | Entrega / gate | Estado |
 |---|---:|---|---|
 | 1 Fundação | 7% | Repo, docs, tokens, shell, components, PWA base, CI, ambiente seguro | tokens/componentes/cache e PWA inicial; CI/build aprovados em 79ab602; teste dispositivo/SSR e wrapper pendentes |
-| 2 Auth e segurança | 10% | Auth, onboarding, memberships/RLS, seleção empresa, testes negativos | schema tenant inicial, 11 asserts SQL, SDK fixado e camada inicial Auth em código; CI integrado, configuração real e bootstrap pendentes |
+| 2 Auth e segurança | 10% | Auth, onboarding, memberships/RLS, seleção empresa, testes negativos | schema tenant, 23 verificações SQL, SDK fixado, Auth e primeiro bootstrap em código; CI integrado, host e demais passos onboarding pendentes |
 | 3 Cadastros | 8% | Cliente/veículo, serviços, equipe, horários/capacidade, dados reais | pendente |
 | 4 Agenda/operação | 13% | Reservas, fila, status, venda/pagamento, concorrência/idempotência | pendente |
 | 5 Connect | 13% | Perfil e blocos, agenda pública, tracking, ofertas, portfolio, orçamento, analytics | pendente |
@@ -28,3 +28,5 @@ D007: CI main 49688259687 verde; duas migrations Supabase aplicadas e versionada
 D008: proprietário aprovou a tela dark minimalista de autenticação. Componente, estilos e testes de apresentação adicionados na main; integração Auth/SDK, rotas, Google OAuth, políticas de senha e fluxos reais ainda pendentes. Apple posterior. Não marcar fase 2 concluída nem publicar prévia como login operacional.
 
 D009: CI da tela D008 aprovado após correção de formatação, dependências oficiais fixadas com lockfile, camada inicial Auth server-only ligada à tela. Ver AUTH.md. CI do código integrado ainda deve ser confirmado; flags desligadas por padrão; onboarding transacional e homologação pendentes. Fases completas permanecem 0% pelo gate integral.
+
+D010: bootstrap transacional aplicado e testado (12 assertions SQL, total 23 incluindo D007); UI primeira etapa e integração server-only implementadas, correções de TypeScript da D009. Validar novo CI, sessão real, configuração host e continuar horários/serviços/Connect. Ainda 0% de fases completamente homologadas pelo critério integral.
