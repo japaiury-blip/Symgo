@@ -31,6 +31,16 @@ import {
   financeMonth,
   type FinanceMonth,
 } from "@/features/finance/domain/finance-input";
+import {
+  stockListInput,
+  stockCreateInput,
+  stockMoveInput,
+  stockHistoryInput,
+  stockList,
+  stockHistory,
+  type StockList,
+  type StockHistory,
+} from "@/features/stock/domain/stock-input";
 import type { Database } from "@/lib/database.types";
 import {
   createAuthClient,
@@ -706,6 +716,97 @@ export const reverseFinanceEntry = createServerFn({ method: "POST" })
       return result.error || !result.data
         ? { ok: false, message: unavailable }
         : { ok: true, value: result.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const loadStockItems = createServerFn({ method: "POST" })
+  .inputValidator(stockListInput)
+  .handler(async ({ data }): Promise<Result<StockList>> => {
+    try {
+      const { server, userId, isOwner } = await salesContext(data.tenantId);
+      if (!isOwner) return { ok: false, message: "Acesso não autorizado." };
+      const result = await server.rpc("read_stock_items", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_offset: data.offset,
+      });
+      const parsed = stockList.safeParse(result.data);
+      return result.error || !parsed.success
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: parsed.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const createStockItem = createServerFn({ method: "POST" })
+  .inputValidator(stockCreateInput)
+  .handler(async ({ data }): Promise<Result<string>> => {
+    try {
+      const { server, userId, isOwner } = await salesContext(data.tenantId);
+      if (!isOwner) return { ok: false, message: "Acesso não autorizado." };
+      const result = await server.rpc("create_stock_item", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_request_id: data.requestId,
+        p_name: data.name,
+        p_purpose: data.purpose,
+        p_unit: data.unit,
+        p_minimum_qty: data.minimumQty,
+        ...(data.priceCents !== undefined ? { p_sale_price_cents: data.priceCents } : {}),
+      });
+      if (result.error?.code === "23505")
+        return { ok: false, message: "Já existe um item com esse nome." };
+      return result.error || !result.data
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: result.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const moveStockItem = createServerFn({ method: "POST" })
+  .inputValidator(stockMoveInput)
+  .handler(async ({ data }): Promise<Result<string>> => {
+    try {
+      const { server, userId, isOwner } = await salesContext(data.tenantId);
+      if (!isOwner) return { ok: false, message: "Acesso não autorizado." };
+      const result = await server.rpc("move_stock_item", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_request_id: data.requestId,
+        p_item_id: data.itemId,
+        p_delta_qty: data.delta,
+        p_reason: data.reason,
+      });
+      if (result.error?.code === "23514")
+        return { ok: false, message: "Quantidade incompatível com o saldo disponível." };
+      return result.error || !result.data
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: result.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const loadStockHistory = createServerFn({ method: "POST" })
+  .inputValidator(stockHistoryInput)
+  .handler(async ({ data }): Promise<Result<StockHistory>> => {
+    try {
+      const { server, userId, isOwner } = await salesContext(data.tenantId);
+      if (!isOwner) return { ok: false, message: "Acesso não autorizado." };
+      const result = await server.rpc("read_stock_movements", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_item_id: data.itemId,
+        p_offset: data.offset,
+      });
+      const parsed = stockHistory.safeParse(result.data);
+      return result.error || !parsed.success
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: parsed.data };
     } catch {
       return { ok: false, message: unavailable };
     }
