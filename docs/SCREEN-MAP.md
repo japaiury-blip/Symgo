@@ -93,3 +93,6 @@ Login dark contínuo, formas orgânicas no topo, marca central, título único, 
 
 ## D017 — revisão de navegação aprovada
 Cabeçalho merchant com saudação na Home ou título nas demais páginas; sem nome do app. Cápsula inferior preta Início/Agenda/Evolução/Mais; + circular à direita, ação Registrar, sem rótulo visível. Home com banner faturamento orgânico, glass, eye toggle, quatro atalhos e Ativar hoje. Preview implementado; menu de registro encaminha ações disponíveis, venda ainda indisponível e clientes ainda em revisão. Não declarar funções comerciais prontas.
+
+## D019 — substitui D017 na Home
+Início/Agenda/Operação/Mais; + separado. Home operacional comum, atalhos Venda/Agenda/Clientes/Operação, Próximas atividades e Ativar hoje. Mais > Financeiro. Operação abre fila ativa, Agenda abre dia. Demonstração financeira é isolada; fluxo autenticado exibe somente placeholder para owner, gerente com permissão futura. Não declarar venda, clientes ou financeiro completos.
