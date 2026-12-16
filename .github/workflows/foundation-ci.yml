@@ -1,0 +1,50 @@
+name: Foundation CI
+
+on:
+  workflow_dispatch:
+  push:
+    branches:
+      - lab/foundation
+    paths:
+      - "src/**"
+      - "public/**"
+      - "package.json"
+      - "bun.lock"
+      - "bunfig.toml"
+      - "vite.config.ts"
+      - "vitest.config.ts"
+      - "tsconfig.json"
+      - "eslint.config.js"
+      - ".github/workflows/foundation-ci.yml"
+
+permissions:
+  contents: read
+
+concurrency:
+  group: foundation-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          persist-credentials: false
+      - name: Install pinned Bun
+        run: |
+          node --version
+          npm install --global bun@1.3.10
+          bun --version
+      - name: Restore dependencies
+        run: bun install --frozen-lockfile
+      - name: Typecheck
+        run: bun run tsc --noEmit
+      - name: Lint
+        run: bun run lint
+      - name: Unit and component tests
+        run: bun run test
+      - name: Build
+        run: bun run build
