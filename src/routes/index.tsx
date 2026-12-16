@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { AppShell } from "@/components/shared/app-shell";
 import { BrandMark } from "@/components/shared/brand-mark";
@@ -9,6 +9,7 @@ import { AuthGate } from "@/features/auth/components/auth-gate";
 import { Button } from "@/components/ui/button";
 import { AgendaPanel } from "@/features/agenda/components/agenda-panel";
 import { DemoExperience } from "@/features/demo/components/demo-experience";
+import { shouldOpenDemo } from "@/features/demo/domain/demo-access";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -24,9 +25,25 @@ const titles: Record<MerchantSection, string> = {
 
 function Index() {
   const search = useLocation({ select: (location) => location.searchStr });
-  if (new URLSearchParams(search).get("demo") === "1") return <DemoExperience />;
+  const [demo, setDemo] = useState<boolean | null>(null);
+
+  useEffect(() => {
+    setDemo(shouldOpenDemo(window.location.hostname, window.location.search));
+  }, [search]);
+
+  if (demo === null) {
+    return (
+      <main className="grid min-h-dvh place-items-center bg-brand-midnight text-white">
+        <div className="space-y-3 text-center">
+          <BrandMark className="text-5xl" />
+          <p role="status">Carregando…</p>
+        </div>
+      </main>
+    );
+  }
+  if (demo) return <DemoExperience />;
   return (
-    <AuthGate>
+    <AuthGate onDemo={() => setDemo(true)}>
       {(tenant, signOut, busy, error) => (
         <MerchantPreview
           key={tenant.id}
