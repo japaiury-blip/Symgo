@@ -37,3 +37,6 @@ Login dark minimalista aprovado. SDK oficial fixado em package.json/bun.lock, cl
 
 ## D010
 Primeiro bootstrap merchant implementado e migration aplicada, tipos atualizados. 12 novas assertions SQL passaram, zero dados de teste remanescentes. Ler ONBOARDING, AUTH, DATABASE e D010 antes de avançar. Corrigidos erros de tipagem D009; confirmar CI atual. Não habilitar flags de produção nem solicitar credenciais no chat. Próximo: validação de execução e etapas de configuração operacional.
+
+## D011
+Banco de operação inicial aplicado, tipos e testes versionados; 15 novas verificações SQL aprovadas. AuthGate retoma horários/serviços pelo progresso RLS. Ler ONBOARDING.md, DATABASE.md e D011; confirmar CI e remover etapa temporária de formatação antes de prosseguir. Não habilitar Auth/Onboarding sem gates. Connect e primeira ação ainda pendentes.
