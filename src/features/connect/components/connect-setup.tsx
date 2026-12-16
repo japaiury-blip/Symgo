@@ -85,32 +85,71 @@ export function ConnectSetup({ tenantId, name, slug, busy, error, onSubmit, onSi
               <legend className="text-sm">Tema</legend>
               <div className="grid grid-cols-2 gap-2">
                 {themes.map((item) => (
-                  <label key={item.id} className="flex min-h-11 items-center gap-2 rounded-xl border p-3 text-sm">
-                    <input type="radio" name="theme" checked={theme === item.id} onChange={() => setTheme(item.id)} />
-                    <span className="size-5 rounded-full" style={{ background: item.color }} aria-hidden="true" />
+                  <label
+                    key={item.id}
+                    className="flex min-h-11 items-center gap-2 rounded-xl border p-3 text-sm"
+                  >
+                    <input
+                      type="radio"
+                      name="theme"
+                      checked={theme === item.id}
+                      onChange={() => setTheme(item.id)}
+                    />
+                    <span
+                      className="size-5 rounded-full"
+                      style={{ background: item.color }}
+                      aria-hidden="true"
+                    />
                     {item.label}
                   </label>
                 ))}
               </div>
             </fieldset>
             <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input type="checkbox" checked={showServices} onChange={(event) => setShowServices(event.target.checked)} />
+              <input
+                type="checkbox"
+                checked={showServices}
+                onChange={(event) => setShowServices(event.target.checked)}
+              />
               Exibir catálogo de serviços
             </label>
             <label className="flex min-h-11 items-center gap-3 text-sm">
-              <input type="checkbox" checked={showHours} onChange={(event) => setShowHours(event.target.checked)} />
+              <input
+                type="checkbox"
+                checked={showHours}
+                onChange={(event) => setShowHours(event.target.checked)}
+              />
               Exibir horários de funcionamento
             </label>
             <label className="flex flex-col gap-2 text-sm">
               WhatsApp comercial (opcional)
-              <input className={field} type="tel" autoComplete="tel" maxLength={24} value={whatsapp} onChange={(event) => setWhatsapp(event.target.value)} />
+              <input
+                className={field}
+                type="tel"
+                autoComplete="tel"
+                maxLength={24}
+                value={whatsapp}
+                onChange={(event) => setWhatsapp(event.target.value)}
+              />
             </label>
             <label className="flex flex-col gap-2 text-sm">
               Endereço comercial (opcional)
-              <input className={field} autoComplete="street-address" maxLength={240} value={address} onChange={(event) => setAddress(event.target.value)} />
+              <input
+                className={field}
+                autoComplete="street-address"
+                maxLength={240}
+                value={address}
+                onChange={(event) => setAddress(event.target.value)}
+              />
             </label>
-            <section className="overflow-hidden rounded-3xl border bg-card" aria-label="Prévia privada">
-              <div className="space-y-3 p-5 text-white" style={{ background: themes.find((item) => item.id === theme)?.color ?? "#07131F" }}>
+            <section
+              className="overflow-hidden rounded-3xl border bg-card"
+              aria-label="Prévia privada"
+            >
+              <div
+                className="space-y-3 p-5 text-white"
+                style={{ background: themes.find((item) => item.id === theme)?.color ?? "#07131F" }}
+              >
                 <p className="text-xs">Prévia privada</p>
                 <h2 className="break-words text-2xl font-normal">{name}</h2>
                 {bio && <p className="break-words text-sm">{bio}</p>}
@@ -123,13 +162,19 @@ export function ConnectSetup({ tenantId, name, slug, busy, error, onSubmit, onSi
                 <p className="text-xs text-muted-foreground">A página ainda não está publicada.</p>
               </div>
             </section>
-            {(validation || error) && <p role="alert" className="text-sm text-destructive">{validation || error}</p>}
+            {(validation || error) && (
+              <p role="alert" className="text-sm text-destructive">
+                {validation || error}
+              </p>
+            )}
             <Button type="submit" className="h-14 w-full" disabled={busy}>
               {busy ? "Salvando…" : "Salvar rascunho"}
             </Button>
           </fieldset>
         </form>
-        <Button type="button" variant="ghost" disabled={busy} onClick={onSignOut}>Sair</Button>
+        <Button type="button" variant="ghost" disabled={busy} onClick={onSignOut}>
+          Sair
+        </Button>
       </section>
     </main>
   );
