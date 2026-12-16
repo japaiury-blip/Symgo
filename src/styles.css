@@ -367,3 +367,107 @@
     opacity: 0.92;
   }
 }
+
+@layer components {
+  .symgo-avatar,
+  .symgo-round-action {
+    display: grid;
+    width: 2.75rem;
+    height: 2.75rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 50%;
+  }
+
+  .symgo-avatar {
+    background: var(--brand-gradient);
+    font-size: 1.125rem;
+    font-weight: 500;
+  }
+
+  .symgo-round-action {
+    background: var(--brand-canvas);
+    cursor: pointer;
+  }
+
+  .symgo-revenue-card {
+    position: relative;
+    isolation: isolate;
+    overflow: hidden;
+    border-radius: 1.5rem;
+    background: var(--brand-midnight);
+    color: oklch(1 0 0);
+    padding: 0.5rem 1.125rem 1.125rem;
+  }
+
+  .symgo-revenue-art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .symgo-revenue-total {
+    font-size: clamp(1.625rem, 7vw, 2rem);
+    font-weight: 500;
+    letter-spacing: -0.045em;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  .symgo-revenue-glass {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    padding: 0.875rem;
+    border: 1px solid oklch(1 0 0 / 0.22);
+    border-radius: 1rem;
+    background: linear-gradient(120deg, oklch(0.23 0.012 230 / 0.9), oklch(0.27 0.015 230 / 0.82));
+    backdrop-filter: blur(10px);
+  }
+
+  .symgo-home-shortcut {
+    display: grid;
+    width: 3.375rem;
+    height: 3.375rem;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--brand-canvas);
+  }
+
+  .symgo-home-shortcut-primary {
+    background: var(--brand-gradient);
+  }
+
+  .symgo-opportunity-list {
+    border-radius: 1.5rem;
+    background: var(--brand-canvas);
+    padding-inline: 0.875rem;
+  }
+
+  .symgo-opportunity-row {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    padding-block: 0.875rem;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .symgo-opportunity-row + .symgo-opportunity-row {
+    border-top: 1px solid var(--border);
+  }
+
+  .symgo-opportunity-icon {
+    display: grid;
+    width: 2.5rem;
+    height: 2.5rem;
+    flex-shrink: 0;
+    place-items: center;
+    border-radius: 0.875rem;
+    background: var(--accent);
+  }
+}
