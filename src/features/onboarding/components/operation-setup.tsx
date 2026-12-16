@@ -1,5 +1,6 @@
 import { useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
+import { attendanceMode, serviceAttendanceMode, type AttendanceMode, type ServiceAttendanceMode } from "@/features/agenda/domain/agenda-input";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { Button } from "@/components/ui/button";
 import {
@@ -15,13 +16,14 @@ const field = "min-h-11 min-w-0 w-full rounded-xl border border-input bg-card px
 type Props = {
   tenantId: string;
   step: "hours" | "services";
+  attendanceMode?: AttendanceMode;
   busy: boolean;
   error: string;
   onSubmit: (data: OperationInput) => void;
   onSignOut: () => void;
 };
 
-export function OperationSetup({ tenantId, step, busy, error, onSubmit, onSignOut }: Props) {
+export function OperationSetup({ tenantId, step, attendanceMode: savedMode, busy, error, onSubmit, onSignOut }: Props) {
   const [days, setDays] = useState(
     weekdays.map((_, weekday) => ({
       weekday,
@@ -31,7 +33,8 @@ export function OperationSetup({ tenantId, step, busy, error, onSubmit, onSignOu
     })),
   );
   const [capacity, setCapacity] = useState("1");
-  const [rows, setRows] = useState([{ id: 1, name: "", price: "", duration: "60", cycle: "" }]);
+  const [mode, setMode] = useState<AttendanceMode>(savedMode ?? "hybrid");
+  const [rows, setRows] = useState([{ id: 1, name: "", price: "", duration: "60", cycle: "", mode: "inherit" as ServiceAttendanceMode }]);
   const [nextId, setNextId] = useState(2);
   const [validation, setValidation] = useState("");
 
@@ -45,6 +48,7 @@ export function OperationSetup({ tenantId, step, busy, error, onSubmit, onSignOu
         step === "hours"
           ? {
               capacity: Number(capacity),
+              attendance_mode: mode,
               days: days
                 .filter((day) => day.enabled)
                 .map((day) => ({
@@ -59,6 +63,7 @@ export function OperationSetup({ tenantId, step, busy, error, onSubmit, onSignOu
                 price_cents: priceCents(row.price),
                 duration_minutes: Number(row.duration),
                 return_days: row.cycle.trim() ? Number(row.cycle) : null,
+                attendance_mode: row.mode,
               })),
             },
     });
@@ -98,6 +103,13 @@ export function OperationSetup({ tenantId, step, busy, error, onSubmit, onSignOu
                 <p className="text-sm text-muted-foreground">
                   Ajuste os dias e horários sugeridos para o seu negócio.
                 </p>
+                <label className="flex flex-col gap-2 text-sm">Como você atende?
+                  <select className={field} value={mode} onChange={(event) => { const parsed = attendanceMode.safeParse(event.target.value); if (parsed.success) setMode(parsed.data); }}>
+                    <option value="hybrid">Híbrido: chegada e agendamento</option>
+                    <option value="queue">Ordem de chegada</option>
+                    <option value="booking">Somente agendamento</option>
+                  </select>
+                </label>
                 {days.map((day) => (
                   <div
                     key={day.weekday}
@@ -220,6 +232,13 @@ export function OperationSetup({ tenantId, step, busy, error, onSubmit, onSignOu
                         />
                       </label>
                     ))}
+                    <label className="flex flex-col gap-1 text-sm">Modelo do serviço
+                      <select className={field} value={row.mode} onChange={(event) => { const parsed = serviceAttendanceMode.safeParse(event.target.value); if (parsed.success) setRows((old) => old.map((current) => current.id === row.id ? { ...current, mode: parsed.data } : current)); }}>
+                        <option value="inherit">Mesmo do estabelecimento</option>
+                        {mode !== "booking" && <option value="queue">Ordem de chegada</option>}
+                        {mode !== "queue" && <option value="booking">Somente agendamento</option>}
+                      </select>
+                    </label>
                   </section>
                 ))}
                 <Button
@@ -230,7 +249,7 @@ export function OperationSetup({ tenantId, step, busy, error, onSubmit, onSignOu
                   onClick={() => {
                     setRows((old) => [
                       ...old,
-                      { id: nextId, name: "", price: "", duration: "60", cycle: "" },
+                      { id: nextId, name: "", price: "", duration: "60", cycle: "", mode: "inherit" },
                     ]);
                     setNextId((old) => old + 1);
                   }}
