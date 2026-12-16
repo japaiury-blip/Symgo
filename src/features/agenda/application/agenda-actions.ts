@@ -82,16 +82,26 @@ export const loadAgendaDay = createServerFn({ method: "POST" })
       };
       const [response, modes] = await Promise.all([
         server.rpc("read_agenda_day", args),
-        client.from("services").select("id,attendance_mode").eq("tenant_id", data.tenantId).eq("active", true),
+        client
+          .from("services")
+          .select("id,attendance_mode")
+          .eq("tenant_id", data.tenantId)
+          .eq("active", true),
       ]);
       const parsed = agendaDay.safeParse(response.data);
-      if (response.error || modes.error || !parsed.success) return { ok: false, message: unavailable };
+      if (response.error || modes.error || !parsed.success)
+        return { ok: false, message: unavailable };
       const values = new Map(modes.data.map((row) => [row.id, row.attendance_mode]));
       const merged = agendaDay.safeParse({
         ...parsed.data,
-        services: parsed.data.services.map((service) => ({ ...service, attendance_mode: values.get(service.id) ?? "inherit" })),
+        services: parsed.data.services.map((service) => ({
+          ...service,
+          attendance_mode: values.get(service.id) ?? "inherit",
+        })),
       });
-      return merged.success ? { ok: true, value: merged.data } : { ok: false, message: unavailable };
+      return merged.success
+        ? { ok: true, value: merged.data }
+        : { ok: false, message: unavailable };
     } catch {
       return { ok: false, message: unavailable };
     }
@@ -308,8 +318,12 @@ export const searchCustomers = createServerFn({ method: "POST" })
         p_query: data.query,
       });
       const parsed = customerList.safeParse(result.data);
-      return result.error || !parsed.success ? { ok: false, message: unavailable } : { ok: true, value: parsed.data };
-    } catch { return { ok: false, message: unavailable }; }
+      return result.error || !parsed.success
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: parsed.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
   });
 
 export const loadCustomerProfile = createServerFn({ method: "POST" })
@@ -323,8 +337,12 @@ export const loadCustomerProfile = createServerFn({ method: "POST" })
         p_customer_id: data.customerId,
       });
       const parsed = customerProfile.safeParse(result.data);
-      return result.error || !parsed.success ? { ok: false, message: unavailable } : { ok: true, value: parsed.data };
-    } catch { return { ok: false, message: unavailable }; }
+      return result.error || !parsed.success
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: parsed.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
   });
 
 export const attachVehicle = createServerFn({ method: "POST" })
@@ -340,9 +358,17 @@ export const attachVehicle = createServerFn({ method: "POST" })
         p_model: data.model,
         p_plate: data.plate,
       });
-      if (result.error?.code === "23505") return { ok: false, message: "Placa já cadastrada. Consulte o veículo antes de alterar o vínculo." };
-      return result.error || !result.data ? { ok: false, message: unavailable } : { ok: true, value: result.data };
-    } catch { return { ok: false, message: unavailable }; }
+      if (result.error?.code === "23505")
+        return {
+          ok: false,
+          message: "Placa já cadastrada. Consulte o veículo antes de alterar o vínculo.",
+        };
+      return result.error || !result.data
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: result.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
   });
 
 export const changeServiceAttendanceMode = createServerFn({ method: "POST" })
@@ -357,6 +383,13 @@ export const changeServiceAttendanceMode = createServerFn({ method: "POST" })
         p_mode: data.mode,
       });
       const parsed = serviceAttendanceMode.safeParse(result.data);
-      return result.error || !parsed.success ? { ok: false, message: "Confira se o modelo do serviço é compatível com o estabelecimento." } : { ok: true, value: parsed.data };
-    } catch { return { ok: false, message: unavailable }; }
+      return result.error || !parsed.success
+        ? {
+            ok: false,
+            message: "Confira se o modelo do serviço é compatível com o estabelecimento.",
+          }
+        : { ok: true, value: parsed.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
   });
