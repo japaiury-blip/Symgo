@@ -27,33 +27,45 @@ export const agendaDay = z.object({
   timezone: z.string(),
   capacity: z.number().int().nullable(),
   truncated: z.boolean(),
-  services: z.array(z.object({
-    id: uuid,
-    name: z.string(),
-    price_cents: z.number().int(),
-    duration_minutes: z.number().int(),
-  })),
-  appointments: z.array(z.object({
-    id: uuid,
-    start: z.string(),
-    end: z.string(),
-    customer: z.string(),
-    vehicle: z.string(),
-    plate: z.string(),
-    service: z.string(),
-    price_cents: z.number().int(),
-    status: z.enum(["scheduled", "cancelled"]),
-  })),
+  services: z.array(
+    z.object({
+      id: uuid,
+      name: z.string(),
+      price_cents: z.number().int(),
+      duration_minutes: z.number().int(),
+    }),
+  ),
+  appointments: z.array(
+    z.object({
+      id: uuid,
+      start: z.string(),
+      end: z.string(),
+      customer: z.string(),
+      vehicle: z.string(),
+      plate: z.string(),
+      service: z.string(),
+      price_cents: z.number().int(),
+      status: z.enum(["scheduled", "cancelled"]),
+    }),
+  ),
 });
 export type AgendaDay = z.infer<typeof agendaDay>;
-export type VehicleChoice = { id: string; customerId: string; name: string; model: string; plate: string };
+export type VehicleChoice = {
+  id: string;
+  customerId: string;
+  name: string;
+  model: string;
+  plate: string;
+};
 
 export function normalizePlate(value: string) {
   return value.toUpperCase().replace(/[^A-Z0-9]/g, "");
 }
 
 export function minuteLabel(value: number) {
-  return String(Math.floor(value / 60)).padStart(2, "0") + ":" + String(value % 60).padStart(2, "0");
+  return (
+    String(Math.floor(value / 60)).padStart(2, "0") + ":" + String(value % 60).padStart(2, "0")
+  );
 }
 
 export function moneyLabel(cents: number) {
