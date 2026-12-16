@@ -29,7 +29,11 @@ export const walkInInput = z.object({
   requestId: uuid,
   customerId: uuid,
   vehicleId: uuid,
-  serviceIds: z.array(uuid).min(1).max(20).refine((ids) => new Set(ids).size === ids.length),
+  serviceIds: z
+    .array(uuid)
+    .min(1)
+    .max(20)
+    .refine((ids) => new Set(ids).size === ids.length),
 });
 
 export const operationState = z.enum([
