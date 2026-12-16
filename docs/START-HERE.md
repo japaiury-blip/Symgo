@@ -70,3 +70,6 @@ Leia TRACKING.md. Migration 20261216141631_individual_tracking_links aplicada e 
 
 ## D025
 Leia SALES.md e TRACKING.md. D024 CI 49818961360 aprovado (41 testes); QR reintroduzido, lock ainda pendente. D025 migration 20261216143446 aplicada/versionada, SQL PASS e tipos gerados; UI/API checkout e demo. CI 0580d9987ba037b741ca834ccee923c832612c00 a verificar e restaurar frozen/strict, não deixar manifest/lock divergentes. Não ativar flags nem publicar. Próximo: completar validação, lista de vendas, estornos/permissões UI e caixa.
+
+## D026
+CI estrito D025 49822849641 confirmado success. Estorno manual e cancelamento na UI/API implementados em main, owner-only e motivo obrigatório; sem migration, sem ativar flags ou publicar. Ler SALES.md e D026. Confirmar CI do commit 7a966b079035301d83373371eeaaae2f56c4e2cb antes de considerar validado. Próximo: lista/recuperação de vendas, permissão de equipe e caixa por turno.
