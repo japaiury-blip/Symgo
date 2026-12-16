@@ -1,0 +1,64 @@
+-- DEV ONLY: synthetic fixtures and rollback.
+begin;
+insert into auth.users(id,aud,role,email,email_confirmed_at) values
+('e5000000-0000-4000-8000-000000000001','authenticated','authenticated','symgo-operation-a@example.invalid',now()),
+('e5000000-0000-4000-8000-000000000002','authenticated','authenticated','symgo-operation-b@example.invalid',now());
+set local role service_role;
+select public.bootstrap_merchant('e5000000-0000-4000-8000-000000000001','Fixture A','fixture-operation-a','America/Bahia');
+select public.bootstrap_merchant('e5000000-0000-4000-8000-000000000002','Fixture B','fixture-operation-b','America/Bahia');
+do $$declare a uuid; b uuid; s uuid; ap1 uuid; ap2 uuid; ap3 uuid; rid uuid:=gen_random_uuid();
+u uuid:='e5000000-0000-4000-8000-000000000001'; other uuid:='e5000000-0000-4000-8000-000000000002';
+c1 uuid:=gen_random_uuid(); c2 uuid:=gen_random_uuid(); v1 uuid:=gen_random_uuid(); v2 uuid:=gen_random_uuid();
+d date:=(now() at time zone 'America/Bahia')::date+1; begin
+select id into a from public.tenants where slug='fixture-operation-a';
+select id into b from public.tenants where slug='fixture-operation-b';
+perform public.save_initial_operation(u,a,'hours',jsonb_build_object('capacity',1,'days',jsonb_build_array(jsonb_build_object('weekday',extract(dow from d)::integer,'opens_minute',480,'closes_minute',1080))));
+perform public.save_initial_operation(u,a,'services','{"services":[{"name":"Lavagem","price_cents":5000,"duration_minutes":60,"return_days":15}]}');
+perform public.save_initial_connect(u,a,'','midnight',true,true,'','');
+select id into s from public.services where tenant_id=a;
+perform public.register_customer_vehicle(u,a,c1,v1,'Fixture 1','','Modelo 1','TST1B01');
+perform public.register_customer_vehicle(u,a,c2,v2,'Fixture 2','','Modelo 2','TST1B02');
+ap1:=public.create_manual_appointment(u,a,gen_random_uuid(),c1,v1,s,d,480);
+ap2:=public.create_manual_appointment(u,a,gen_random_uuid(),c2,v2,s,d,540);
+ap3:=public.create_manual_appointment(u,a,gen_random_uuid(),c1,v1,s,d,600);
+begin perform public.transition_appointment(other,a,ap1,gen_random_uuid(),'scheduled','received',''); raise exception 'cross tenant transition'; exception when insufficient_privilege then null; end;
+begin perform public.transition_appointment(u,a,ap1,gen_random_uuid(),'scheduled','delivered',''); raise exception 'skip allowed'; exception when check_violation then null; end;
+begin perform public.transition_appointment(u,a,ap3,gen_random_uuid(),'scheduled','cancelled',''); raise exception 'reason omitted'; exception when invalid_parameter_value then null; end;
+perform public.transition_appointment(u,a,ap1,rid,'scheduled','received','');
+if public.transition_appointment(u,a,ap1,rid,'scheduled','received','')<>'received' then raise exception 'retry failed'; end if;
+if (select count(*) from public.appointment_events where appointment_id=ap1)<>1 then raise exception 'duplicate audit'; end if;
+begin perform public.transition_appointment(u,a,ap3,rid,'scheduled','received',''); raise exception 'request reuse'; exception when invalid_parameter_value then null; end;
+begin perform public.transition_appointment(u,a,ap3,gen_random_uuid(),'scheduled','received',''); raise exception 'vehicle duplicate on site'; exception when check_violation then null; end;
+perform public.transition_appointment(u,a,ap2,gen_random_uuid(),'scheduled','received','');
+perform public.transition_appointment(u,a,ap1,gen_random_uuid(),'received','in_service','');
+begin perform public.transition_appointment(u,a,ap2,gen_random_uuid(),'received','in_service',''); raise exception 'live capacity exceeded'; exception when check_violation then null; end;
+begin perform public.transition_appointment(u,a,ap1,gen_random_uuid(),'received','in_service',''); raise exception 'stale state allowed'; exception when check_violation then null; end;
+begin perform public.transition_appointment(u,a,ap1,gen_random_uuid(),'in_service','cancelled','Cancel'); raise exception 'cancel after start'; exception when check_violation then null; end;
+perform public.transition_appointment(u,a,ap1,gen_random_uuid(),'in_service','finishing','');
+if (public.read_operation_queue(u,a)->>'occupied')::int<>1 then raise exception 'occupancy wrong'; end if;
+perform public.transition_appointment(u,a,ap1,gen_random_uuid(),'finishing','ready','');
+if (public.read_operation_queue(u,a)->>'occupied')::int<>0 then raise exception 'ready still occupies bay'; end if;
+perform public.transition_appointment(u,a,ap2,gen_random_uuid(),'received','in_service','');
+perform public.transition_appointment(u,a,ap1,gen_random_uuid(),'ready','delivered','');
+if jsonb_array_length(public.read_operation_queue(u,a)->'items')<>1 then raise exception 'delivered still queued'; end if;
+perform public.transition_appointment(u,a,ap3,gen_random_uuid(),'scheduled','cancelled','Cliente solicitou');
+if not (600=any(public.read_available_slots(u,a,s,v1,d))) then raise exception 'cancelled slot not released'; end if;
+if not exists(select 1 from public.appointment_events where appointment_id=ap3 and reason='Cliente solicitou' and actor_user_id=u) then raise exception 'cancel history missing'; end if;
+if not exists(select 1 from jsonb_array_elements(public.read_agenda_day(u,a,d)->'appointments') x where x->>'operation_status'='delivered') then raise exception 'day status missing'; end if;
+begin perform public.read_operation_queue(other,a); raise exception 'queue cross tenant'; exception when insufficient_privilege then null; end;
+begin update public.appointment_events set reason='Alterado' where appointment_id=ap3; raise exception 'history mutable'; exception when insufficient_privilege then null; end;
+if (select count(*) from public.appointment_events where tenant_id=a)<>8 then raise exception 'unexpected history count'; end if;
+end$$;
+reset role;
+set local role authenticated;
+select set_config('request.jwt.claims','{"sub":"e5000000-0000-4000-8000-000000000002","role":"authenticated","is_anonymous":false}',true);
+do $$begin
+if exists(select 1 from public.appointment_events) then raise exception 'history RLS leak'; end if;
+begin perform public.transition_appointment(gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),gen_random_uuid(),'scheduled','received',''); raise exception 'direct RPC allowed'; exception when insufficient_privilege then null; end;
+end$$;
+reset role;
+set local role anon;
+do $$begin begin perform 1 from public.appointment_events; raise exception 'anon history'; exception when insufficient_privilege then null; end; end$$;
+reset role;
+select 'PASS: 21 lifecycle checks' as result;
+rollback;
