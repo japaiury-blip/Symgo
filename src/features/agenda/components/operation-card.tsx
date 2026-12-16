@@ -9,6 +9,16 @@ import {
   type OperationState,
 } from "../domain/agenda-input";
 
+const stateColors: Record<OperationState, string> = {
+  scheduled: "bg-[#E2EDFA] text-[#35669C]",
+  received: "bg-[#E5E9EA] text-[#465358]",
+  in_service: "bg-[#FFF0D9] text-[#8A5518]",
+  finishing: "bg-[#FFF0D9] text-[#8A5518]",
+  ready: "bg-[#EEE6FA] text-[#7951A8]",
+  delivered: "bg-[#DDF1E3] text-[#327749]",
+  cancelled: "bg-[#FBE4E4] text-[#A33737]",
+};
+
 const actionLabels: Partial<Record<OperationState, string>> = {
   received: "Receber veículo",
   in_service: "Iniciar serviço",
@@ -41,8 +51,8 @@ export function OperationCard({ item, timezone, busy, onAdvance }: Props) {
   return (
     <article className="space-y-3 rounded-2xl border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium tabular-nums">{time(item.start)}</p>
-        <span className="rounded-full bg-muted px-3 py-1 text-xs">
+        <p className="text-sm font-medium tabular-nums">{item.source === "walk_in" ? "Chegada · " : ""}{time(item.start)}</p>
+        <span className={`rounded-full px-3 py-1 text-xs ${stateColors[item.operation_status]}`}>
           {operationLabels[item.operation_status]}
         </span>
       </div>
@@ -116,7 +126,7 @@ export function OperationCard({ item, timezone, busy, onAdvance }: Props) {
             disabled={busy}
             onClick={() => setCancelOpen(true)}
           >
-            Cancelar agendamento
+            {item.operation_status === "scheduled" ? "Cancelar agendamento" : "Cancelar atendimento"}
           </Button>
         ))}
     </article>
