@@ -31,7 +31,13 @@ async function staffContext(tenantId: string) {
   const client = createAuthClient();
   const { data, error } = await client.auth.getUser();
   const user = data.user;
-  if (error || !user || user.is_anonymous || !user.email_confirmed_at || recoveryUser() === user.id) {
+  if (
+    error ||
+    !user ||
+    user.is_anonymous ||
+    !user.email_confirmed_at ||
+    recoveryUser() === user.id
+  ) {
     throw new Error("Unauthorized");
   }
   const tenant = await client.from("tenants").select("id").eq("id", tenantId).maybeSingle();
@@ -47,7 +53,11 @@ export const loadAgendaDay = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<AgendaDay>> => {
     try {
       const { server, userId } = await staffContext(data.tenantId);
-      const args = { p_tenant_id: data.tenantId, p_user_id: userId, ...(data.day ? { p_day: data.day } : {}) };
+      const args = {
+        p_tenant_id: data.tenantId,
+        p_user_id: userId,
+        ...(data.day ? { p_day: data.day } : {}),
+      };
       const response = await server.rpc("read_agenda_day", args);
       const parsed = agendaDay.safeParse(response.data);
       if (response.error || !parsed.success) return { ok: false, message: unavailable };
@@ -62,15 +72,31 @@ export const findVehicle = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<VehicleChoice | null>> => {
     try {
       const { client } = await staffContext(data.tenantId);
-      const vehicle = await client.from("vehicles").select("id,customer_id,model,plate")
-        .eq("tenant_id", data.tenantId).eq("plate", data.plate).maybeSingle();
+      const vehicle = await client
+        .from("vehicles")
+        .select("id,customer_id,model,plate")
+        .eq("tenant_id", data.tenantId)
+        .eq("plate", data.plate)
+        .maybeSingle();
       if (vehicle.error) return { ok: false, message: unavailable };
       if (!vehicle.data) return { ok: true, value: null };
-      const customer = await client.from("customers").select("name").eq("tenant_id", data.tenantId)
-        .eq("id", vehicle.data.customer_id).single();
+      const customer = await client
+        .from("customers")
+        .select("name")
+        .eq("tenant_id", data.tenantId)
+        .eq("id", vehicle.data.customer_id)
+        .single();
       if (customer.error || !customer.data) return { ok: false, message: unavailable };
-      return { ok: true, value: { id: vehicle.data.id, customerId: vehicle.data.customer_id,
-        name: customer.data.name, model: vehicle.data.model, plate: vehicle.data.plate } };
+      return {
+        ok: true,
+        value: {
+          id: vehicle.data.id,
+          customerId: vehicle.data.customer_id,
+          name: customer.data.name,
+          model: vehicle.data.model,
+          plate: vehicle.data.plate,
+        },
+      };
     } catch {
       return { ok: false, message: unavailable };
     }
@@ -82,14 +108,28 @@ export const registerVehicle = createServerFn({ method: "POST" })
     try {
       const { server, userId } = await staffContext(data.tenantId);
       const result = await server.rpc("register_customer_vehicle", {
-        p_user_id: userId, p_tenant_id: data.tenantId, p_customer_id: data.customerId,
-        p_vehicle_id: data.vehicleId, p_name: data.name, p_phone: data.phone,
-        p_model: data.model, p_plate: data.plate,
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_customer_id: data.customerId,
+        p_vehicle_id: data.vehicleId,
+        p_name: data.name,
+        p_phone: data.phone,
+        p_model: data.model,
+        p_plate: data.plate,
       });
-      if (result.error?.code === "23505") return { ok: false, message: "Placa já cadastrada. Busque o veículo novamente." };
+      if (result.error?.code === "23505")
+        return { ok: false, message: "Placa já cadastrada. Busque o veículo novamente." };
       if (result.error || !result.data) return { ok: false, message: unavailable };
-      return { ok: true, value: { id: result.data, customerId: data.customerId, name: data.name,
-        model: data.model, plate: data.plate } };
+      return {
+        ok: true,
+        value: {
+          id: result.data,
+          customerId: data.customerId,
+          name: data.name,
+          model: data.model,
+          plate: data.plate,
+        },
+      };
     } catch {
       return { ok: false, message: unavailable };
     }
@@ -101,8 +141,11 @@ export const loadAvailableSlots = createServerFn({ method: "POST" })
     try {
       const { server, userId } = await staffContext(data.tenantId);
       const result = await server.rpc("read_available_slots", {
-        p_user_id: userId, p_tenant_id: data.tenantId, p_vehicle_id: data.vehicleId,
-        p_service_id: data.serviceId, p_day: data.day,
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_vehicle_id: data.vehicleId,
+        p_service_id: data.serviceId,
+        p_day: data.day,
       });
       if (result.error || !result.data) return { ok: false, message: unavailable };
       return { ok: true, value: result.data };
@@ -117,11 +160,17 @@ export const createAppointment = createServerFn({ method: "POST" })
     try {
       const { server, userId } = await staffContext(data.tenantId);
       const result = await server.rpc("create_manual_appointment", {
-        p_user_id: userId, p_tenant_id: data.tenantId, p_request_id: data.requestId,
-        p_customer_id: data.customerId, p_vehicle_id: data.vehicleId, p_service_id: data.serviceId,
-        p_day: data.day, p_start_minute: data.startMinute,
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_request_id: data.requestId,
+        p_customer_id: data.customerId,
+        p_vehicle_id: data.vehicleId,
+        p_service_id: data.serviceId,
+        p_day: data.day,
+        p_start_minute: data.startMinute,
       });
-      if (result.error?.code === "23514") return { ok: false, message: "Horário indisponível. Consulte novamente." };
+      if (result.error?.code === "23514")
+        return { ok: false, message: "Horário indisponível. Consulte novamente." };
       if (result.error || !result.data) return { ok: false, message: unavailable };
       return { ok: true, value: result.data };
     } catch {
