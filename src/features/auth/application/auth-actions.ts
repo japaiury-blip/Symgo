@@ -9,6 +9,7 @@ import {
   setRecoveryUser,
   setRecoveryIntent,
 } from "@/lib/supabase.server";
+import { attendanceMode } from "@/features/agenda/domain/agenda-input";
 import { authInput, callbackInput, type AuthResult, type AuthState } from "../domain/auth-input";
 
 const unavailable = "Não foi possível concluir. Tente novamente.";
@@ -30,20 +31,23 @@ export const readAuthState = createServerFn({ method: "GET" }).handler(
         return { kind: "signed-out", google: config.google };
       }
       if (recoveryUser() === user.id) return { kind: "recovery" };
-      const [tenants, memberships, progress] = await Promise.all([
+      const [tenants, memberships, progress, modes] = await Promise.all([
         client.from("tenants").select("id,name,slug").order("name"),
         client.from("tenant_memberships").select("tenant_id,role").eq("user_id", user.id),
         client.from("tenant_onboarding").select("tenant_id,completed_steps"),
+        client.from("tenant_operation_settings").select("tenant_id,attendance_mode"),
       ]);
-      if (tenants.error || memberships.error || progress.error) return { kind: "error" };
+      if (tenants.error || memberships.error || progress.error || modes.error) return { kind: "error" };
       const roles = new Map(memberships.data.map((row) => [row.tenant_id, row.role]));
       const steps = new Map(progress.data.map((row) => [row.tenant_id, row.completed_steps]));
+      const modeMap = new Map(modes.data.map((row) => [row.tenant_id, attendanceMode.safeParse(row.attendance_mode)]));
       return {
         kind: "signed-in",
         onboarding: config.onboarding,
         tenants: tenants.data.flatMap((row) => {
           const role = roles.get(row.id);
-          return role ? [{ ...row, role, completedSteps: steps.get(row.id) ?? null }] : [];
+          const mode = modeMap.get(row.id);
+          return role ? [{ ...row, role, completedSteps: steps.get(row.id) ?? null, ...(mode?.success ? { attendanceMode: mode.data } : {}) }] : [];
         }),
       };
     } catch {
