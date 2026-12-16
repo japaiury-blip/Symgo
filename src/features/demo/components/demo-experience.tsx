@@ -24,6 +24,8 @@ import { OperationSetup } from "@/features/onboarding/components/operation-setup
 import { ConnectSetup } from "@/features/connect/components/connect-setup";
 import { CustomerProfileView } from "@/features/customers/components/customer-profile-view";
 import type { CustomerProfile } from "@/features/customers/domain/customer-input";
+import { TrackingView } from "@/features/tracking/components/tracking-view";
+import { trackingMessage } from "@/features/tracking/domain/tracking-input";
 import { OperationCard } from "@/features/agenda/components/operation-card";
 import {
   moneyLabel,
@@ -89,6 +91,7 @@ export function DemoExperience() {
   const [showHours, setShowHours] = useState(true);
   const [items, setItems] = useState(() => demoAppointments.map((item) => ({ ...item })));
   const [notice, setNotice] = useState("");
+  const [trackingItemId, setTrackingItemId] = useState<string | null>(null);
   const [period, setPeriod] = useState("7");
   const [selectedServices, setSelectedServices] = useState<string[]>(["premium"]);
   const [selectedSlot, setSelectedSlot] = useState("14:00");
@@ -155,6 +158,7 @@ export function DemoExperience() {
   function go(next: Screen) {
     setNotice("");
     setScreen(next);
+    setTrackingItemId(null);
     if (next !== "customers") setSelectedCustomer(null);
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }
@@ -655,7 +659,19 @@ export function DemoExperience() {
                 timezone="America/Bahia"
                 busy={false}
                 onAdvance={advance}
-              />
+              >
+                <Button variant="outline" className="w-full" onClick={() => setTrackingItemId(trackingItemId === item.id ? null : item.id)}>{trackingItemId === item.id ? "Fechar acompanhamento" : "Visualizar acompanhamento"}</Button>
+                {trackingItemId === item.id && (
+                  <div className="space-y-4 rounded-2xl border p-3">
+                    <p className="text-xs text-muted-foreground">Prévia do cliente, sem link real ou envio de mensagem.</p>
+                    <TrackingView data={{ business: name, vehicle: item.vehicle, plate_masked: item.plate.slice(0, 3) + "••" + item.plate.slice(-2), state: item.operation_status, updated_at: item.start, timezone: "America/Bahia", scheduled_at: item.source === "walk_in" ? null : item.start, items: [{ name: item.service, price_cents: item.price_cents, quantity: 1 }] }} />
+                    <details className="rounded-xl bg-muted p-3">
+                      <summary className="cursor-pointer text-sm font-medium">Mensagem WhatsApp</summary>
+                      <p className="mt-2 whitespace-pre-wrap text-sm">{trackingMessage(item.operation_status, item.vehicle, "[link individual]")}</p>
+                    </details>
+                  </div>
+                )}
+              </OperationCard>
             ))}
             {screen === "operation" && activeItems.length === 0 && (
               <p className="rounded-2xl border p-4 text-sm">Nenhum veículo em operação.</p>
