@@ -215,10 +215,19 @@ export function AgendaPanel({ tenantId }: { tenantId: string }) {
 
   function advance(item: AppointmentItem, next: OperationState, reason: string) {
     void run(async () => {
-      const values = { tenantId, appointmentId: item.id, expected: item.operation_status, next, reason };
+      const values = {
+        tenantId,
+        appointmentId: item.id,
+        expected: item.operation_status,
+        next,
+        reason,
+      };
       const key = JSON.stringify(values);
-      if (eventRequest.current?.key !== key) eventRequest.current = { key, requestId: crypto.randomUUID() };
-      const result = await advanceAppointment({ data: { ...values, requestId: eventRequest.current.requestId } });
+      if (eventRequest.current?.key !== key)
+        eventRequest.current = { key, requestId: crypto.randomUUID() };
+      const result = await advanceAppointment({
+        data: { ...values, requestId: eventRequest.current.requestId },
+      });
       if (!result.ok) {
         setError(result.message);
         return;
@@ -233,8 +242,31 @@ export function AgendaPanel({ tenantId }: { tenantId: string }) {
   return (
     <section className="space-y-4" aria-label="Agenda do estabelecimento">
       <div className="grid grid-cols-2 gap-2">
-        <Button type="button" variant={view === "day" ? "default" : "outline"} disabled={busy} aria-pressed={view === "day"} onClick={() => { setView("day"); setError(""); }}>Agenda</Button>
-        <Button type="button" variant={view === "queue" ? "default" : "outline"} disabled={busy} aria-pressed={view === "queue"} onClick={() => { setView("queue"); setError(""); setFormOpen(false); }}>Em operação</Button>
+        <Button
+          type="button"
+          variant={view === "day" ? "default" : "outline"}
+          disabled={busy}
+          aria-pressed={view === "day"}
+          onClick={() => {
+            setView("day");
+            setError("");
+          }}
+        >
+          Agenda
+        </Button>
+        <Button
+          type="button"
+          variant={view === "queue" ? "default" : "outline"}
+          disabled={busy}
+          aria-pressed={view === "queue"}
+          onClick={() => {
+            setView("queue");
+            setError("");
+            setFormOpen(false);
+          }}
+        >
+          Em operação
+        </Button>
       </div>
       <div className="flex items-center gap-3">
         <CalendarDays size={22} strokeWidth={1.5} aria-hidden="true" />
@@ -280,18 +312,46 @@ export function AgendaPanel({ tenantId }: { tenantId: string }) {
           {notice}
         </p>
       )}
-      {error && !formOpen && <p role="alert" className="text-sm text-destructive">{error}</p>}
-      {view === "queue" && !loading && queueError && <FeedbackState kind="error" title="Fila indisponível" description={queueError} />}
+      {error && !formOpen && (
+        <p role="alert" className="text-sm text-destructive">
+          {error}
+        </p>
+      )}
+      {view === "queue" && !loading && queueError && (
+        <FeedbackState kind="error" title="Fila indisponível" description={queueError} />
+      )}
       {view === "queue" && !loading && queue && agenda && (
         <>
           <div className="rounded-2xl bg-brand-midnight p-4 text-white">
             <p className="text-sm text-brand-ice">Vagas de serviço ocupadas</p>
-            <p className="mt-1 text-3xl font-light">{queue.occupied}/{queue.capacity ?? "—"}</p>
-            <p className="mt-2 text-xs text-brand-mint">Recebidos, em serviço e aguardando retirada, inclusive de outros dias.</p>
+            <p className="mt-1 text-3xl font-light">
+              {queue.occupied}/{queue.capacity ?? "—"}
+            </p>
+            <p className="mt-2 text-xs text-brand-mint">
+              Recebidos, em serviço e aguardando retirada, inclusive de outros dias.
+            </p>
           </div>
-          {queue.truncated && <p className="text-sm text-muted-foreground">Exibindo os primeiros 200 atendimentos ativos.</p>}
-          {queue.items.length === 0 && <FeedbackState kind="empty" title="Nenhum veículo em operação" description="Receba um veículo pela agenda para iniciar." />}
-          {queue.items.map((item) => <OperationCard key={item.id + item.operation_status} item={item} timezone={agenda.timezone} busy={busy} onAdvance={advance} />)}
+          {queue.truncated && (
+            <p className="text-sm text-muted-foreground">
+              Exibindo os primeiros 200 atendimentos ativos.
+            </p>
+          )}
+          {queue.items.length === 0 && (
+            <FeedbackState
+              kind="empty"
+              title="Nenhum veículo em operação"
+              description="Receba um veículo pela agenda para iniciar."
+            />
+          )}
+          {queue.items.map((item) => (
+            <OperationCard
+              key={item.id + item.operation_status}
+              item={item}
+              timezone={agenda.timezone}
+              busy={busy}
+              onAdvance={advance}
+            />
+          ))}
         </>
       )}
       {view === "day" && agenda && !loading && (
@@ -470,7 +530,13 @@ export function AgendaPanel({ tenantId }: { tenantId: string }) {
             />
           )}
           {agenda.appointments.map((item) => (
-            <OperationCard key={item.id + item.operation_status} item={item} timezone={agenda.timezone} busy={busy} onAdvance={advance} />
+            <OperationCard
+              key={item.id + item.operation_status}
+              item={item}
+              timezone={agenda.timezone}
+              busy={busy}
+              onAdvance={advance}
+            />
           ))}
         </>
       )}
