@@ -326,6 +326,189 @@ export type Database = {
           },
         ]
       }
+      manual_payment_entries: {
+        Row: {
+          actor_user_id: string
+          amount_cents: number
+          id: string
+          kind: string
+          method: string
+          occurred_at: string
+          reason: string | null
+          request_id: string
+          reversal_of: string | null
+          sale_id: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id: string
+          amount_cents: number
+          id?: string
+          kind: string
+          method: string
+          occurred_at?: string
+          reason?: string | null
+          request_id: string
+          reversal_of?: string | null
+          sale_id: string
+          tenant_id: string
+        }
+        Update: {
+          actor_user_id?: string
+          amount_cents?: number
+          id?: string
+          kind?: string
+          method?: string
+          occurred_at?: string
+          reason?: string | null
+          request_id?: string
+          reversal_of?: string | null
+          sale_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "manual_payment_entries_tenant_id_actor_user_id_fkey"
+            columns: ["tenant_id", "actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["tenant_id", "user_id"]
+          },
+          {
+            foreignKeyName: "manual_payment_entries_tenant_id_sale_id_fkey"
+            columns: ["tenant_id", "sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "manual_payment_entries_tenant_id_sale_id_reversal_of_fkey"
+            columns: ["tenant_id", "sale_id", "reversal_of"]
+            isOneToOne: false
+            referencedRelation: "manual_payment_entries"
+            referencedColumns: ["tenant_id", "sale_id", "id"]
+          },
+        ]
+      }
+      sale_items: {
+        Row: {
+          name: string
+          quantity: number
+          sale_id: string
+          service_id: string
+          tenant_id: string
+          unit_price_cents: number
+        }
+        ComputedFields: never
+        Insert: {
+          name: string
+          quantity: number
+          sale_id: string
+          service_id: string
+          tenant_id: string
+          unit_price_cents: number
+        }
+        Update: {
+          name?: string
+          quantity?: number
+          sale_id?: string
+          service_id?: string
+          tenant_id?: string
+          unit_price_cents?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sale_items_tenant_id_sale_id_fkey"
+            columns: ["tenant_id", "sale_id"]
+            isOneToOne: false
+            referencedRelation: "sales"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "sale_items_tenant_id_service_id_fkey"
+            columns: ["tenant_id", "service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
+      sales: {
+        Row: {
+          created_at: string
+          created_by: string
+          currency: string
+          id: string
+          request_id: string
+          status: string
+          tenant_id: string
+          total_cents: number
+          void_reason: string | null
+          voided_at: string | null
+          voided_by: string | null
+          work_order_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          created_by: string
+          currency?: string
+          id?: string
+          request_id: string
+          status?: string
+          tenant_id: string
+          total_cents: number
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          work_order_id?: string | null
+        }
+        Update: {
+          created_at?: string
+          created_by?: string
+          currency?: string
+          id?: string
+          request_id?: string
+          status?: string
+          tenant_id?: string
+          total_cents?: number
+          void_reason?: string | null
+          voided_at?: string | null
+          voided_by?: string | null
+          work_order_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "sales_tenant_id_created_by_fkey"
+            columns: ["tenant_id", "created_by"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["tenant_id", "user_id"]
+          },
+          {
+            foreignKeyName: "sales_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "sales_tenant_id_voided_by_fkey"
+            columns: ["tenant_id", "voided_by"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["tenant_id", "user_id"]
+          },
+          {
+            foreignKeyName: "sales_tenant_id_work_order_id_fkey"
+            columns: ["tenant_id", "work_order_id"]
+            isOneToOne: true
+            referencedRelation: "work_orders"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       services: {
         Row: {
           active: boolean
@@ -373,6 +556,7 @@ export type Database = {
       }
       tenant_memberships: {
         Row: {
+          can_receive_payments: boolean
           created_at: string
           role: string
           status: string
@@ -381,6 +565,7 @@ export type Database = {
         }
         ComputedFields: never
         Insert: {
+          can_receive_payments?: boolean
           created_at?: string
           role: string
           status?: string
@@ -388,6 +573,7 @@ export type Database = {
           user_id: string
         }
         Update: {
+          can_receive_payments?: boolean
           created_at?: string
           role?: string
           status?: string
@@ -815,6 +1001,16 @@ export type Database = {
         }
         Returns: string
       }
+      create_service_sale: {
+        Args: {
+          p_request_id: string
+          p_service_ids?: string[]
+          p_tenant_id: string
+          p_user_id: string
+          p_work_order_id?: string
+        }
+        Returns: string
+      }
       has_appointment_capacity: {
         Args: {
           p_capacity: number
@@ -876,6 +1072,15 @@ export type Database = {
         Returns: Json
       }
       read_published_connect: { Args: { p_slug: string }; Returns: Json }
+      read_service_sale: {
+        Args: {
+          p_sale_id?: string
+          p_tenant_id: string
+          p_user_id: string
+          p_work_order_id?: string
+        }
+        Returns: Json
+      }
       read_tracking_link: { Args: { p_token_hash: string }; Returns: Json }
       receive_walk_in: {
         Args: {
@@ -885,6 +1090,17 @@ export type Database = {
           p_tenant_id: string
           p_user_id: string
           p_vehicle_id: string
+        }
+        Returns: string
+      }
+      record_manual_payment: {
+        Args: {
+          p_amount_cents: number
+          p_method: string
+          p_request_id: string
+          p_sale_id: string
+          p_tenant_id: string
+          p_user_id: string
         }
         Returns: string
       }
@@ -898,6 +1114,21 @@ export type Database = {
           p_tenant_id: string
           p_user_id: string
           p_vehicle_id: string
+        }
+        Returns: string
+      }
+      require_sale_access: {
+        Args: { p_owner_only?: boolean; p_tenant_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      reverse_manual_payment: {
+        Args: {
+          p_payment_id: string
+          p_reason: string
+          p_request_id: string
+          p_sale_id: string
+          p_tenant_id: string
+          p_user_id: string
         }
         Returns: string
       }
@@ -935,6 +1166,15 @@ export type Database = {
         Args: { p_mode: string; p_tenant_id: string; p_user_id: string }
         Returns: string
       }
+      set_payment_permission: {
+        Args: {
+          p_allowed: boolean
+          p_member_id: string
+          p_tenant_id: string
+          p_user_id: string
+        }
+        Returns: boolean
+      }
       set_service_attendance_mode: {
         Args: {
           p_mode: string
@@ -955,6 +1195,15 @@ export type Database = {
           p_user_id: string
         }
         Returns: string
+      }
+      void_service_sale: {
+        Args: {
+          p_reason: string
+          p_sale_id: string
+          p_tenant_id: string
+          p_user_id: string
+        }
+        Returns: boolean
       }
     }
     Enums: {
