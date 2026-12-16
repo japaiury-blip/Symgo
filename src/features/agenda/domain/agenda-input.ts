@@ -14,7 +14,8 @@ export const registrationInput = vehicleLookupInput.extend({
   phone,
   model: z.string().trim().min(2).max(100),
 });
-export const slotsInput = z.object({ tenantId: uuid, day, serviceId: uuid, vehicleId: uuid });
+const distinctServices = z.array(uuid).min(1).max(20).refine((ids) => new Set(ids).size === ids.length);
+export const slotsInput = z.object({ tenantId: uuid, day, serviceIds: distinctServices, vehicleId: uuid });
 export const bookingInput = slotsInput.extend({
   customerId: uuid,
   requestId: uuid,
@@ -36,11 +37,7 @@ export const walkInInput = z.object({
   requestId: uuid,
   customerId: uuid,
   vehicleId: uuid,
-  serviceIds: z
-    .array(uuid)
-    .min(1)
-    .max(20)
-    .refine((ids) => new Set(ids).size === ids.length),
+  serviceIds: distinctServices,
 });
 
 export const operationState = z.enum([
