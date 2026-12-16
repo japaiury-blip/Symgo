@@ -7,6 +7,7 @@ on:
       - lab/foundation
     paths:
       - "src/**"
+      - "scripts/**"
       - "public/**"
       - "package.json"
       - "bun.lock"
@@ -44,6 +45,8 @@ jobs:
         run: bun run tsc --noEmit
       - name: Lint
         run: bun run lint
+      - name: Isolated cache and offline checks
+        run: node --experimental-strip-types scripts/verify-foundation.mjs
       - name: Unit and component tests
         run: bun run test
       - name: Build
