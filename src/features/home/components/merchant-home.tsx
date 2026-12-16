@@ -1,7 +1,8 @@
 import { CalendarDays, ChevronRight, Gift, Link, Plus, Repeat, Users, Zap } from "lucide-react";
 import { RevenueCard, type RevenueSummary } from "./revenue-card";
 
-export type HomeDestination = "register" | "agenda" | "customers" | "connect" | "evolution" | "radar";
+export type HomeDestination =
+  "register" | "agenda" | "customers" | "connect" | "evolution" | "radar";
 
 const shortcuts = [
   { label: "Venda", Icon: Plus, target: "register" },
@@ -52,7 +53,9 @@ export function MerchantHome({
             className="flex min-w-0 flex-col items-center gap-2 rounded-xl text-xs font-medium"
             onClick={() => onNavigate(target)}
           >
-            <span className={`symgo-home-shortcut ${index === 0 ? "symgo-home-shortcut-primary" : ""}`}>
+            <span
+              className={`symgo-home-shortcut ${index === 0 ? "symgo-home-shortcut-primary" : ""}`}
+            >
               <Icon size={23} strokeWidth={1.5} aria-hidden="true" />
             </span>
             {label}
@@ -88,7 +91,9 @@ export function MerchantHome({
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium">{item.title}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {item.description}
+                    </span>
                   </span>
                   <ChevronRight size={17} className="shrink-0" aria-hidden="true" />
                 </button>
