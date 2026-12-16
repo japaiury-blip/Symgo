@@ -24,3 +24,6 @@ Minimização, finalidade, base legal e consentimento marketing separados; opt-o
 9. Suspensão, revogação de membership e alteração de permissões têm efeito verificável.
 10. Backup restaurável, incident logs e dependências revisadas.
 Gates: testes negativos obrigatórios, RLS/advisors revisados, nenhuma vulnerabilidade crítica/alta aberta sem mitigação aprovada; teste de carga, recuperação e revisão antes de produção. Documentar riscos remanescentes.
+
+## D007 — fronteira inicial implementada
+RLS e grants mínimos nas três tabelas comerciais, sem escrita de clientes; membros ativos só leem suas memberships, tenants ativos vinculados e onboarding owner/manager; usuário anônimo ou autenticado anon não obtém acesso. Teste SQL com role e claims simulados validou 11 asserts, não equivale a sessão real ou teste HTTP Data API. Suspensão não deve ser inferida de membership isolada. Dois avisos de EXECUTE no event_trigger RLS preexistente corrigidos por revoke, trigger mantido; advisors segurança/performance retornaram vazio. Ver DATABASE.md; ainda falta autenticação, controle admin, JWT/sessão real, autorização de mutações, storage, rate-limit, LGPD operacional e auditoria de produção.
