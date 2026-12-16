@@ -46,3 +46,6 @@ Connect inicial em src/features/connect, rascunho e publicação separados no ba
 
 ## D013
 Ler AGENDA.md e final de DECISIONS. Migrations clientes/veículos/agenda já aplicadas, tipos gerados e 25 assertions SQL aprovadas. AgendaPanel integrado, flag SYMGO_OPERATIONS_ENABLED=false. Conferir CI e restaurar workflow estrito, não ativar sem homologação. Próximos: cancelamento/reagendamento, cadastro existente/múltiplos veículos, fila e status, sessão/host, Connect.
+
+## D014
+CI estrito D013 aprovado. Ciclo operacional e fila ativa implementados, migration e teste SQL versionados. Ler AGENDA.md e D014. Confirmar CI e restaurar workflow estrito; manter flags desligadas. Próximo: reagendamento, clientes completos, pagamentos separados e homologação real.
