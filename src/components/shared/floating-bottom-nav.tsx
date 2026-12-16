@@ -1,4 +1,4 @@
-import { CalendarDays, ChartNoAxesCombined, House, Plus, UserRound } from "lucide-react";
+import { CalendarDays, CarFront, House, Plus, UserRound } from "lucide-react";
 
 const items = [
   { id: "home", label: "Início", Icon: House },
