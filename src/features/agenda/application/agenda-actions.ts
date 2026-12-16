@@ -216,7 +216,10 @@ export const advanceAppointment = createServerFn({ method: "POST" })
         p_reason: data.reason,
       });
       if (response.error?.code === "23514") {
-        return { ok: false, message: "Etapa indisponível. Confira a ocupação e atualize a agenda." };
+        return {
+          ok: false,
+          message: "Etapa indisponível. Confira a ocupação e atualize a agenda.",
+        };
       }
       const parsed = operationState.safeParse(response.data);
       if (response.error || !parsed.success) return { ok: false, message: unavailable };
