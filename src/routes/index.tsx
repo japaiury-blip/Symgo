@@ -23,12 +23,30 @@ const titles: Record<MerchantSection, string> = {
 function Index() {
   return (
     <AuthGate>
-      {(tenant, signOut) => <MerchantPreview key={tenant.id} name={tenant.name} signOut={signOut} />}
+      {(tenant, signOut, busy, error) => (
+        <MerchantPreview
+          key={tenant.id}
+          name={tenant.name}
+          signOut={signOut}
+          busy={busy}
+          error={error}
+        />
+      )}
     </AuthGate>
   );
 }
 
-function MerchantPreview({ name, signOut }: { name: string; signOut: () => void }) {
+function MerchantPreview({
+  name,
+  signOut,
+  busy,
+  error,
+}: {
+  name: string;
+  signOut: () => void;
+  busy: boolean;
+  error: string;
+}) {
   const [section, setSection] = useState<MerchantSection>("home");
   const [active, setActive] = useState<Exclude<MerchantSection, "register">>("home");
 
@@ -41,10 +59,15 @@ function MerchantPreview({ name, signOut }: { name: string; signOut: () => void 
     <AppShell navigation={<FloatingBottomNav active={active} onNavigate={navigate} />}>
       <header className="mb-6 flex items-center justify-between">
         <BrandMark />
-        <Button type="button" variant="ghost" onClick={signOut}>
+        <Button type="button" variant="ghost" disabled={busy} onClick={signOut}>
           Sair
         </Button>
       </header>
+      {error && (
+        <p role="alert" className="mb-4 text-sm text-destructive">
+          {error}
+        </p>
+      )}
       <section className="space-y-4">
         <h1 className="text-3xl font-normal tracking-tight">{titles[section]}</h1>
         <p className="text-sm text-muted-foreground">{name}</p>
