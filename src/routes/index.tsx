@@ -5,6 +5,8 @@ import { BrandMark } from "@/components/shared/brand-mark";
 import { FeedbackState } from "@/components/shared/feedback-state";
 import { FloatingBottomNav, type MerchantSection } from "@/components/shared/floating-bottom-nav";
 import { MetricTile } from "@/components/shared/metric-tile";
+import { AuthGate } from "@/features/auth/components/auth-gate";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -19,6 +21,14 @@ const titles: Record<MerchantSection, string> = {
 };
 
 function Index() {
+  return (
+    <AuthGate>
+      {(tenant, signOut) => <MerchantPreview key={tenant.id} name={tenant.name} signOut={signOut} />}
+    </AuthGate>
+  );
+}
+
+function MerchantPreview({ name, signOut }: { name: string; signOut: () => void }) {
   const [section, setSection] = useState<MerchantSection>("home");
   const [active, setActive] = useState<Exclude<MerchantSection, "register">>("home");
 
@@ -31,10 +41,13 @@ function Index() {
     <AppShell navigation={<FloatingBottomNav active={active} onNavigate={navigate} />}>
       <header className="mb-6 flex items-center justify-between">
         <BrandMark />
-        <span className="text-xs text-muted-foreground">Desenvolvimento</span>
+        <Button type="button" variant="ghost" onClick={signOut}>
+          Sair
+        </Button>
       </header>
       <section className="space-y-4">
         <h1 className="text-3xl font-normal tracking-tight">{titles[section]}</h1>
+        <p className="text-sm text-muted-foreground">{name}</p>
         {section === "home" && (
           <>
             <div className="rounded-3xl bg-brand-midnight p-6 text-white">
