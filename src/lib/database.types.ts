@@ -390,17 +390,20 @@ export type Database = {
       }
       tenant_operation_settings: {
         Row: {
+          attendance_mode: string
           simultaneous_capacity: number
           tenant_id: string
           updated_at: string
         }
         ComputedFields: never
         Insert: {
+          attendance_mode?: string
           simultaneous_capacity: number
           tenant_id: string
           updated_at?: string
         }
         Update: {
+          attendance_mode?: string
           simultaneous_capacity?: number
           tenant_id?: string
           updated_at?: string
@@ -479,6 +482,176 @@ export type Database = {
           },
         ]
       }
+      work_order_events: {
+        Row: {
+          actor_user_id: string
+          id: string
+          next_state: string
+          occurred_at: string
+          previous_state: string | null
+          reason: string | null
+          request_id: string
+          tenant_id: string
+          work_order_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id: string
+          id?: string
+          next_state: string
+          occurred_at?: string
+          previous_state?: string | null
+          reason?: string | null
+          request_id: string
+          tenant_id: string
+          work_order_id: string
+        }
+        Update: {
+          actor_user_id?: string
+          id?: string
+          next_state?: string
+          occurred_at?: string
+          previous_state?: string | null
+          reason?: string | null
+          request_id?: string
+          tenant_id?: string
+          work_order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_order_events_tenant_id_actor_user_id_fkey"
+            columns: ["tenant_id", "actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["tenant_id", "user_id"]
+          },
+          {
+            foreignKeyName: "work_order_events_tenant_id_work_order_id_fkey"
+            columns: ["tenant_id", "work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_orders"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
+      work_order_items: {
+        Row: {
+          duration_minutes: number
+          price_cents: number
+          quantity: number
+          service_id: string
+          service_name: string
+          tenant_id: string
+          work_order_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          duration_minutes: number
+          price_cents: number
+          quantity?: number
+          service_id: string
+          service_name: string
+          tenant_id: string
+          work_order_id: string
+        }
+        Update: {
+          duration_minutes?: number
+          price_cents?: number
+          quantity?: number
+          service_id?: string
+          service_name?: string
+          tenant_id?: string
+          work_order_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_order_items_tenant_id_service_id_fkey"
+            columns: ["tenant_id", "service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "work_order_items_tenant_id_work_order_id_fkey"
+            columns: ["tenant_id", "work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_orders"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
+      work_orders: {
+        Row: {
+          appointment_id: string | null
+          created_at: string
+          created_by: string | null
+          customer_id: string
+          id: string
+          operation_status: string
+          received_at: string | null
+          request_id: string
+          source: string
+          tenant_id: string
+          vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id: string
+          id?: string
+          operation_status: string
+          received_at?: string | null
+          request_id: string
+          source: string
+          tenant_id: string
+          vehicle_id: string
+        }
+        Update: {
+          appointment_id?: string | null
+          created_at?: string
+          created_by?: string | null
+          customer_id?: string
+          id?: string
+          operation_status?: string
+          received_at?: string | null
+          request_id?: string
+          source?: string
+          tenant_id?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "work_orders_tenant_id_appointment_id_fkey"
+            columns: ["tenant_id", "appointment_id"]
+            isOneToOne: true
+            referencedRelation: "appointments"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "work_orders_tenant_id_created_by_fkey"
+            columns: ["tenant_id", "created_by"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["tenant_id", "user_id"]
+          },
+          {
+            foreignKeyName: "work_orders_tenant_id_customer_id_vehicle_id_fkey"
+            columns: ["tenant_id", "customer_id", "vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["tenant_id", "customer_id", "id"]
+          },
+          {
+            foreignKeyName: "work_orders_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -534,6 +707,17 @@ export type Database = {
         Returns: Json
       }
       read_published_connect: { Args: { p_slug: string }; Returns: Json }
+      receive_walk_in: {
+        Args: {
+          p_customer_id: string
+          p_request_id: string
+          p_service_ids: string[]
+          p_tenant_id: string
+          p_user_id: string
+          p_vehicle_id: string
+        }
+        Returns: string
+      }
       register_customer_vehicle: {
         Args: {
           p_customer_id: string
@@ -568,6 +752,10 @@ export type Database = {
           p_user_id: string
         }
         Returns: boolean
+      }
+      set_attendance_mode: {
+        Args: { p_mode: string; p_tenant_id: string; p_user_id: string }
+        Returns: string
       }
       transition_appointment: {
         Args: {
