@@ -32,6 +32,20 @@ describe("isolated visual demonstration", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Iniciar acabamento" })[0]!);
     expect(screen.getByRole("button", { name: "Marcar como pronto" })).toBeInTheDocument();
   });
+  it("receives a vehicle without creating an appointment", () => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    render(<DemoExperience />);
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Receber veículo" }));
+    fireEvent.click(screen.getByRole("button", { name: "Buscar veículo" }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Lavagem completa/ }));
+    fireEvent.click(screen.getByRole("checkbox", { name: /Lavagem premium/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Adicionar à operação" }));
+    expect(screen.getByText("Chevrolet Onix · DEM9A99")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Início" }));
+    expect(screen.getByText("19 veículos")).toBeInTheDocument();
+  });
   it("opens the first onboarding screen on simulated signup", () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     render(<DemoExperience />);
