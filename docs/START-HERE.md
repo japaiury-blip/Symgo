@@ -13,7 +13,12 @@ A inspeção anterior apontou repo público e app Lovable publicado; não autori
 4. DESIGN-SYSTEM.md: visual aprovado e componentes.
 5. ARCHITECTURE.md: fronteiras, PWA, dados, performance.
 6. SECURITY.md: ameaça, autorização, privacidade e testes.
-7. ROADMAP.md e DECISIONS.md: status e próximo passo.
+7. PWA.md e ONBOARDING.md: cache seguro, capacidades do dispositivo e ativação comercial.
+8. BASELINE-AUDIT.md: revisão do template, correções e gates de execução.
+9. ROADMAP.md e DECISIONS.md: status e próximo passo.
 
 ## Continuação
 Antes de editar, inspecione a branch, commits e arquivos vigentes; consulte documentação oficial para versões e integrações. Não assumir que o protótipo do chat é código de produção. A primeira entrega após documentação será fundação visual, componentes e configuração do backend externo em ambiente isolado. Não avançar para produção sem gates. Reportar o que foi feito e o que realmente foi testado.
+
+## Atualização da auditoria inicial
+Tela placeholder externa e telemetria de erro do root retiradas; .env protegido por gitignore; wrapper SSR sem capturador global; CSRF preservado. Build e testes pendentes por limitação de rede/Bun. Ler BASELINE-AUDIT antes de iniciar implementação; manter wrapper de build até validação comparativa.
