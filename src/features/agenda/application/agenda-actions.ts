@@ -17,6 +17,8 @@ import {
   createSaleInput,
   readSaleInput,
   paymentInput,
+  reversePaymentInput,
+  voidSaleInput,
   saleProjection,
   saleCatalog,
   type SaleProjection,
@@ -503,7 +505,7 @@ async function salesContext(tenantId: string) {
     .single();
   if (member.error || (member.data.role !== "owner" && !member.data.can_receive_payments))
     throw new Error("Sales unauthorized");
-  return context;
+  return { ...context, isOwner: member.data.role === "owner" };
 }
 
 export const loadSaleCatalog = createServerFn({ method: "POST" })
@@ -552,7 +554,7 @@ export const readSale = createServerFn({ method: "POST" })
   .inputValidator(readSaleInput)
   .handler(async ({ data }): Promise<Result<SaleProjection | null>> => {
     try {
-      const { server, userId } = await salesContext(data.tenantId);
+      const { server, userId, isOwner } = await salesContext(data.tenantId);
       const result = await server.rpc("read_service_sale", {
         p_user_id: userId,
         p_tenant_id: data.tenantId,
@@ -564,7 +566,7 @@ export const readSale = createServerFn({ method: "POST" })
       if (result.data === null) return { ok: true, value: null };
       const parsed = saleProjection.safeParse(result.data);
       return parsed.success
-        ? { ok: true, value: parsed.data }
+        ? { ok: true, value: { ...parsed.data, can_manage: isOwner } }
         : { ok: false, message: unavailable };
     } catch {
       return { ok: false, message: "Vendas indisponíveis ou acesso não autorizado." };
@@ -589,6 +591,48 @@ export const recordSalePayment = createServerFn({ method: "POST" })
       return result.error || !result.data
         ? { ok: false, message: unavailable }
         : { ok: true, value: result.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const reverseSalePayment = createServerFn({ method: "POST" })
+  .inputValidator(reversePaymentInput)
+  .handler(async ({ data }): Promise<Result<string>> => {
+    try {
+      const { server, userId, isOwner } = await salesContext(data.tenantId);
+      if (!isOwner) return { ok: false, message: "Acesso não autorizado." };
+      const result = await server.rpc("reverse_manual_payment", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_sale_id: data.saleId,
+        p_payment_id: data.paymentId,
+        p_request_id: data.requestId,
+        p_reason: data.reason,
+      });
+      return result.error || !result.data
+        ? { ok: false, message: "Confira o histórico antes de repetir o estorno." }
+        : { ok: true, value: result.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const voidSale = createServerFn({ method: "POST" })
+  .inputValidator(voidSaleInput)
+  .handler(async ({ data }): Promise<Result<boolean>> => {
+    try {
+      const { server, userId, isOwner } = await salesContext(data.tenantId);
+      if (!isOwner) return { ok: false, message: "Acesso não autorizado." };
+      const result = await server.rpc("void_service_sale", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_sale_id: data.saleId,
+        p_reason: data.reason,
+      });
+      return result.error || result.data !== true
+        ? { ok: false, message: "Confira a comanda e estorne os recebimentos antes de cancelar." }
+        : { ok: true, value: true };
     } catch {
       return { ok: false, message: unavailable };
     }
