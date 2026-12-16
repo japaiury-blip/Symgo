@@ -29,8 +29,10 @@ type Tenant = Extract<AuthState, { kind: "signed-in" }>["tenants"][number];
 
 export function AuthGate({
   children,
+  onDemo,
 }: {
   children: (tenant: Tenant, signOut: () => void, busy: boolean, error: string) => ReactNode;
+  onDemo?: () => void;
 }) {
   const queryClient = useQueryClient();
   const started = useRef(false);
@@ -183,6 +185,11 @@ export function AuthGate({
                 ? "Autenticação em configuração."
                 : "Não foi possível consultar sua sessão."}
           </p>
+          {state?.kind === "unconfigured" && onDemo && (
+            <Button type="button" className="symgo-auth-primary w-full" onClick={onDemo}>
+              Abrir demonstração
+            </Button>
+          )}
           {state?.kind === "error" && (
             <Button type="button" onClick={() => window.location.reload()}>
               Tentar novamente
