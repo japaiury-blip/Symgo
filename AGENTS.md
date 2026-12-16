@@ -1,6 +1,6 @@
 # Contrato obrigatório de engenharia — Symgo
 
-Leia primeiro docs/START-HERE.md, docs/PRODUCT.md, docs/SCREEN-MAP.md, docs/DESIGN-SYSTEM.md, docs/ARCHITECTURE.md, docs/SECURITY.md, docs/ROADMAP.md e o final de docs/DECISIONS.md. GitHub é a fonte oficial; não invente estado a partir de conversas antigas.
+Leia primeiro docs/START-HERE.md, docs/PRODUCT.md, docs/SCREEN-MAP.md, docs/DESIGN-SYSTEM.md, docs/ARCHITECTURE.md, docs/SECURITY.md, docs/ROADMAP.md docs/PWA.md, docs/ONBOARDING.md, docs/BASELINE-AUDIT.md e o final de docs/DECISIONS.md. GitHub é a fonte oficial; não invente estado a partir de conversas antigas.
 
 ## Restrições do proprietário (15/12/2026)
 - ZERO créditos Lovable, em qualquer momento. Não invocar ferramentas, comandos, prompts, agentes, APIs ou ações do Lovable. Não gerar imagens no chat. Não acionar automações que consumam créditos. O vínculo existente com GitHub é apenas contexto; não usar a plataforma como ambiente de execução de engenharia.
@@ -19,3 +19,6 @@ Implementação + dados reais + autorização no servidor/banco + validações +
 
 ## Histórico do template
 O projeto foi inicializado pelo Lovable. Não reescrever histórico nem editar arquivos gerados à mão. A sincronização da main pode afetar a versão publicada, portanto mantenha trabalho isolado. As regras originais do template são recuperáveis no histórico; prevalece este contrato autorizado pelo proprietário para a engenharia independente.
+
+## PWA e ativação
+Aplicar política de cache de docs/PWA.md: servidor fonte de verdade, memória para consultas privadas, persistência somente para conteúdo público e preferências não sensíveis. Não guardar dados privados no service worker nem confirmar operações críticas offline. Explorar APIs nativas com feature detection e fallback; push opt-in e sem PII. Seguir onboarding retomável em docs/ONBOARDING.md. Não marcar fundação pronta sem instalação reproduzível, build, typecheck, lint, testes e smoke em ambiente independente; ler BASELINE-AUDIT.md.
