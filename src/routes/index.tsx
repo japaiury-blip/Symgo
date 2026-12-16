@@ -134,8 +134,14 @@ function MerchantPreview({
 
   function navigate(next: MerchantPage) {
     if (next === "finance" && role !== "owner") return;
-    if (next === "sale" && !canReceivePayments) { setNotice("Acesso a recebimentos não autorizado."); return; }
-    if (next === "sale") { setCheckoutOrderId(null); setLinkedSaleId(null); }
+    if (next === "sale" && !canReceivePayments) {
+      setNotice("Acesso a recebimentos não autorizado.");
+      return;
+    }
+    if (next === "sale") {
+      setCheckoutOrderId(null);
+      setLinkedSaleId(null);
+    }
     setNotice("");
     setOpenForm(false);
     setSection(next);
@@ -184,20 +190,24 @@ function MerchantPreview({
             onActivity={(item) => navigate(item.ready ? "operation" : "agenda")}
             opportunities={[]}
             onNavigate={(next) => {
-              if (next === "register") { navigate("sale"); return; }
-              if (
-                next === "agenda" ||
-                next === "operation" ||
-                next === "customers"
-              )
-                navigate(next);
+              if (next === "register") {
+                navigate("sale");
+                return;
+              }
+              if (next === "agenda" || next === "operation" || next === "customers") navigate(next);
               else setNotice("Módulo ainda indisponível.");
             }}
             onOpportunity={() => setNotice("Radar comercial ainda indisponível.")}
           />
         </>
       ) : section === "sale" ? (
-        <SalePanel key={tenantId + (checkoutOrderId ?? "standalone")} tenantId={tenantId} orderId={checkoutOrderId} saleId={checkoutOrderId ? linkedSaleId : standaloneSaleId} onSaleId={checkoutOrderId ? setLinkedSaleId : setStandaloneSaleId} />
+        <SalePanel
+          key={tenantId + (checkoutOrderId ?? "standalone")}
+          tenantId={tenantId}
+          orderId={checkoutOrderId}
+          saleId={checkoutOrderId ? linkedSaleId : standaloneSaleId}
+          onSaleId={checkoutOrderId ? setLinkedSaleId : setStandaloneSaleId}
+        />
       ) : section === "customers" ? (
         <CustomerPanel key={tenantId} tenantId={tenantId} />
       ) : section === "agenda" || section === "operation" ? (
@@ -207,7 +217,14 @@ function MerchantPreview({
           initialView={section === "operation" ? "queue" : "day"}
           initialForm={openForm}
           canConfigure={role === "owner" || role === "manager"}
-          {...(canReceivePayments ? { onCheckout: (id: string) => { navigate("sale"); setCheckoutOrderId(id); } } : {})}
+          {...(canReceivePayments
+            ? {
+                onCheckout: (id: string) => {
+                  navigate("sale");
+                  setCheckoutOrderId(id);
+                },
+              }
+            : {})}
           trackingShares={trackingShares}
           onTrackingShare={(id, value) =>
             setTrackingShares((current) => {
