@@ -80,6 +80,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "author", content: "Symgo" },
       { name: "theme-color", content: "#07131F" },
       { name: "robots", content: "noindex, nofollow" },
+      { name: "referrer", content: "no-referrer" },
       { property: "og:title", content: "Symgo" },
       { property: "og:description", content: "Gestão que gera crescimento." },
       { property: "og:type", content: "website" },
