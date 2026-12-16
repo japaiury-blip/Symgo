@@ -27,6 +27,7 @@ export type AuthState =
         name: string;
         slug: string;
         role: string;
+        canReceivePayments?: boolean;
         completedSteps: string[] | null;
         attendanceMode?: "queue" | "booking" | "hybrid";
       }[];
