@@ -21,6 +21,7 @@ export type AuthState =
   | { kind: "recovery" }
   | {
       kind: "signed-in";
+      onboarding: boolean;
       tenants: { id: string; name: string; slug: string; role: string }[];
     }
   | { kind: "error" };
