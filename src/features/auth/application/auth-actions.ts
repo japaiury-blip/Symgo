@@ -4,8 +4,10 @@ import {
   createAuthClient,
   noStoreAuth,
   recoveryUser,
+  recoveryIntent,
   requireAuthOrigin,
   setRecoveryUser,
+  setRecoveryIntent,
 } from "@/lib/supabase.server";
 import { authInput, callbackInput, type AuthResult, type AuthState } from "../domain/auth-input";
 
@@ -62,10 +64,12 @@ export const submitAuth = createServerFn({ method: "POST" })
         });
         if (error) return { ok: false, message: invalidLogin };
         setRecoveryUser(null);
+        setRecoveryIntent(false);
         return { ok: true, next: "refresh" };
       }
       if (data.mode === "signup") {
         if (!config.signup) return { ok: false, message: "Cadastro ainda não disponível." };
+        setRecoveryIntent(false);
         const { data: result, error } = await client.auth.signUp({
           email: data.email,
           password: data.password,
@@ -78,6 +82,7 @@ export const submitAuth = createServerFn({ method: "POST" })
         return { ok: true, next: "check-email" };
       }
       if (data.mode === "reset") {
+        setRecoveryIntent(true);
         const { error } = await client.auth.resetPasswordForEmail(data.email, { redirectTo });
         if (error && error.status === 429) return { ok: false, message: unavailable };
         return { ok: true, next: "reset-email" };
@@ -113,7 +118,8 @@ export const exchangeAuthCode = createServerFn({ method: "POST" })
       if (result.error || !result.data.user) {
         return { ok: false, message: "Link inválido ou expirado. Solicite um novo acesso." };
       }
-      setRecoveryUser(result.data.redirectType === "recovery" ? result.data.user.id : null);
+      setRecoveryUser(recoveryIntent() ? result.data.user.id : null);
+      setRecoveryIntent(false);
       return { ok: true, next: "refresh" };
     } catch {
       return { ok: false, message: unavailable };
@@ -127,6 +133,7 @@ export const startGoogle = createServerFn({ method: "POST" }).handler(
       const config = requireAuthOrigin();
       if (!config.google) return { url: null };
       const client = createAuthClient();
+      setRecoveryIntent(false);
       const { data, error } = await client.auth.signInWithOAuth({
         provider: "google",
         options: { redirectTo: config.origin + "/", skipBrowserRedirect: true },
@@ -147,6 +154,7 @@ export const signOutAuth = createServerFn({ method: "POST" }).handler(async () =
     const { error } = await client.auth.signOut({ scope: "local" });
     if (error) return { ok: false };
     setRecoveryUser(null);
+    setRecoveryIntent(false);
     return { ok: true };
   } catch {
     return { ok: false };
