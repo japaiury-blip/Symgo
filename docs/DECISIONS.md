@@ -1,0 +1,8 @@
+# Registro de decisões e entregas
+
+## 2026-12-15 — D001: Engenharia independente
+Decisão do proprietário: nenhum crédito/comando/ferramenta Lovable, nenhuma geração de imagem no chat; GitHub e Supabase externo são fontes operacionais. Lovable já criou GitHub, não conecta automaticamente o banco. Preservar main e não publicar.
+## D002: Produto e UX
+Symgo automotivo, três superfícies, Connect tipo link de bio inteligente, plano proposto R$99,90, frontend/backend por módulos. Identidade escolhida: midnight #07131F, gradiente #A9CDEF/#A6E5D2, tipografia leve, menu flutuante, logo infinito. Arte final não está versionada. PWA primeiro, iOS/Android futuro, multi-tenant desde início, conta consumidor, subdomínios se viáveis. Ver PRODUCT, SCREEN-MAP e DESIGN-SYSTEM.
+## D003: Fundação documental
+Branch lab/foundation criada a partir de main. AGENTS.md do template atualizado para contrato independente; não usar Lovable para migrations do Supabase externo. Adicionados START-HERE, PRODUCT, SCREEN-MAP, DESIGN-SYSTEM, ARCHITECTURE, SECURITY, ROADMAP, DECISIONS. Inspeção de leitura do GitHub: branch original main, README placeholder calculadora, package React/TanStack/TS/Tailwind, styles.css OKLCH. Sem implementação comercial, sem alterações no banco, sem build/lint/testes executados nesta entrega. Verificação documental por leitura de arquivos após commit (registrar resultado na resposta/continuação). Main preservada, sem publicação, sem comandos Lovable e sem imagens. Risco: repo previamente identificado público; não gravar segredos, recomendar privacidade. Próxima etapa: fundação visual e integração segura em ambiente isolado, após confirmar estado do repo, documentação oficial e parâmetros de ambiente.
