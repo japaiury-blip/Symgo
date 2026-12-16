@@ -1,8 +1,17 @@
-import { CalendarDays, ChevronRight, Gift, CarFront, CircleCheck, Plus, Repeat, Users, Zap } from "lucide-react";
+import {
+  CalendarDays,
+  ChevronRight,
+  Gift,
+  CarFront,
+  CircleCheck,
+  Plus,
+  Repeat,
+  Users,
+  Zap,
+} from "lucide-react";
 import { OperationSummaryCard, type OperationSummary } from "./operation-summary-card";
 
-export type HomeDestination =
-  "register" | "agenda" | "customers" | "operation" | "radar";
+export type HomeDestination = "register" | "agenda" | "customers" | "operation" | "radar";
 
 const shortcuts = [
   { label: "Venda", Icon: Plus, target: "register" },
@@ -73,11 +82,20 @@ export function MerchantHome({
             activities.map((item) => {
               const Icon = item.ready ? CircleCheck : CarFront;
               return (
-                <button key={item.id} type="button" className="symgo-opportunity-row" onClick={() => onActivity(item)}>
-                  <span className="symgo-opportunity-icon"><Icon size={21} strokeWidth={1.5} aria-hidden="true" /></span>
+                <button
+                  key={item.id}
+                  type="button"
+                  className="symgo-opportunity-row"
+                  onClick={() => onActivity(item)}
+                >
+                  <span className="symgo-opportunity-icon">
+                    <Icon size={21} strokeWidth={1.5} aria-hidden="true" />
+                  </span>
                   <span className="min-w-0 flex-1">
                     <span className="block text-sm font-medium">{item.title}</span>
-                    <span className="mt-1 block text-xs text-muted-foreground">{item.description}</span>
+                    <span className="mt-1 block text-xs text-muted-foreground">
+                      {item.description}
+                    </span>
                   </span>
                   <ChevronRight size={17} className="shrink-0" aria-hidden="true" />
                 </button>
