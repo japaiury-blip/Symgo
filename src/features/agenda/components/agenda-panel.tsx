@@ -50,6 +50,7 @@ export function AgendaPanel({
   canConfigure = false,
   trackingShares,
   onTrackingShare,
+  onCheckout,
 }: {
   tenantId: string;
   initialView?: "day" | "queue";
@@ -57,6 +58,7 @@ export function AgendaPanel({
   canConfigure?: boolean;
   trackingShares?: Record<string, TrackingShare>;
   onTrackingShare?: (id: string, value: TrackingShare | null) => void;
+  onCheckout?: (id: string) => void;
 }) {
   const [day, setDay] = useState("");
   const [view, setView] = useState<"day" | "queue">(initialView);
@@ -871,6 +873,9 @@ export function AgendaPanel({
                   setShare={(value) => onTrackingShare(item.id, value)}
                 />
               )}
+              {onCheckout && (item.operation_status === "ready" || item.operation_status === "delivered") && (
+                <Button variant="outline" className="w-full" onClick={() => onCheckout(item.id)}>Abrir comanda</Button>
+              )}
             </OperationCard>
           ))}
         </>
@@ -925,6 +930,9 @@ export function AgendaPanel({
                   share={trackingShares?.[item.id] ?? null}
                   setShare={(value) => onTrackingShare(item.id, value)}
                 />
+              )}
+              {onCheckout && (item.operation_status === "ready" || item.operation_status === "delivered") && (
+                <Button variant="outline" className="w-full" onClick={() => onCheckout(item.id)}>Abrir comanda</Button>
               )}
             </OperationCard>
           ))}
