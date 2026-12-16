@@ -30,7 +30,13 @@ import { OperationCard } from "./operation-card";
 
 const field = "min-h-12 w-full min-w-0 rounded-xl border border-input bg-card px-3 text-base";
 
-export function AgendaPanel({ tenantId, initialView = "day" }: { tenantId: string; initialView?: "day" | "queue" }) {
+export function AgendaPanel({
+  tenantId,
+  initialView = "day",
+}: {
+  tenantId: string;
+  initialView?: "day" | "queue";
+}) {
   const [day, setDay] = useState("");
   const [view, setView] = useState<"day" | "queue">(initialView);
   const [queue, setQueue] = useState<OperationQueue | null>(null);
