@@ -91,11 +91,11 @@ function MerchantPreview({
         {section === "agenda" ? (
           <AgendaPanel key={tenantId} tenantId={tenantId} />
         ) : (
-        <FeedbackState
-          kind="empty"
-          title="Módulo em desenvolvimento"
-          description="Este módulo ainda está em desenvolvimento."
-        />
+          <FeedbackState
+            kind="empty"
+            title="Módulo em desenvolvimento"
+            description="Este módulo ainda está em desenvolvimento."
+          />
         )}
       </section>
     </AppShell>
