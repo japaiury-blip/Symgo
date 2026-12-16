@@ -4,7 +4,8 @@ import { AppShell } from "@/components/shared/app-shell";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { FeedbackState } from "@/components/shared/feedback-state";
 import { FloatingBottomNav, type MerchantSection } from "@/components/shared/floating-bottom-nav";
-import { MetricTile } from "@/components/shared/metric-tile";
+import { MerchantPageHeader } from "@/components/shared/merchant-page-header";
+import { MerchantHome } from "@/features/home/components/merchant-home";
 import { AuthGate } from "@/features/auth/components/auth-gate";
 import { Button } from "@/components/ui/button";
 import { AgendaPanel } from "@/features/agenda/components/agenda-panel";
@@ -17,10 +18,10 @@ export const Route = createFileRoute("/")({
 
 const titles: Record<MerchantSection, string> = {
   home: "Início",
-  agenda: "Agenda",
+  agenda: "Minha agenda",
   register: "Registrar",
-  evolution: "Evolução",
-  more: "Mais",
+  evolution: "Minha evolução",
+  more: "Meu negócio",
 };
 
 function Index() {
@@ -72,52 +73,63 @@ function MerchantPreview({
   error: string;
 }) {
   const [section, setSection] = useState<MerchantSection>("home");
+  const [notice, setNotice] = useState("");
   const [active, setActive] = useState<Exclude<MerchantSection, "register">>("home");
 
   function navigate(next: MerchantSection) {
+    setNotice("");
     setSection(next);
     if (next !== "register") setActive(next);
   }
 
   return (
     <AppShell navigation={<FloatingBottomNav active={active} onNavigate={navigate} />}>
-      <header className="mb-6 flex items-center justify-between">
-        <BrandMark />
-        <Button type="button" variant="ghost" disabled={busy} onClick={signOut}>
-          Sair
-        </Button>
-      </header>
+      <div className="mb-6">
+        {section === "home" ? (
+          <MerchantPageHeader
+            greeting="Olá,"
+            name={name}
+            onNotifications={() => setNotice("Notificações ainda indisponíveis.")}
+          />
+        ) : (
+          <MerchantPageHeader title={titles[section]} onBack={() => navigate("home")} />
+        )}
+      </div>
       {error && (
         <p role="alert" className="mb-4 text-sm text-destructive">
           {error}
         </p>
       )}
-      <section className="space-y-4">
-        <h1 className="text-3xl font-normal tracking-tight">{titles[section]}</h1>
-        <p className="text-sm text-muted-foreground">{name}</p>
-        {section === "home" && (
-          <>
-            <div className="rounded-3xl bg-brand-midnight p-6 text-white">
-              <p className="text-sm text-brand-ice">Gestão que gera crescimento.</p>
-              <p className="mt-3 text-3xl font-light">Seu negócio em evolução.</p>
-              <p className="mt-4 text-sm text-brand-mint">Fundação visual em desenvolvimento</p>
-            </div>
-            <dl className="grid grid-cols-2 gap-3">
-              <MetricTile label="Receita" value="—" detail="Sem conexão de dados" />
-              <MetricTile label="Atendimentos" value="—" detail="Sem conexão de dados" />
-            </dl>
-          </>
-        )}
-        {section === "agenda" ? (
-          <AgendaPanel key={tenantId} tenantId={tenantId} />
-        ) : (
+      {notice && <p role="status" className="mb-4 text-sm text-muted-foreground">{notice}</p>}
+      {section === "home" ? (
+        <MerchantHome
+          summary={null}
+          opportunities={[]}
+          onNavigate={(next) => {
+            if (next === "agenda" || next === "register" || next === "evolution") navigate(next);
+            else setNotice("Módulo ainda indisponível.");
+          }}
+          onOpportunity={() => setNotice("Radar comercial ainda indisponível.")}
+        />
+      ) : section === "agenda" ? (
+        <AgendaPanel key={tenantId} tenantId={tenantId} />
+      ) : (
+        <section className="space-y-4">
+          {section === "register" && (
+            <Button className="w-full" onClick={() => navigate("agenda")}>Novo agendamento</Button>
+          )}
           <FeedbackState
             kind="empty"
             title="Módulo em desenvolvimento"
             description="Este módulo ainda está em desenvolvimento."
           />
-        )}
-      </section>
+          {section === "more" && (
+            <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={signOut}>
+              Sair
+            </Button>
+          )}
+        </section>
+      )}
     </AppShell>
   );
 }
