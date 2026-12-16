@@ -460,6 +460,20 @@ export type Database = {
         }
         Returns: boolean
       }
+      read_agenda_day: {
+        Args: { p_day?: string; p_tenant_id: string; p_user_id: string }
+        Returns: Json
+      }
+      read_available_slots: {
+        Args: {
+          p_day: string
+          p_service_id: string
+          p_tenant_id: string
+          p_user_id: string
+          p_vehicle_id: string
+        }
+        Returns: number[]
+      }
       read_published_connect: { Args: { p_slug: string }; Returns: Json }
       register_customer_vehicle: {
         Args: {
