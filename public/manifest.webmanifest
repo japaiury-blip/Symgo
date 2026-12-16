@@ -1,0 +1,12 @@
+{
+  "id": "/",
+  "name": "Symgo",
+  "short_name": "Symgo",
+  "description": "Gestão que gera crescimento.",
+  "lang": "pt-BR",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#F5F7F8",
+  "theme_color": "#07131F"
+}
