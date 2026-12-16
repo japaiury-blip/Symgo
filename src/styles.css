@@ -471,3 +471,9 @@
     background: var(--accent);
   }
 }
+
+@layer components {
+  .symgo-operation-summary {
+    padding: 1.125rem;
+  }
+}
