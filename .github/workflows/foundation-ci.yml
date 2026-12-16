@@ -41,12 +41,6 @@ jobs:
           bun --version
       - name: Restore dependencies
         run: bun install --frozen-lockfile
-      - name: Generate formatting patch (read-only, one-time)
-        run: |
-          bun x prettier --write src/features/agenda src/routes/index.tsx
-          echo SYMGO_FORMAT_BEGIN
-          git diff --no-color -- src/features/agenda src/routes/index.tsx
-          echo SYMGO_FORMAT_END
       - name: Typecheck
         run: bun run tsc --noEmit
       - name: Lint
