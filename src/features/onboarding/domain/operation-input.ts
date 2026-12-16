@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { attendanceMode, serviceAttendanceMode } from "@/features/agenda/domain/agenda-input";
 
 const day = z
   .object({
@@ -13,6 +14,7 @@ const service = z.object({
   price_cents: z.number().int().min(0).max(100000000),
   duration_minutes: z.number().int().min(5).max(1440),
   return_days: z.number().int().min(1).max(3650).nullable(),
+  attendance_mode: serviceAttendanceMode.optional(),
 });
 
 export const operationInput = z.discriminatedUnion("step", [
@@ -21,6 +23,7 @@ export const operationInput = z.discriminatedUnion("step", [
     step: z.literal("hours"),
     payload: z.object({
       capacity: z.number().int().min(1).max(50),
+      attendance_mode: attendanceMode.optional(),
       days: z
         .array(day)
         .min(1)
