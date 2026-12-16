@@ -2,7 +2,12 @@ import { useState, type FormEvent } from "react";
 import { ArrowRight, Store } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { Button } from "@/components/ui/button";
-import { businessInput, suggestSlug, timezones, type BusinessInput } from "../domain/business-input";
+import {
+  businessInput,
+  suggestSlug,
+  timezones,
+  type BusinessInput,
+} from "../domain/business-input";
 
 type Props = {
   busy: boolean;
