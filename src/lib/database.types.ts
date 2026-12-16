@@ -14,6 +14,78 @@ export type Database = {
   }
   public: {
     Tables: {
+      business_hours: {
+        Row: {
+          closes_minute: number
+          opens_minute: number
+          tenant_id: string
+          weekday: number
+        }
+        ComputedFields: never
+        Insert: {
+          closes_minute: number
+          opens_minute: number
+          tenant_id: string
+          weekday: number
+        }
+        Update: {
+          closes_minute?: number
+          opens_minute?: number
+          tenant_id?: string
+          weekday?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "business_hours_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      services: {
+        Row: {
+          active: boolean
+          created_at: string
+          duration_minutes: number
+          id: string
+          name: string
+          price_cents: number
+          return_days: number | null
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          duration_minutes: number
+          id?: string
+          name: string
+          price_cents: number
+          return_days?: number | null
+          tenant_id: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          duration_minutes?: number
+          id?: string
+          name?: string
+          price_cents?: number
+          return_days?: number | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "services_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenant_memberships: {
         Row: {
           created_at: string
@@ -77,6 +149,33 @@ export type Database = {
           },
         ]
       }
+      tenant_operation_settings: {
+        Row: {
+          simultaneous_capacity: number
+          tenant_id: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          simultaneous_capacity: number
+          tenant_id: string
+          updated_at?: string
+        }
+        Update: {
+          simultaneous_capacity?: number
+          tenant_id?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tenant_operation_settings_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       tenants: {
         Row: {
           created_at: string
@@ -118,6 +217,15 @@ export type Database = {
           p_user_id: string
         }
         Returns: string
+      }
+      save_initial_operation: {
+        Args: {
+          p_payload: Json
+          p_step: string
+          p_tenant_id: string
+          p_user_id: string
+        }
+        Returns: boolean
       }
     }
     Enums: {
