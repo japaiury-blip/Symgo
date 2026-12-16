@@ -273,12 +273,7 @@ export function SalePanel({
         </>
       )}
       {!orderId && !loading && !sale && saleId && (
-        <Button
-          variant="outline"
-          className="w-full"
-          disabled={busy}
-          onClick={() => onSaleId(null)}
-        >
+        <Button variant="outline" className="w-full" disabled={busy} onClick={() => onSaleId(null)}>
           Voltar à nova venda
         </Button>
       )}
