@@ -619,6 +619,113 @@ export type Database = {
           },
         ]
       }
+      stock_items: {
+        Row: {
+          active: boolean
+          created_at: string
+          created_by: string
+          id: string
+          minimum_qty: number
+          name: string
+          purpose: string
+          request_id: string
+          sale_price_cents: number | null
+          tenant_id: string
+          unit: string
+        }
+        ComputedFields: never
+        Insert: {
+          active?: boolean
+          created_at?: string
+          created_by: string
+          id?: string
+          minimum_qty: number
+          name: string
+          purpose: string
+          request_id: string
+          sale_price_cents?: number | null
+          tenant_id: string
+          unit: string
+        }
+        Update: {
+          active?: boolean
+          created_at?: string
+          created_by?: string
+          id?: string
+          minimum_qty?: number
+          name?: string
+          purpose?: string
+          request_id?: string
+          sale_price_cents?: number | null
+          tenant_id?: string
+          unit?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_items_tenant_id_created_by_fkey"
+            columns: ["tenant_id", "created_by"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["tenant_id", "user_id"]
+          },
+          {
+            foreignKeyName: "stock_items_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      stock_movements: {
+        Row: {
+          actor_user_id: string
+          created_at: string
+          delta_qty: number
+          id: string
+          item_id: string
+          reason: string
+          request_id: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id: string
+          created_at?: string
+          delta_qty: number
+          id?: string
+          item_id: string
+          reason: string
+          request_id: string
+          tenant_id: string
+        }
+        Update: {
+          actor_user_id?: string
+          created_at?: string
+          delta_qty?: number
+          id?: string
+          item_id?: string
+          reason?: string
+          request_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "stock_movements_tenant_id_actor_user_id_fkey"
+            columns: ["tenant_id", "actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["tenant_id", "user_id"]
+          },
+          {
+            foreignKeyName: "stock_movements_tenant_id_item_id_fkey"
+            columns: ["tenant_id", "item_id"]
+            isOneToOne: false
+            referencedRelation: "stock_items"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       tenant_memberships: {
         Row: {
           can_receive_payments: boolean
@@ -1089,6 +1196,19 @@ export type Database = {
         }
         Returns: string
       }
+      create_stock_item: {
+        Args: {
+          p_minimum_qty: number
+          p_name: string
+          p_purpose: string
+          p_request_id: string
+          p_sale_price_cents?: number
+          p_tenant_id: string
+          p_unit: string
+          p_user_id: string
+        }
+        Returns: string
+      }
       has_appointment_capacity: {
         Args: {
           p_capacity: number
@@ -1116,6 +1236,17 @@ export type Database = {
           p_user_id: string
         }
         Returns: Json
+      }
+      move_stock_item: {
+        Args: {
+          p_delta_qty: number
+          p_item_id: string
+          p_reason: string
+          p_request_id: string
+          p_tenant_id: string
+          p_user_id: string
+        }
+        Returns: string
       }
       read_agenda_day: {
         Args: { p_day?: string; p_tenant_id: string; p_user_id: string }
@@ -1165,6 +1296,19 @@ export type Database = {
           p_tenant_id: string
           p_user_id: string
           p_work_order_id?: string
+        }
+        Returns: Json
+      }
+      read_stock_items: {
+        Args: { p_offset?: number; p_tenant_id: string; p_user_id: string }
+        Returns: Json
+      }
+      read_stock_movements: {
+        Args: {
+          p_item_id: string
+          p_offset?: number
+          p_tenant_id: string
+          p_user_id: string
         }
         Returns: Json
       }
