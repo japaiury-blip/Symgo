@@ -3,9 +3,10 @@ import { Eye, EyeOff, LockKeyhole, Mail } from "lucide-react";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { Button } from "@/components/ui/button";
 
-export type AuthMode = "login" | "signup" | "reset";
-export type AuthSubmission =
-  { mode: "login" | "signup"; email: string; password: string } | { mode: "reset"; email: string };
+import type { AuthInput } from "../domain/auth-input";
+
+export type AuthMode = AuthInput["mode"];
+export type AuthSubmission = AuthInput;
 
 type AuthScreenProps = {
   mode: AuthMode;
@@ -21,12 +22,14 @@ const titles: Record<AuthMode, string> = {
   login: "Bem-vindo de volta",
   signup: "Crie sua conta",
   reset: "Recuperar senha",
+  "new-password": "Nova senha",
 };
 
 const actions: Record<AuthMode, string> = {
   login: "Entrar",
   signup: "Criar conta",
   reset: "Recuperar acesso",
+  "new-password": "Salvar senha",
 };
 
 function GoogleMark() {
@@ -73,6 +76,8 @@ export function AuthScreen({
     const email = String(data.get("email") ?? "").trim();
     if (mode === "reset") {
       onSubmit({ mode, email });
+    } else if (mode === "new-password") {
+      onSubmit({ mode, password: String(data.get("password") ?? "") });
     } else {
       onSubmit({ mode, email, password: String(data.get("password") ?? "") });
     }
@@ -89,18 +94,20 @@ export function AuthScreen({
           </h1>
         </header>
         <form key={mode} onSubmit={submit} className="mt-8 flex flex-col gap-4">
-          <label className="symgo-auth-field">
-            <Mail size={20} strokeWidth={1.6} aria-hidden="true" />
-            <span className="sr-only">E-mail</span>
-            <input
-              name="email"
-              type="email"
-              autoComplete="email"
-              placeholder="E-mail"
-              required
-              disabled={busy}
-            />
-          </label>
+          {mode !== "new-password" && (
+            <label className="symgo-auth-field">
+              <Mail size={20} strokeWidth={1.6} aria-hidden="true" />
+              <span className="sr-only">E-mail</span>
+              <input
+                name="email"
+                type="email"
+                autoComplete="email"
+                placeholder="E-mail"
+                required
+                disabled={busy}
+              />
+            </label>
+          )}
           {mode !== "reset" && (
             <div className="symgo-auth-field">
               <LockKeyhole size={20} strokeWidth={1.6} aria-hidden="true" />
@@ -111,7 +118,9 @@ export function AuthScreen({
                 id="auth-password"
                 name="password"
                 type={showPassword ? "text" : "password"}
-                autoComplete={mode === "signup" ? "new-password" : "current-password"}
+                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                minLength={mode === "login" ? 1 : 12}
+                maxLength={128}
                 placeholder="Senha"
                 required
                 disabled={busy}
@@ -150,7 +159,7 @@ export function AuthScreen({
           <Button type="submit" className="symgo-auth-primary h-13 w-full" disabled={busy}>
             {busy ? "Aguarde…" : actions[mode]}
           </Button>
-          {mode !== "reset" && onGoogle && (
+          {(mode === "login" || mode === "signup") && onGoogle && (
             <Button
               type="button"
               variant="outline"
