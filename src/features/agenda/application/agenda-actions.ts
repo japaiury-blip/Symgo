@@ -180,11 +180,11 @@ export const loadAvailableSlots = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<number[]>> => {
     try {
       const { server, userId } = await staffContext(data.tenantId);
-      const result = await server.rpc("read_available_slots", {
+      const result = await server.rpc("read_multi_service_slots", {
         p_user_id: userId,
         p_tenant_id: data.tenantId,
         p_vehicle_id: data.vehicleId,
-        p_service_id: data.serviceId,
+        p_service_ids: data.serviceIds,
         p_day: data.day,
       });
       if (result.error || !result.data) return { ok: false, message: unavailable };
@@ -199,13 +199,13 @@ export const createAppointment = createServerFn({ method: "POST" })
   .handler(async ({ data }): Promise<Result<string>> => {
     try {
       const { server, userId } = await staffContext(data.tenantId);
-      const result = await server.rpc("create_manual_appointment", {
+      const result = await server.rpc("create_multi_service_appointment", {
         p_user_id: userId,
         p_tenant_id: data.tenantId,
         p_request_id: data.requestId,
         p_customer_id: data.customerId,
         p_vehicle_id: data.vehicleId,
-        p_service_id: data.serviceId,
+        p_service_ids: data.serviceIds,
         p_day: data.day,
         p_start_minute: data.startMinute,
       });
