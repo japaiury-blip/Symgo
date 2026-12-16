@@ -84,7 +84,11 @@ export function FinancePanel({ tenantId }: { tenantId: string }) {
     if (
       target
         ? reason.trim().length < 3
-        : !direction || cents === null || description.trim().length < 3 || !day || day > report.today
+        : !direction ||
+          cents === null ||
+          description.trim().length < 3 ||
+          !day ||
+          day > report.today
     ) {
       setError("Confira a descrição, o valor e a data do lançamento.");
       return;
@@ -151,8 +155,11 @@ export function FinancePanel({ tenantId }: { tenantId: string }) {
               Anterior
             </Button>
             <p className="text-sm font-medium">
-              {new Intl.DateTimeFormat("pt-BR", { month: "long", year: "numeric", timeZone: "UTC" })
-                .format(new Date(report.month + "T12:00:00Z"))}
+              {new Intl.DateTimeFormat("pt-BR", {
+                month: "long",
+                year: "numeric",
+                timeZone: "UTC",
+              }).format(new Date(report.month + "T12:00:00Z"))}
             </p>
             <Button
               variant="outline"
@@ -193,7 +200,11 @@ export function FinancePanel({ tenantId }: { tenantId: string }) {
               }}
             >
               <h3 className="font-medium">
-                {target ? "Corrigir lançamento" : direction === "income" ? "Nova entrada" : "Nova saída"}
+                {target
+                  ? "Corrigir lançamento"
+                  : direction === "income"
+                    ? "Nova entrada"
+                    : "Nova saída"}
               </h3>
               {target ? (
                 <>
@@ -202,8 +213,14 @@ export function FinancePanel({ tenantId }: { tenantId: string }) {
                   </p>
                   <label className="block text-sm">
                     Motivo
-                    <input className={field} value={reason} maxLength={160} disabled={busy}
-                      onChange={(event) => setReason(event.target.value)} required />
+                    <input
+                      className={field}
+                      value={reason}
+                      maxLength={160}
+                      disabled={busy}
+                      onChange={(event) => setReason(event.target.value)}
+                      required
+                    />
                   </label>
                 </>
               ) : (
@@ -215,38 +232,76 @@ export function FinancePanel({ tenantId }: { tenantId: string }) {
                   )}
                   <label className="block text-sm">
                     Descrição
-                    <input className={field} value={description} maxLength={160} disabled={busy}
-                      onChange={(event) => setDescription(event.target.value)} required />
+                    <input
+                      className={field}
+                      value={description}
+                      maxLength={160}
+                      disabled={busy}
+                      onChange={(event) => setDescription(event.target.value)}
+                      required
+                    />
                   </label>
                   <label className="block text-sm">
                     Valor (R$)
-                    <input className={field} inputMode="decimal" value={amount} disabled={busy}
-                      onChange={(event) => setAmount(event.target.value)} required />
+                    <input
+                      className={field}
+                      inputMode="decimal"
+                      value={amount}
+                      disabled={busy}
+                      onChange={(event) => setAmount(event.target.value)}
+                      required
+                    />
                   </label>
                   <label className="block text-sm">
                     Categoria
-                    <select className={field} value={category} disabled={busy}
+                    <select
+                      className={field}
+                      value={category}
+                      disabled={busy}
                       onChange={(event) => {
                         const value = financeCategory.safeParse(event.target.value);
                         if (value.success) setCategory(value.data);
-                      }}>
+                      }}
+                    >
                       {Object.entries(categoryLabels)
-                        .filter(([key]) => direction === "income" ? key === "other_income" : key !== "other_income")
-                        .map(([key, label]) => <option key={key} value={key}>{label}</option>)}
+                        .filter(([key]) =>
+                          direction === "income" ? key === "other_income" : key !== "other_income",
+                        )
+                        .map(([key, label]) => (
+                          <option key={key} value={key}>
+                            {label}
+                          </option>
+                        ))}
                     </select>
                   </label>
                   <label className="block text-sm">
                     Data
-                    <input className={field} type="date" value={day} min="2000-01-01" max={report.today}
-                      disabled={busy} onChange={(event) => setDay(event.target.value)} required />
+                    <input
+                      className={field}
+                      type="date"
+                      value={day}
+                      min="2000-01-01"
+                      max={report.today}
+                      disabled={busy}
+                      onChange={(event) => setDay(event.target.value)}
+                      required
+                    />
                   </label>
                 </>
               )}
               <Button type="submit" className="w-full" disabled={busy}>
                 {busy ? "Salvando…" : "Confirmar lançamento"}
               </Button>
-              <Button type="button" variant="ghost" className="w-full" disabled={busy}
-                onClick={() => { setDirection(null); setTarget(null); }}>
+              <Button
+                type="button"
+                variant="ghost"
+                className="w-full"
+                disabled={busy}
+                onClick={() => {
+                  setDirection(null);
+                  setTarget(null);
+                }}
+              >
                 Voltar
               </Button>
             </form>
@@ -264,7 +319,11 @@ export function FinancePanel({ tenantId }: { tenantId: string }) {
                     <p className="break-words text-sm font-medium">{entry.description}</p>
                     <p className="text-xs text-muted-foreground">
                       {entry.entry_day.split("-").reverse().join("/")} ·{" "}
-                      {entry.is_reversal ? "Correção" : entry.direction === "income" ? "Entrada" : "Saída"}
+                      {entry.is_reversal
+                        ? "Correção"
+                        : entry.direction === "income"
+                          ? "Entrada"
+                          : "Saída"}
                     </p>
                   </div>
                   <span className={impact >= 0 ? "text-sm text-emerald-700" : "text-sm"}>
@@ -272,11 +331,15 @@ export function FinancePanel({ tenantId }: { tenantId: string }) {
                   </span>
                 </div>
                 {entry.can_reverse && (
-                  <Button variant="ghost" disabled={busy} onClick={() => {
-                    setDirection(null);
-                    setReason("");
-                    setTarget(entry.id);
-                  }}>
+                  <Button
+                    variant="ghost"
+                    disabled={busy}
+                    onClick={() => {
+                      setDirection(null);
+                      setReason("");
+                      setTarget(entry.id);
+                    }}
+                  >
                     Corrigir
                   </Button>
                 )}
@@ -284,12 +347,18 @@ export function FinancePanel({ tenantId }: { tenantId: string }) {
             );
           })}
           <div className="flex justify-between gap-3">
-            <Button variant="outline" disabled={busy || offset === 0}
-              onClick={() => navigate(report.month, Math.max(0, offset - 30))}>
+            <Button
+              variant="outline"
+              disabled={busy || offset === 0}
+              onClick={() => navigate(report.month, Math.max(0, offset - 30))}
+            >
               Página anterior
             </Button>
-            <Button variant="outline" disabled={busy || !report.has_more}
-              onClick={() => navigate(report.month, offset + 30)}>
+            <Button
+              variant="outline"
+              disabled={busy || !report.has_more}
+              onClick={() => navigate(report.month, offset + 30)}
+            >
               Mais registros
             </Button>
           </div>
