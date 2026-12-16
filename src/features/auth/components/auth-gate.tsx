@@ -14,6 +14,9 @@ import { AuthScreen, type AuthMode, type AuthSubmission } from "./auth-screen";
 import { bootstrapMerchant } from "@/features/onboarding/application/bootstrap-actions";
 import { BusinessSetup } from "@/features/onboarding/components/business-setup";
 import type { BusinessInput } from "@/features/onboarding/domain/business-input";
+import { saveOperationSetup } from "@/features/onboarding/application/operation-actions";
+import { OperationSetup } from "@/features/onboarding/components/operation-setup";
+import { nextOperationStep, type OperationInput } from "@/features/onboarding/domain/operation-input";
 
 type Tenant = Extract<AuthState, { kind: "signed-in" }>["tenants"][number];
 
@@ -127,6 +130,19 @@ export function AuthGate({
     });
   }
 
+  function saveOperation(data: OperationInput) {
+    void run(async () => {
+      const result = await saveOperationSetup({ data });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      setState(await readAuthState());
+    });
+  }
+
   function google() {
     void run(async () => {
       const result = await startGoogle();
@@ -187,7 +203,15 @@ export function AuthGate({
   const selected =
     state.tenants.find((tenant) => tenant.id === tenantId) ??
     (state.tenants.length === 1 ? state.tenants[0] : undefined);
-  if (selected) return children(selected, signOut, busy, error);
+  if (selected) {
+    const step = selected.completedSteps ? nextOperationStep(selected.completedSteps) : null;
+    if (state.onboarding && step && (selected.role === "owner" || selected.role === "manager")) {
+      return (
+        <OperationSetup key={selected.id + step} tenantId={selected.id} step={step} busy={busy} error={error} onSubmit={saveOperation} onSignOut={signOut} />
+      );
+    }
+    return children(selected, signOut, busy, error);
+  }
 
   return (
     <main className="grid min-h-dvh place-items-center bg-background p-6">
