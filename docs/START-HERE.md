@@ -55,3 +55,6 @@ CI estrito D013 aprovado. Ciclo operacional e fila ativa implementados, migratio
 
 ## D015
 Modo demonstração explícito via /?demo=1, isolado do AuthGate e banco. DemoExperience em src/features/demo, componentes aprovados reutilizados. Não usar dados reais; não publicar demo como versão comercial. Ver decisão D015, validar CI e preview; retomar módulos reais após feedback visual.
+
+## D021
+Primeira migration híbrida aplicada/versionada (20261216133910), testes SQL de regressão e novos aprovados; tipos regenerados. Ler DATABASE/AGENDA e D021. Integração do recebimento e demo em código, verificar CI e restaurar workflow estrito se necessário. Próximo: corrigir capacidade planejada na presença de espontâneos já ativos, testar backfill/concorrência, completar modos por serviço/onboarding, múltiplos veículos e serviços em reserva. Flags desativadas e sem deploy.
