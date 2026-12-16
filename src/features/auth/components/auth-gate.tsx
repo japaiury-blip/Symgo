@@ -17,7 +17,7 @@ type Tenant = Extract<AuthState, { kind: "signed-in" }>["tenants"][number];
 export function AuthGate({
   children,
 }: {
-  children: (tenant: Tenant, signOut: () => void) => ReactNode;
+  children: (tenant: Tenant, signOut: () => void, busy: boolean, error: string) => ReactNode;
 }) {
   const queryClient = useQueryClient();
   const started = useRef(false);
@@ -163,8 +163,10 @@ export function AuthGate({
     );
   }
 
-  const selected = state.tenants.find((tenant) => tenant.id === tenantId);
-  if (selected) return children(selected, signOut);
+  const selected =
+    state.tenants.find((tenant) => tenant.id === tenantId) ??
+    (state.tenants.length === 1 ? state.tenants[0] : undefined);
+  if (selected) return children(selected, signOut, busy, error);
 
   return (
     <main className="grid min-h-dvh place-items-center bg-background p-6">
