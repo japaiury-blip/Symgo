@@ -1,26 +1,11 @@
 # Symgo
+Gestão que gera crescimento. SaaS mobile-first para estabelecimentos, inicialmente lava-jatos e estética automotiva.
 
-Crie uma calculadora
+## Comece aqui
+Leia [AGENTS.md](AGENTS.md) e [docs/START-HERE.md](docs/START-HERE.md). Consulte [produto](docs/PRODUCT.md), [mapa de telas](docs/SCREEN-MAP.md), [design system](docs/DESIGN-SYSTEM.md), [arquitetura](docs/ARCHITECTURE.md), [segurança](docs/SECURITY.md), [roadmap](docs/ROADMAP.md) e [decisões](docs/DECISIONS.md).
 
-This project was built with [Lovable](https://lovable.dev).
+## Desenvolvimento
+Branch lab/foundation. Template inicial React/TypeScript/TanStack Start, Tailwind, Vitest e bun.lock. Instalação reproduzível proposta: bun install --frozen-lockfile; bun run dev; bun run lint; bun run test; bun run build. Confirmar runtime compatível antes de executar. Esses comandos ainda não foram executados nesta entrega documental. Integração Supabase externa pendente. Não incluir credenciais ou dados reais no repo.
 
-**Live app**: https://symgo.lovable.app
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/36e0ce83-742a-430b-8011-e9b724cbd684).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
-
-## Development
-
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
-
-```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
-```
+## Restrições
+Zero comandos/créditos Lovable e nenhuma geração de imagens no chat. Sem merge na main, deploy ou publicação sem autorização. GitHub e Supabase externo são fontes de trabalho. A interface comercial ainda não está implementada; consultar roadmap para status real.
