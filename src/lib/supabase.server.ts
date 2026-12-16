@@ -3,10 +3,10 @@ import { getCookies, getRequest, setCookie, setResponseHeader } from "@tanstack/
 import type { Database } from "./database.types";
 
 export function authConfig() {
-  if (process.env.SYMGO_AUTH_ENABLED !== "true") return null;
-  const url = process.env.SUPABASE_URL;
-  const key = process.env.SUPABASE_PUBLISHABLE_KEY;
-  const app = process.env.SYMGO_APP_ORIGIN;
+  if (process.env["SYMGO_AUTH_ENABLED"] !== "true") return null;
+  const url = process.env["SUPABASE_URL"];
+  const key = process.env["SUPABASE_PUBLISHABLE_KEY"];
+  const app = process.env["SYMGO_APP_ORIGIN"];
   if (!url || !key?.startsWith("sb_publishable_") || !app) return null;
 
   try {
@@ -21,8 +21,9 @@ export function authConfig() {
       key,
       origin: origin.origin,
       secure,
-      google: process.env.SYMGO_GOOGLE_ENABLED === "true",
-      signup: process.env.SYMGO_SIGNUP_ENABLED === "true",
+      google: process.env["SYMGO_GOOGLE_ENABLED"] === "true",
+      signup: process.env["SYMGO_SIGNUP_ENABLED"] === "true",
+      onboarding: process.env["SYMGO_ONBOARDING_ENABLED"] === "true",
     };
   } catch {
     return null;
@@ -55,7 +56,6 @@ export function createAuthClient() {
         for (const { name, value, options } of cookies) {
           setCookie(name, value, {
             ...options,
-            domain: undefined,
             path: "/",
             sameSite: "lax",
             secure: config.secure,
@@ -95,4 +95,21 @@ export function setRecoveryUser(userId: string | null) {
 export function recoveryUser() {
   const name = authConfig()?.secure === false ? "symgo-dev-recovery" : "__Host-symgo-recovery";
   return getCookies()[name];
+}
+
+export function recoveryIntent() {
+  const name = authConfig()?.secure === false ? "symgo-dev-reset" : "__Host-symgo-reset";
+  return getCookies()[name] === "1";
+}
+
+export function setRecoveryIntent(active: boolean) {
+  const config = authConfig();
+  const name = config?.secure === false ? "symgo-dev-reset" : "__Host-symgo-reset";
+  setCookie(name, active ? "1" : "", {
+    path: "/",
+    httpOnly: true,
+    secure: config?.secure ?? true,
+    sameSite: "lax",
+    maxAge: active ? 600 : 0,
+  });
 }
