@@ -660,14 +660,39 @@ export function DemoExperience() {
                 busy={false}
                 onAdvance={advance}
               >
-                <Button variant="outline" className="w-full" onClick={() => setTrackingItemId(trackingItemId === item.id ? null : item.id)}>{trackingItemId === item.id ? "Fechar acompanhamento" : "Visualizar acompanhamento"}</Button>
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  onClick={() => setTrackingItemId(trackingItemId === item.id ? null : item.id)}
+                >
+                  {trackingItemId === item.id
+                    ? "Fechar acompanhamento"
+                    : "Visualizar acompanhamento"}
+                </Button>
                 {trackingItemId === item.id && (
                   <div className="space-y-4 rounded-2xl border p-3">
-                    <p className="text-xs text-muted-foreground">Prévia do cliente, sem link real ou envio de mensagem.</p>
-                    <TrackingView data={{ business: name, vehicle: item.vehicle, plate_masked: item.plate.slice(0, 3) + "••" + item.plate.slice(-2), state: item.operation_status, updated_at: item.start, timezone: "America/Bahia", scheduled_at: item.source === "walk_in" ? null : item.start, items: [{ name: item.service, price_cents: item.price_cents, quantity: 1 }] }} />
+                    <p className="text-xs text-muted-foreground">
+                      Prévia do cliente, sem link real ou envio de mensagem.
+                    </p>
+                    <TrackingView
+                      data={{
+                        business: name,
+                        vehicle: item.vehicle,
+                        plate_masked: item.plate.slice(0, 3) + "••" + item.plate.slice(-2),
+                        state: item.operation_status,
+                        updated_at: item.start,
+                        timezone: "America/Bahia",
+                        scheduled_at: item.source === "walk_in" ? null : item.start,
+                        items: [{ name: item.service, price_cents: item.price_cents, quantity: 1 }],
+                      }}
+                    />
                     <details className="rounded-xl bg-muted p-3">
-                      <summary className="cursor-pointer text-sm font-medium">Mensagem WhatsApp</summary>
-                      <p className="mt-2 whitespace-pre-wrap text-sm">{trackingMessage(item.operation_status, item.vehicle, "[link individual]")}</p>
+                      <summary className="cursor-pointer text-sm font-medium">
+                        Mensagem WhatsApp
+                      </summary>
+                      <p className="mt-2 whitespace-pre-wrap text-sm">
+                        {trackingMessage(item.operation_status, item.vehicle, "[link individual]")}
+                      </p>
                     </details>
                   </div>
                 )}
