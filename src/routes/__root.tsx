@@ -8,7 +8,8 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import type { ReactNode } from "react";
+import { useEffect, type ReactNode } from "react";
+import { registerOfflineShell } from "../lib/pwa";
 
 import appCss from "../styles.css?url";
 
@@ -80,12 +81,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "description", content: "Gestão que gera crescimento." },
       { name: "author", content: "Symgo" },
       { name: "theme-color", content: "#07131F" },
+      { name: "robots", content: "noindex, nofollow" },
       { property: "og:title", content: "Symgo" },
       { property: "og:description", content: "Gestão que gera crescimento." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
+      { rel: "manifest", href: "/manifest.webmanifest" },
       {
         rel: "stylesheet",
         href: appCss,
@@ -114,6 +117,10 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+
+  useEffect(() => {
+    if (import.meta.env.PROD) void registerOfflineShell();
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>
