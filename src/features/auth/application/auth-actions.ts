@@ -33,14 +33,22 @@ export const readAuthState = createServerFn({ method: "GET" }).handler(
       if (recoveryUser() === user.id) return { kind: "recovery" };
       const [tenants, memberships, progress, modes] = await Promise.all([
         client.from("tenants").select("id,name,slug").order("name"),
-        client.from("tenant_memberships").select("tenant_id,role,can_receive_payments").eq("user_id", user.id),
+        client
+          .from("tenant_memberships")
+          .select("tenant_id,role,can_receive_payments")
+          .eq("user_id", user.id),
         client.from("tenant_onboarding").select("tenant_id,completed_steps"),
         client.from("tenant_operation_settings").select("tenant_id,attendance_mode"),
       ]);
       if (tenants.error || memberships.error || progress.error || modes.error)
         return { kind: "error" };
       const roles = new Map(memberships.data.map((row) => [row.tenant_id, row.role]));
-      const paymentAccess = new Map(memberships.data.map((row) => [row.tenant_id, row.role === "owner" || row.can_receive_payments]));
+      const paymentAccess = new Map(
+        memberships.data.map((row) => [
+          row.tenant_id,
+          row.role === "owner" || row.can_receive_payments,
+        ]),
+      );
       const steps = new Map(progress.data.map((row) => [row.tenant_id, row.completed_steps]));
       const modeMap = new Map(
         modes.data.map((row) => [row.tenant_id, attendanceMode.safeParse(row.attendance_mode)]),
