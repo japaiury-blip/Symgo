@@ -51,7 +51,10 @@ export function OperationCard({ item, timezone, busy, onAdvance }: Props) {
   return (
     <article className="space-y-3 rounded-2xl border bg-card p-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
-        <p className="text-sm font-medium tabular-nums">{item.source === "walk_in" ? "Chegada · " : ""}{time(item.start)}</p>
+        <p className="text-sm font-medium tabular-nums">
+          {item.source === "walk_in" ? "Chegada · " : ""}
+          {time(item.start)}
+        </p>
         <span className={`rounded-full px-3 py-1 text-xs ${stateColors[item.operation_status]}`}>
           {operationLabels[item.operation_status]}
         </span>
@@ -126,7 +129,9 @@ export function OperationCard({ item, timezone, busy, onAdvance }: Props) {
             disabled={busy}
             onClick={() => setCancelOpen(true)}
           >
-            {item.operation_status === "scheduled" ? "Cancelar agendamento" : "Cancelar atendimento"}
+            {item.operation_status === "scheduled"
+              ? "Cancelar agendamento"
+              : "Cancelar atendimento"}
           </Button>
         ))}
     </article>
