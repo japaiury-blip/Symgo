@@ -30,3 +30,6 @@ Lockfile vigente (Bun) como fonte; instalação reproduzível, lint, format chec
 
 ## Especificações complementares
 A política detalhada de cache, sincronização, recursos de dispositivo e testes PWA está em [PWA.md](PWA.md). O fluxo comercial de ativação, onboarding e instalação contextual está em [ONBOARDING.md](ONBOARDING.md). O gate de remoção segura de dependências do template está em [BASELINE-AUDIT.md](BASELINE-AUDIT.md). Essas especificações detalham as regras anteriores sem autorizar persistência de dados privados.
+
+## D007 — implementação do banco
+Modelo inicial implementado em migrations versionadas: tenants, tenant_memberships, tenant_onboarding. Membership é fonte de autorização; role do app nunca confere platform admin. Onboarding server-controlled; não criar fluxo de escrita no browser. Tipos gerados em src/lib/database.types.ts; regenerar após migrations. Ver DATABASE.md para contrato e limites.
