@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import {
   canCancelOperation,
@@ -31,10 +31,11 @@ type Props = {
   item: AppointmentItem;
   timezone: string;
   busy: boolean;
+  children?: ReactNode;
   onAdvance: (item: AppointmentItem, next: OperationState, reason: string) => void;
 };
 
-export function OperationCard({ item, timezone, busy, onAdvance }: Props) {
+export function OperationCard({ item, timezone, busy, onAdvance, children }: Props) {
   const [cancelOpen, setCancelOpen] = useState(false);
   const [reason, setReason] = useState("");
   const [confirmDelivery, setConfirmDelivery] = useState(false);
@@ -134,6 +135,7 @@ export function OperationCard({ item, timezone, busy, onAdvance }: Props) {
               : "Cancelar atendimento"}
           </Button>
         ))}
+      {children}
     </article>
   );
 }
