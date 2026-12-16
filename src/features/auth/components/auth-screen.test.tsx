@@ -36,9 +36,7 @@ describe("AuthScreen", () => {
 
   it("shows Google only when the controller supplies an action", () => {
     const google = vi.fn();
-    render(
-      <AuthScreen mode="login" onModeChange={vi.fn()} onSubmit={vi.fn()} onGoogle={google} />,
-    );
+    render(<AuthScreen mode="login" onModeChange={vi.fn()} onSubmit={vi.fn()} onGoogle={google} />);
     fireEvent.click(screen.getByRole("button", { name: "Continuar com Google" }));
     expect(google).toHaveBeenCalledOnce();
   });
