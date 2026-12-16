@@ -94,9 +94,10 @@ export function DemoExperience() {
   const [selectedSlot, setSelectedSlot] = useState("14:00");
   const [customerSearch, setCustomerSearch] = useState("");
   const [capacity, setCapacity] = useState(3);
-  const [services, setServices] = useState<
-    ((typeof demoServices)[number] & { attendance_mode?: ServiceAttendanceMode | undefined })[]
-  >(demoServices);
+  const [services, setServices] =
+    useState<
+      ((typeof demoServices)[number] & { attendance_mode?: ServiceAttendanceMode | undefined })[]
+    >(demoServices);
   const [selectedCustomer, setSelectedCustomer] = useState<string | null>(null);
   const [attendance, setAttendance] = useState<AttendanceMode>("hybrid");
   const [receiveServices, setReceiveServices] = useState<string[]>([]);
@@ -210,7 +211,9 @@ export function DemoExperience() {
       setNotice("Agendamento desativado neste modelo.");
       return;
     }
-    const chosen = services.filter((row) => selectedServices.includes(row.id) && row.attendance_mode !== "queue");
+    const chosen = services.filter(
+      (row) => selectedServices.includes(row.id) && row.attendance_mode !== "queue",
+    );
     if (!chosen.length || chosen.length !== selectedServices.length) {
       setNotice("Selecione um serviço.");
       return;
@@ -666,16 +669,49 @@ export function DemoExperience() {
               <p className="font-medium">Cliente e veículo</p>
               <p className="text-sm text-muted-foreground">Novo cliente · veículo</p>
               <p className="text-sm font-medium">Selecione os serviços</p>
-              {services.filter((item) => item.attendance_mode !== "queue").map((item) => (
-                <label key={item.id} className="flex items-center gap-3 rounded-xl border p-3 text-sm">
-                  <input type="checkbox" checked={selectedServices.includes(item.id)} onChange={(event) => setSelectedServices((current) => event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} />
-                  <span className="flex-1">{item.name}<span className="block text-xs text-muted-foreground">{item.duration_minutes} min</span></span>
-                  <span>{moneyLabel(item.price_cents)}</span>
-                </label>
-              ))}
+              {services
+                .filter((item) => item.attendance_mode !== "queue")
+                .map((item) => (
+                  <label
+                    key={item.id}
+                    className="flex items-center gap-3 rounded-xl border p-3 text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={selectedServices.includes(item.id)}
+                      onChange={(event) =>
+                        setSelectedServices((current) =>
+                          event.target.checked
+                            ? [...current, item.id]
+                            : current.filter((id) => id !== item.id),
+                        )
+                      }
+                    />
+                    <span className="flex-1">
+                      {item.name}
+                      <span className="block text-xs text-muted-foreground">
+                        {item.duration_minutes} min
+                      </span>
+                    </span>
+                    <span>{moneyLabel(item.price_cents)}</span>
+                  </label>
+                ))}
               <div className="rounded-xl bg-muted p-3 text-sm">
-                <p className="font-medium">Total: {moneyLabel(services.filter((item) => selectedServices.includes(item.id)).reduce((sum, item) => sum + item.price_cents, 0))}</p>
-                <p className="text-muted-foreground">Duração estimada: {services.filter((item) => selectedServices.includes(item.id)).reduce((sum, item) => sum + item.duration_minutes, 0)} min</p>
+                <p className="font-medium">
+                  Total:{" "}
+                  {moneyLabel(
+                    services
+                      .filter((item) => selectedServices.includes(item.id))
+                      .reduce((sum, item) => sum + item.price_cents, 0),
+                  )}
+                </p>
+                <p className="text-muted-foreground">
+                  Duração estimada:{" "}
+                  {services
+                    .filter((item) => selectedServices.includes(item.id))
+                    .reduce((sum, item) => sum + item.duration_minutes, 0)}{" "}
+                  min
+                </p>
               </div>
               <p className="text-sm">Horário</p>
               <div className="grid grid-cols-3 gap-2">
@@ -689,7 +725,11 @@ export function DemoExperience() {
                   </Button>
                 ))}
               </div>
-              <Button className="h-12 w-full" disabled={!selectedServices.length} onClick={register}>
+              <Button
+                className="h-12 w-full"
+                disabled={!selectedServices.length}
+                onClick={register}
+              >
                 Confirmar agendamento
               </Button>
             </div>
