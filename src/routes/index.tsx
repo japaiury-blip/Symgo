@@ -8,6 +8,7 @@ import { MerchantPageHeader } from "@/components/shared/merchant-page-header";
 import { MerchantHome } from "@/features/home/components/merchant-home";
 import { AuthGate } from "@/features/auth/components/auth-gate";
 import { Button } from "@/components/ui/button";
+import { SalePanel } from "@/features/sales/components/sale-panel";
 import { CustomerPanel } from "@/features/customers/components/customer-panel";
 import { AgendaPanel } from "@/features/agenda/components/agenda-panel";
 import { loadAgendaDay, loadOperationQueue } from "@/features/agenda/application/agenda-actions";
@@ -21,7 +22,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type MerchantPage = MerchantSection | "finance" | "customers";
+type MerchantPage = MerchantSection | "finance" | "customers" | "sale";
 
 const titles: Record<MerchantPage, string> = {
   home: "Início",
@@ -29,6 +30,7 @@ const titles: Record<MerchantPage, string> = {
   register: "Registrar",
   operation: "Operação",
   finance: "Financeiro",
+  sale: "Comanda",
   customers: "Clientes",
   more: "Meu negócio",
 };
@@ -61,6 +63,7 @@ function Index() {
           name={tenant.name}
           tenantId={tenant.id}
           role={tenant.role}
+          canReceivePayments={tenant.role === "owner" || tenant.canReceivePayments === true}
           signOut={signOut}
           busy={busy}
           error={error}
@@ -74,6 +77,7 @@ function MerchantPreview({
   name,
   tenantId,
   role,
+  canReceivePayments,
   signOut,
   busy,
   error,
@@ -81,6 +85,7 @@ function MerchantPreview({
   name: string;
   tenantId: string;
   role: string;
+  canReceivePayments: boolean;
   signOut: () => void;
   busy: boolean;
   error: string;
@@ -88,6 +93,9 @@ function MerchantPreview({
   const [section, setSection] = useState<MerchantPage>("home");
   const [notice, setNotice] = useState("");
   const [openForm, setOpenForm] = useState(false);
+  const [checkoutOrderId, setCheckoutOrderId] = useState<string | null>(null);
+  const [standaloneSaleId, setStandaloneSaleId] = useState<string | null>(null);
+  const [linkedSaleId, setLinkedSaleId] = useState<string | null>(null);
   const [trackingShares, setTrackingShares] = useState<Record<string, TrackingShare>>({});
   const [active, setActive] = useState<Exclude<MerchantSection, "register">>("home");
 
@@ -126,10 +134,13 @@ function MerchantPreview({
 
   function navigate(next: MerchantPage) {
     if (next === "finance" && role !== "owner") return;
+    if (next === "sale" && !canReceivePayments) { setNotice("Acesso a recebimentos não autorizado."); return; }
+    if (next === "sale") { setCheckoutOrderId(null); setLinkedSaleId(null); }
     setNotice("");
     setOpenForm(false);
     setSection(next);
     if (next === "finance" || next === "customers") setActive("more");
+    else if (next === "sale") setActive("home");
     else if (next !== "register") setActive(next);
   }
 
@@ -185,6 +196,8 @@ function MerchantPreview({
             onOpportunity={() => setNotice("Radar comercial ainda indisponível.")}
           />
         </>
+      ) : section === "sale" ? (
+        <SalePanel key={tenantId + (checkoutOrderId ?? "standalone")} tenantId={tenantId} orderId={checkoutOrderId} saleId={checkoutOrderId ? linkedSaleId : standaloneSaleId} onSaleId={checkoutOrderId ? setLinkedSaleId : setStandaloneSaleId} />
       ) : section === "customers" ? (
         <CustomerPanel key={tenantId} tenantId={tenantId} />
       ) : section === "agenda" || section === "operation" ? (
@@ -194,6 +207,7 @@ function MerchantPreview({
           initialView={section === "operation" ? "queue" : "day"}
           initialForm={openForm}
           canConfigure={role === "owner" || role === "manager"}
+          {...(canReceivePayments ? { onCheckout: (id: string) => { navigate("sale"); setCheckoutOrderId(id); } } : {})}
           trackingShares={trackingShares}
           onTrackingShare={(id, value) =>
             setTrackingShares((current) => {
@@ -230,7 +244,8 @@ function MerchantPreview({
               <Button
                 variant="outline"
                 className="w-full"
-                onClick={() => setNotice("Registro de venda em desenvolvimento.")}
+                onClick={() => navigate("sale")}
+                disabled={!canReceivePayments}
               >
                 Registrar venda
               </Button>
