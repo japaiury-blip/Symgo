@@ -27,6 +27,7 @@ import {
   moneyLabel,
   nextOperation,
   canCancelOperation,
+  type AttendanceMode,
   type AppointmentItem,
   type OperationState,
 } from "@/features/agenda/domain/agenda-input";
@@ -43,7 +44,9 @@ type Screen =
   | "customers"
   | "radar"
   | "register-menu"
-  | "finance";
+  | "finance"
+  | "receive"
+  | "operation-mode";
 
 const opportunities: HomeOpportunity[] = [
   {
@@ -65,6 +68,8 @@ const pageTitles: Record<string, string> = {
   "register-menu": "Registrar",
   operation: "Operação",
   finance: "Financeiro",
+  receive: "Receber veículo",
+  "operation-mode": "Modelo de atendimento",
   more: "Meu negócio",
   customers: "Clientes",
   radar: "Ativar hoje",
@@ -87,13 +92,18 @@ export function DemoExperience() {
   const [customerSearch, setCustomerSearch] = useState("");
   const [capacity, setCapacity] = useState(3);
   const [services, setServices] = useState(demoServices);
+  const [attendance, setAttendance] = useState<AttendanceMode>("hybrid");
+  const [receiveServices, setReceiveServices] = useState<string[]>([]);
+  const [identified, setIdentified] = useState(false);
   const occupied = items.filter(
     (item) => item.operation_status === "in_service" || item.operation_status === "finishing",
   ).length;
   const activeItems = items.filter((item) =>
     ["received", "in_service", "finishing", "ready"].includes(item.operation_status),
   );
-  const home = summarizeOperation(items, activeItems, "America/Bahia");
+  const reservations = items.filter((item) => item.source !== "walk_in");
+  const walkIns = items.filter((item) => item.source === "walk_in" && item.operation_status !== "cancelled");
+  const home = summarizeOperation(reservations, activeItems, "America/Bahia", walkIns.length);
   const colors: Record<string, string> = {
     midnight: "#07131F",
     ocean: "#164B70",
@@ -122,6 +132,9 @@ export function DemoExperience() {
     setCustomerSearch("");
     setPeriod("7");
     setMode("login");
+    setAttendance("hybrid");
+    setReceiveServices([]);
+    setIdentified(false);
     go("login");
   }
 
@@ -151,6 +164,7 @@ export function DemoExperience() {
   }
 
   function register() {
+    if (attendance === "queue") { setNotice("Agendamento desativado neste modelo."); return; }
     const service = services.find((row) => row.id === selectedService);
     if (!service) {
       setNotice("Selecione um serviço.");
@@ -158,7 +172,7 @@ export function DemoExperience() {
     }
     const start = new Date("2026-12-16T" + selectedSlot + ":00-03:00");
     const end = new Date(start.getTime() + service.duration_minutes * 60000);
-    const existing = items.filter(
+    const existing = reservations.filter(
       (item) =>
         item.status !== "cancelled" && new Date(item.start) < end && new Date(item.end) > start,
     );
@@ -183,6 +197,38 @@ export function DemoExperience() {
     ]);
     go("agenda");
     setNotice("Reserva adicionada.");
+  }
+
+  function receiveDemo() {
+    if (attendance === "booking" || !identified || !receiveServices.length) return;
+    if (items.some((item) => item.plate === "DEM9A99" && ["received", "in_service", "finishing", "ready", "scheduled"].includes(item.operation_status))) {
+      setNotice("Este veículo já está em atendimento.");
+      return;
+    }
+    const chosen = services.filter((service) => receiveServices.includes(service.id));
+    if (!chosen.length) return;
+    const duration = chosen.reduce((sum, service) => sum + service.duration_minutes, 0);
+    const receivedAt = "2026-12-16T13:00:00Z";
+    setItems((current) => [...current, {
+      id: "demo-walk-in-" + String(current.length + 1),
+      start: receivedAt,
+      end: new Date(new Date(receivedAt).getTime() + duration * 60000).toISOString(),
+      received_at: receivedAt,
+      estimated_minutes: duration,
+      source: "walk_in",
+      appointment_id: null,
+      customer: "Cliente exemplo",
+      vehicle: "Chevrolet Onix",
+      plate: "DEM9A99",
+      service: chosen.map((service) => service.name).join(" + "),
+      price_cents: chosen.reduce((sum, service) => sum + service.price_cents, 0),
+      status: "scheduled",
+      operation_status: "received",
+    }]);
+    setIdentified(false);
+    setReceiveServices([]);
+    go("operation");
+    setNotice("Veículo recebido.");
   }
 
   if (screen === "login")
@@ -319,9 +365,9 @@ export function DemoExperience() {
     );
 
   const nav = (
-    screen === "customers" || screen === "radar" || screen === "finance"
+    screen === "customers" || screen === "radar" || screen === "finance" || screen === "operation-mode"
       ? "more"
-      : screen === "register" || screen === "register-menu"
+      : screen === "register" || screen === "register-menu" || screen === "receive"
         ? "home"
         : screen
   ) as Exclude<MerchantSection, "register">;
@@ -371,36 +417,50 @@ export function DemoExperience() {
         {screen === "register-menu" && (
           <section className="space-y-3">
             <h2 className="text-xl font-medium">O que deseja registrar?</h2>
-            <Button
-              variant="outline"
-              className="h-14 w-full justify-start"
-              onClick={() => setNotice("Registro de vendas em desenvolvimento.")}
-            >
-              <Wallet size={20} /> Nova venda
-            </Button>
-            <Button
-              variant="outline"
-              className="h-14 w-full justify-start"
-              onClick={() => go("register")}
-            >
-              <CalendarDays size={20} /> Novo agendamento
-            </Button>
-            <Button
-              variant="outline"
-              className="h-14 w-full justify-start"
-              onClick={() => go("customers")}
-            >
-              <Users size={20} /> Novo cliente
-            </Button>
-            <Button
-              variant="outline"
-              className="h-14 w-full justify-start"
-              onClick={() => {
-                go("agenda");
-              }}
-            >
+            <Button variant="outline" className="h-14 w-full justify-start" disabled={attendance === "booking"} onClick={() => go("receive")}>
               <CarFront size={20} /> Receber veículo
             </Button>
+            <Button variant="outline" className="h-14 w-full justify-start" disabled={attendance === "queue"} onClick={() => go("register")}>
+              <CalendarDays size={20} /> Agendar
+            </Button>
+            <Button variant="outline" className="h-14 w-full justify-start" onClick={() => setNotice("Registro de vendas em desenvolvimento.")}>
+              <Wallet size={20} /> Registrar venda
+            </Button>
+          </section>
+        )}
+        {screen === "receive" && (
+          <section className="space-y-4">
+            <div className="space-y-3 rounded-2xl border bg-card p-4">
+              <label className="block space-y-2 text-sm">Placa do veículo
+                <input className="h-12 w-full rounded-xl border bg-background px-3" value="DEM9A99" readOnly />
+              </label>
+              {!identified ? <Button className="w-full" onClick={() => setIdentified(true)}>Buscar veículo</Button> : (
+                <>
+                  <div className="rounded-xl bg-muted p-3">
+                    <p className="font-medium">Chevrolet Onix</p>
+                    <p className="text-sm text-muted-foreground">Cliente exemplo · DEM9A99</p>
+                  </div>
+                  <p className="text-sm font-medium">Serviços</p>
+                  {services.map((service) => (
+                    <label key={service.id} className="flex items-center gap-3 rounded-xl border p-3 text-sm">
+                      <input type="checkbox" checked={receiveServices.includes(service.id)} onChange={(event) => setReceiveServices((current) => event.target.checked ? [...current, service.id] : current.filter((id) => id !== service.id))} />
+                      <span className="flex-1">{service.name}</span>
+                      <span>{moneyLabel(service.price_cents)}</span>
+                    </label>
+                  ))}
+                  <p className="font-medium">Total: {moneyLabel(services.filter((service) => receiveServices.includes(service.id)).reduce((sum, service) => sum + service.price_cents, 0))}</p>
+                  <Button className="w-full" disabled={!receiveServices.length} onClick={receiveDemo}>Adicionar à operação</Button>
+                </>
+              )}
+            </div>
+          </section>
+        )}
+        {screen === "operation-mode" && (
+          <section className="space-y-3">
+            {([{ id: "queue", label: "Ordem de chegada" }, { id: "booking", label: "Somente agendamento" }, { id: "hybrid", label: "Híbrido" }] as const).map((option) => (
+              <Button key={option.id} variant={attendance === option.id ? "default" : "outline"} className="w-full" aria-pressed={attendance === option.id} onClick={() => setAttendance(option.id)}>{option.label}</Button>
+            ))}
+            <Button variant="outline" className="w-full" onClick={() => go("more")}>Voltar</Button>
           </section>
         )}
         {screen === "radar" && (
@@ -445,10 +505,10 @@ export function DemoExperience() {
               </p>
               <p className="text-xs text-brand-mint">{activeItems.length} veículos na operação</p>
             </div>
-            <Button className="w-full" variant="outline" onClick={() => go("register")}>
-              <Plus size={18} /> Agendar
+            <Button className="w-full" variant="outline" disabled={screen === "operation" ? attendance === "booking" : attendance === "queue"} onClick={() => go(screen === "operation" ? "receive" : "register")}>
+              <Plus size={18} /> {screen === "operation" ? "Receber veículo" : "Agendar"}
             </Button>
-            {(screen === "operation" ? activeItems : items).map((item) => (
+            {(screen === "operation" ? activeItems : reservations).map((item) => (
               <OperationCard
                 key={item.id + item.operation_status}
                 item={item}
@@ -579,6 +639,7 @@ export function DemoExperience() {
               [
                 { label: "Clientes e veículos", Icon: Users, target: "customers" },
                 { label: "Financeiro", Icon: Wallet, target: "finance" },
+                { label: "Modelo de atendimento", Icon: CarFront, target: "operation-mode" },
                 { label: "Meu Symgo Connect", Icon: Globe, target: "connect" },
                 { label: "Configurar estabelecimento", Icon: CarFront, target: "business" },
                 { label: "Horários e capacidade", Icon: CalendarDays, target: "hours" },
