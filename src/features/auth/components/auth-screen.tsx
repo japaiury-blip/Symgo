@@ -12,7 +12,7 @@ type AuthScreenProps = {
   mode: AuthMode;
   onModeChange: (mode: AuthMode) => void;
   onSubmit: (submission: AuthSubmission) => void;
-  onGoogle?: () => void;
+  onGoogle?: (() => void) | undefined;
   busy?: boolean;
   error?: string;
   notice?: string;
