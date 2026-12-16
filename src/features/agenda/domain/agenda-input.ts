@@ -22,7 +22,13 @@ export const bookingInput = slotsInput.extend({
 });
 
 export const operationState = z.enum([
-  "scheduled", "received", "in_service", "finishing", "ready", "delivered", "cancelled",
+  "scheduled",
+  "received",
+  "in_service",
+  "finishing",
+  "ready",
+  "delivered",
+  "cancelled",
 ]);
 export type OperationState = z.infer<typeof operationState>;
 
@@ -54,16 +60,20 @@ export function canCancelOperation(state: OperationState) {
   return state === "scheduled" || state === "received";
 }
 
-export const transitionInput = z.object({
-  tenantId: uuid,
-  appointmentId: uuid,
-  requestId: uuid,
-  expected: operationState,
-  next: operationState,
-  reason: z.string().trim().max(240),
-}).refine((value) => value.next === "cancelled"
-  ? canCancelOperation(value.expected) && value.reason.length >= 3
-  : nextOperation(value.expected) === value.next && value.reason === "");
+export const transitionInput = z
+  .object({
+    tenantId: uuid,
+    appointmentId: uuid,
+    requestId: uuid,
+    expected: operationState,
+    next: operationState,
+    reason: z.string().trim().max(240),
+  })
+  .refine((value) =>
+    value.next === "cancelled"
+      ? canCancelOperation(value.expected) && value.reason.length >= 3
+      : nextOperation(value.expected) === value.next && value.reason === "",
+  );
 
 export const appointmentItem = z.object({
   id: uuid,
