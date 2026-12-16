@@ -184,9 +184,9 @@ function MerchantPreview({
             onActivity={(item) => navigate(item.ready ? "operation" : "agenda")}
             opportunities={[]}
             onNavigate={(next) => {
+              if (next === "register") { navigate("sale"); return; }
               if (
                 next === "agenda" ||
-                next === "register" ||
                 next === "operation" ||
                 next === "customers"
               )
