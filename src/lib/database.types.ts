@@ -44,6 +44,96 @@ export type Database = {
           },
         ]
       }
+      connect_profiles: {
+        Row: {
+          address: string | null
+          bio: string
+          show_hours: boolean
+          show_services: boolean
+          tenant_id: string
+          theme: string
+          updated_at: string
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          bio?: string
+          show_hours?: boolean
+          show_services?: boolean
+          tenant_id: string
+          theme?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Update: {
+          address?: string | null
+          bio?: string
+          show_hours?: boolean
+          show_services?: boolean
+          tenant_id?: string
+          theme?: string
+          updated_at?: string
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connect_profiles_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      connect_publications: {
+        Row: {
+          address: string | null
+          bio: string
+          name: string
+          published_at: string
+          show_hours: boolean
+          show_services: boolean
+          slug: string
+          tenant_id: string
+          theme: string
+          whatsapp: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          address?: string | null
+          bio: string
+          name: string
+          published_at?: string
+          show_hours: boolean
+          show_services: boolean
+          slug: string
+          tenant_id: string
+          theme: string
+          whatsapp?: string | null
+        }
+        Update: {
+          address?: string | null
+          bio?: string
+          name?: string
+          published_at?: string
+          show_hours?: boolean
+          show_services?: boolean
+          slug?: string
+          tenant_id?: string
+          theme?: string
+          whatsapp?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "connect_publications_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       services: {
         Row: {
           active: boolean
@@ -217,6 +307,20 @@ export type Database = {
           p_user_id: string
         }
         Returns: string
+      }
+      read_published_connect: { Args: { p_slug: string }; Returns: Json }
+      save_initial_connect: {
+        Args: {
+          p_address: string
+          p_bio: string
+          p_show_hours: boolean
+          p_show_services: boolean
+          p_tenant_id: string
+          p_theme: string
+          p_user_id: string
+          p_whatsapp: string
+        }
+        Returns: boolean
       }
       save_initial_operation: {
         Args: {
