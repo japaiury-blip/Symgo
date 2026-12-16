@@ -873,9 +873,12 @@ export function AgendaPanel({
                   setShare={(value) => onTrackingShare(item.id, value)}
                 />
               )}
-              {onCheckout && (item.operation_status === "ready" || item.operation_status === "delivered") && (
-                <Button variant="outline" className="w-full" onClick={() => onCheckout(item.id)}>Abrir comanda</Button>
-              )}
+              {onCheckout &&
+                (item.operation_status === "ready" || item.operation_status === "delivered") && (
+                  <Button variant="outline" className="w-full" onClick={() => onCheckout(item.id)}>
+                    Abrir comanda
+                  </Button>
+                )}
             </OperationCard>
           ))}
         </>
@@ -931,9 +934,12 @@ export function AgendaPanel({
                   setShare={(value) => onTrackingShare(item.id, value)}
                 />
               )}
-              {onCheckout && (item.operation_status === "ready" || item.operation_status === "delivered") && (
-                <Button variant="outline" className="w-full" onClick={() => onCheckout(item.id)}>Abrir comanda</Button>
-              )}
+              {onCheckout &&
+                (item.operation_status === "ready" || item.operation_status === "delivered") && (
+                  <Button variant="outline" className="w-full" onClick={() => onCheckout(item.id)}>
+                    Abrir comanda
+                  </Button>
+                )}
             </OperationCard>
           ))}
         </>
