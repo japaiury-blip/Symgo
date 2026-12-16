@@ -12,7 +12,7 @@ Três experiências: painel da empresa, Symgo Connect (consumidor), administraç
 - Inteligência: radar, previsão de retorno por serviço/histórico, clientes inativos, aniversário, ocupação baixa, upsell quando apropriado; fila de contato manual e campanhas com mensagens sugeridas e consentimento. Registrar ação, resposta e venda associada, sem atribuir causalidade não demonstrada.
 - Fidelidade: regra por estabelecimento, créditos automáticos em venda elegível concluída, extrato e resgates auditáveis. Estorno/cancelamento reverte elegibilidade de modo consistente.
 - Performance: receita, volume, ticket médio, recorrência, períodos comparáveis, mapa de horários, serviços, modelos de veículos, picos, metas/recordes, impacto associado à Symgo; visitas Connect, cliques por bloco, origem e conversão.
-- Financeiro: receitas, despesas, formas de pagamento, caixa e resultado simplificado, filtros e histórico; não é ERP fiscal/contabilidade completa.
+- Financeiro (D027): entradas automáticas de recebimentos de vendas, entradas e saídas manuais, resultado e movimentações por período. Sem caixa, turnos ou recuperação de vendas. Ver FINANCE.md.
 - Configuração: cadastro inicial, empresa, horários, capacidade, serviços/preços/duração/retorno, equipe/roles, página pública, plano e assinatura.
 - Admin plataforma separado: estabelecimentos, assinaturas, inadimplência, MRR, cancelamentos, uso, suporte, auditoria e configuração de plano. Não usar permissões de lojista como plataforma admin.
 
