@@ -7,6 +7,7 @@ import { FloatingBottomNav, type MerchantSection } from "@/components/shared/flo
 import { MetricTile } from "@/components/shared/metric-tile";
 import { AuthGate } from "@/features/auth/components/auth-gate";
 import { Button } from "@/components/ui/button";
+import { AgendaPanel } from "@/features/agenda/components/agenda-panel";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -27,6 +28,7 @@ function Index() {
         <MerchantPreview
           key={tenant.id}
           name={tenant.name}
+          tenantId={tenant.id}
           signOut={signOut}
           busy={busy}
           error={error}
@@ -38,11 +40,13 @@ function Index() {
 
 function MerchantPreview({
   name,
+  tenantId,
   signOut,
   busy,
   error,
 }: {
   name: string;
+  tenantId: string;
   signOut: () => void;
   busy: boolean;
   error: string;
@@ -84,11 +88,15 @@ function MerchantPreview({
             </dl>
           </>
         )}
+        {section === "agenda" ? (
+          <AgendaPanel key={tenantId} tenantId={tenantId} />
+        ) : (
         <FeedbackState
           kind="empty"
           title="Módulo em desenvolvimento"
-          description="Esta é uma prévia dos componentes. Nenhuma operação comercial está habilitada."
+          description="Este módulo ainda está em desenvolvimento."
         />
+        )}
       </section>
     </AppShell>
   );
