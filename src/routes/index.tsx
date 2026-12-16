@@ -169,7 +169,13 @@ function MerchantPreview({
             onActivity={(item) => navigate(item.ready ? "operation" : "agenda")}
             opportunities={[]}
             onNavigate={(next) => {
-              if (next === "agenda" || next === "register" || next === "operation" || next === "customers") navigate(next);
+              if (
+                next === "agenda" ||
+                next === "register" ||
+                next === "operation" ||
+                next === "customers"
+              )
+                navigate(next);
               else setNotice("Módulo ainda indisponível.");
             }}
             onOpportunity={() => setNotice("Radar comercial ainda indisponível.")}
@@ -217,7 +223,11 @@ function MerchantPreview({
               </Button>
             </div>
           )}
-          {section === "more" && <Button variant="outline" className="w-full" onClick={() => navigate("customers")}>Clientes e veículos</Button>}
+          {section === "more" && (
+            <Button variant="outline" className="w-full" onClick={() => navigate("customers")}>
+              Clientes e veículos
+            </Button>
+          )}
           {section === "more" && role === "owner" && (
             <Button variant="outline" className="w-full" onClick={() => navigate("finance")}>
               Financeiro
