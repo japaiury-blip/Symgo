@@ -8,6 +8,7 @@ import { MerchantPageHeader } from "@/components/shared/merchant-page-header";
 import { MerchantHome } from "@/features/home/components/merchant-home";
 import { AuthGate } from "@/features/auth/components/auth-gate";
 import { Button } from "@/components/ui/button";
+import { CustomerPanel } from "@/features/customers/components/customer-panel";
 import { AgendaPanel } from "@/features/agenda/components/agenda-panel";
 import { loadAgendaDay, loadOperationQueue } from "@/features/agenda/application/agenda-actions";
 import { summarizeOperation } from "@/features/home/domain/operation-summary";
@@ -18,7 +19,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type MerchantPage = MerchantSection | "finance";
+type MerchantPage = MerchantSection | "finance" | "customers";
 
 const titles: Record<MerchantPage, string> = {
   home: "Início",
@@ -26,6 +27,7 @@ const titles: Record<MerchantPage, string> = {
   register: "Registrar",
   operation: "Operação",
   finance: "Financeiro",
+  customers: "Clientes",
   more: "Meu negócio",
 };
 
@@ -123,7 +125,7 @@ function MerchantPreview({
     setNotice("");
     setOpenForm(false);
     setSection(next);
-    if (next === "finance") setActive("more");
+    if (next === "finance" || next === "customers") setActive("more");
     else if (next !== "register") setActive(next);
   }
 
@@ -167,12 +169,14 @@ function MerchantPreview({
             onActivity={(item) => navigate(item.ready ? "operation" : "agenda")}
             opportunities={[]}
             onNavigate={(next) => {
-              if (next === "agenda" || next === "register" || next === "operation") navigate(next);
+              if (next === "agenda" || next === "register" || next === "operation" || next === "customers") navigate(next);
               else setNotice("Módulo ainda indisponível.");
             }}
             onOpportunity={() => setNotice("Radar comercial ainda indisponível.")}
           />
         </>
+      ) : section === "customers" ? (
+        <CustomerPanel key={tenantId} tenantId={tenantId} />
       ) : section === "agenda" || section === "operation" ? (
         <AgendaPanel
           key={tenantId + section}
@@ -213,6 +217,7 @@ function MerchantPreview({
               </Button>
             </div>
           )}
+          {section === "more" && <Button variant="outline" className="w-full" onClick={() => navigate("customers")}>Clientes e veículos</Button>}
           {section === "more" && role === "owner" && (
             <Button variant="outline" className="w-full" onClick={() => navigate("finance")}>
               Financeiro
