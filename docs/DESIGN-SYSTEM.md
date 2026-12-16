@@ -31,3 +31,6 @@ Referência visual enviada pelo proprietário: composição contínua escura, fu
 
 ## D018 — ajuste de proporção da navegação
 Por solicitação do proprietário, restaurada a altura anterior do bloco de navegação: 64px, raio de 28px (não cápsula completa), alvos de 48px e espaçamento interno de 8px. Botão + mantém 54px circular, separado à direita, sem descrição visual; somente ícone ativo menta, sem fundo selecionado. Padding inferior do conteúdo ajustado para evitar sobreposição e manter safe-area. Nenhuma outra tela ou regra alterada. Esta especificação substitui a altura/raio D017.
+
+## D019 — Home operacional única
+Referência final enviada pelo proprietário: saudação/avatar/notificações; Sua operação, banner preto com curvas azul/menta e painel translúcido. Atendimentos de hoje, veículos, atendimentos previstos, Em serviço e Prontos para retirada; sem faturamento nem olho. Atalhos Venda/Agenda/Clientes/Operação. Próximas atividades (primeiro agendamento e primeira retirada) antes de Ativar hoje. Menu Início/Agenda/Operação/Mais, mesmas dimensões 64px/28px e + separado de D018. Financeiro e indicadores financeiros ficam em Mais. Interface comum aos perfis; não mostrar dados financeiros na Home. Preservar este visual.
