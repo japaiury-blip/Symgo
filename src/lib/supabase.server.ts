@@ -41,6 +41,7 @@ export function createAuthClient() {
   if (!config) throw new Error("Authentication configuration unavailable");
   return createServerClient<Database>(config.url, config.key, {
     cookieOptions: {
+      name: config.secure ? "__Host-symgo-auth" : "symgo-dev-auth",
       path: "/",
       sameSite: "lax",
       secure: config.secure,
@@ -81,7 +82,8 @@ export function requireAuthOrigin() {
 
 export function setRecoveryUser(userId: string | null) {
   const config = authConfig();
-  setCookie("symgo-recovery", userId ?? "", {
+  const name = config?.secure === false ? "symgo-dev-recovery" : "__Host-symgo-recovery";
+  setCookie(name, userId ?? "", {
     path: "/",
     httpOnly: true,
     secure: config?.secure ?? true,
@@ -91,5 +93,6 @@ export function setRecoveryUser(userId: string | null) {
 }
 
 export function recoveryUser() {
-  return getCookies()["symgo-recovery"];
+  const name = authConfig()?.secure === false ? "symgo-dev-recovery" : "__Host-symgo-recovery";
+  return getCookies()[name];
 }
