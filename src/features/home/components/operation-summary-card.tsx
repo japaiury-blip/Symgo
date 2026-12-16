@@ -9,7 +9,8 @@ export type OperationSummary = {
 
 export function OperationSummaryCard({ summary }: { summary: OperationSummary | null }) {
   const id = useId();
-  const count = (value: number | undefined) => value === undefined ? "—" : `${value} ${value === 1 ? "veículo" : "veículos"}`;
+  const count = (value: number | undefined) =>
+    value === undefined ? "—" : `${value} ${value === 1 ? "veículo" : "veículos"}`;
 
   return (
     <section className="symgo-revenue-card symgo-operation-summary" aria-label="Resumo da operação">
