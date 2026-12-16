@@ -64,3 +64,6 @@ CI estrito D021 49810892905 confirmado success. Migration D022 20261216135614_hy
 
 ## D023
 Migration 20261216140659_multi_service_reservations aplicada/versionada. SQL D014/D021/D022/D023 PASS, tipos regenerados, UI multi-serviço integrada. CI D022 falhou apenas em formatação; corrigida no D023, conferir CI 7cafc59d3876cca832d1e993423d1ec3e9147a71 e restaurar workflow estrito. Próximo tracking seguro conforme HYBRID-PRODUCT.md. Manter flags desativadas, sem deploy.
+
+## D024
+Leia TRACKING.md. Migration 20261216141631_individual_tracking_links aplicada e versionada, teste SQL aprovado. D023 CI estrito aprovado. Código tracking, QR local e WhatsApp manual; CI 0b93c008e65f91f63fcbaf4814626163dc0238c2 a verificar/restaurar frozen/strict. Tracking flag desligada; rate limit, logs/HTTP, scanner e dispositivo ainda pendentes. Próxima fatia: fechar gates e venda/comanda/caixa.
