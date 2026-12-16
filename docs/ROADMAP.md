@@ -1,4 +1,7 @@
 # Roadmap de engenharia
+
+**Vigência D020 (16/12/2026):** [HYBRID-PRODUCT.md](HYBRID-PRODUCT.md) é a sequência atual: 1 operação híbrida, 2 CRM, 3 tracking/QR/WhatsApp, 4 vendas/caixa, 5 estoque, 6 Connect/loja/Mercado Pago, 7 radar/campanhas, 8 fidelidade/pacotes/frotas, 9 notificações/avançados, 10 homologação. Segurança, auth, admin/billing e testes são transversais. A tabela de pesos abaixo é histórica e não representa progresso do escopo ampliado; nenhum percentual novo até replanejamento e gates. Próximo incremento: migração aditiva e entrada espontânea real com fila única. CI D019 49771812534 aprovado, device/HTTP ainda pendentes.
+
 Pesos de escopo, não tempo. Fases só concluídas após definição de pronto de AGENTS.md. Progresso comercial inicial 0%; fundação em implementação conforme DECISIONS; testes isolados executados, pipeline completo pendente. Não aumentar percentual com base em protótipos ou documentação sozinha.
 
 | Fase | Peso | Entrega / gate | Estado |
@@ -46,3 +49,5 @@ D017: proprietário aprovou Home e navegação global, implementação em compon
 D018: refinamento do menu global solicitado pelo proprietário (64px/28px), demais decisões D017 preservadas; sem avanço comercial ou alterações de backend. Revisão visual e CI da alteração pendentes nesta anotação.
 
 D019: Home operacional comum conforme referência aprovada, menu Operação no lugar de Evolução, Financeiro em Mais. Preview com fixtures coerentes 18/6/3/2, resumo autenticado usando consultas existentes autorizadas quando habilitadas, sem totais monetários; acesso visual financeiro somente owner até permissões específicas. Sem novas migrations, sem avanço de homologação comercial. CI e revisão visual pendentes nesta anotação.
+
+D020: escopo ampliado aprovado e contrato HYBRID-PRODUCT.md versionado; inspeção estática confirmou acoplamento appointments/serviço/intervalo/operation_status. Nenhum código/schema alterado, sem novo teste funcional; próximo é verificar DEV e implementar fatia híbrida com regressão. Nenhuma fase integral homologada por esta decisão.
