@@ -28,9 +28,9 @@ describe("financial correction input", () => {
   it("rejects short reasons, oversized reasons and invalid references", () => {
     expect(voidSaleInput.safeParse({ ...base, reason: "  " }).success).toBe(false);
     expect(voidSaleInput.safeParse({ ...base, reason: "x".repeat(241) }).success).toBe(false);
-    expect(reversePaymentInput.safeParse({ ...base, paymentId: "invalid", requestId: id }).success).toBe(
-      false,
-    );
+    expect(
+      reversePaymentInput.safeParse({ ...base, paymentId: "invalid", requestId: id }).success,
+    ).toBe(false);
     expect(reversePaymentInput.safeParse({ ...base, paymentId: id }).success).toBe(false);
   });
 });
