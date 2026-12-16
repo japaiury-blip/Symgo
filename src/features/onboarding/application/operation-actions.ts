@@ -23,8 +23,13 @@ export const saveOperationSetup = createServerFn({ method: "POST" })
       const client = createAuthClient();
       const { data: identity, error } = await client.auth.getUser();
       const user = identity.user;
-      if (error || !user || user.is_anonymous || !user.email_confirmed_at ||
-          recoveryUser() === user.id) {
+      if (
+        error ||
+        !user ||
+        user.is_anonymous ||
+        !user.email_confirmed_at ||
+        recoveryUser() === user.id
+      ) {
         return { ok: false, message: "Entre novamente para continuar." };
       }
       const server = createClient<Database>(config.url, secret, {
