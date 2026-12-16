@@ -863,7 +863,14 @@ export function AgendaPanel({
               busy={busy}
               onAdvance={advance}
             >
-              {onTrackingShare && <TrackingSharePanel tenantId={tenantId} item={item} share={trackingShares?.[item.id] ?? null} setShare={(value) => onTrackingShare(item.id, value)} />}
+              {onTrackingShare && (
+                <TrackingSharePanel
+                  tenantId={tenantId}
+                  item={item}
+                  share={trackingShares?.[item.id] ?? null}
+                  setShare={(value) => onTrackingShare(item.id, value)}
+                />
+              )}
             </OperationCard>
           ))}
         </>
@@ -911,7 +918,14 @@ export function AgendaPanel({
               busy={busy}
               onAdvance={advance}
             >
-              {onTrackingShare && <TrackingSharePanel tenantId={tenantId} item={item} share={trackingShares?.[item.id] ?? null} setShare={(value) => onTrackingShare(item.id, value)} />}
+              {onTrackingShare && (
+                <TrackingSharePanel
+                  tenantId={tenantId}
+                  item={item}
+                  share={trackingShares?.[item.id] ?? null}
+                  setShare={(value) => onTrackingShare(item.id, value)}
+                />
+              )}
             </OperationCard>
           ))}
         </>
