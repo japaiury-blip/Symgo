@@ -1,6 +1,6 @@
 # Roadmap de engenharia
 
-**Vigência D020 (16/12/2026):** [HYBRID-PRODUCT.md](HYBRID-PRODUCT.md) é a sequência atual: 1 operação híbrida, 2 CRM, 3 tracking/QR/WhatsApp, 4 vendas/caixa, 5 estoque, 6 Connect/loja/Mercado Pago, 7 radar/campanhas, 8 fidelidade/pacotes/frotas, 9 notificações/avançados, 10 homologação. Segurança, auth, admin/billing e testes são transversais. A tabela de pesos abaixo é histórica e não representa progresso do escopo ampliado; nenhum percentual novo até replanejamento e gates. Próximo incremento: migração aditiva e entrada espontânea real com fila única. CI D019 49771812534 aprovado, device/HTTP ainda pendentes.
+**Vigência D020 (16/12/2026):** [HYBRID-PRODUCT.md](HYBRID-PRODUCT.md) é a sequência atual: 1 operação híbrida, 2 CRM, 3 tracking/QR/WhatsApp, 4 vendas/financeiro simples (D027), 5 estoque, 6 Connect/loja/Mercado Pago, 7 radar/campanhas, 8 fidelidade/pacotes/frotas, 9 notificações/avançados, 10 homologação. Segurança, auth, admin/billing e testes são transversais. A tabela de pesos abaixo é histórica e não representa progresso do escopo ampliado; nenhum percentual novo até replanejamento e gates. Próximo incremento: migração aditiva e entrada espontânea real com fila única. CI D019 49771812534 aprovado, device/HTTP ainda pendentes.
 
 Pesos de escopo, não tempo. Fases só concluídas após definição de pronto de AGENTS.md. Progresso comercial inicial 0%; fundação em implementação conforme DECISIONS; testes isolados executados, pipeline completo pendente. Não aumentar percentual com base em protótipos ou documentação sozinha.
 
@@ -13,7 +13,7 @@ Pesos de escopo, não tempo. Fases só concluídas após definição de pronto d
 | 5 Connect | 13% | Perfil e blocos, agenda pública, tracking, ofertas, portfolio, orçamento, analytics | pendente |
 | 6 Inteligência | 13% | Motor retorno, aniversário, inativos, radar, fila manual, campanhas/atribuição | pendente |
 | 7 Relacionamento/fidelidade | 7% | Histórico, ledger, créditos/recompensas/resgate, painel consumidor | pendente |
-| 8 Financeiro | 7% | Receitas/despesas/caixa, histórico e estorno | pendente |
+| 8 Financeiro | 7% | Entradas/saídas, resultado, movimentações e correções (D027) | pendente |
 | 9 Home/performance | 9% | KPIs, metas/recordes, heatmap, ranking, impacto | pendente |
 | 10 Admin/assinaturas | 6% | Admin separado, MFA, assinaturas, MRR, cobrança e auditoria | pendente |
 | 11 Homologação | 7% | E2E, RLS, carga, backup/restore, piloto e release autorizado | pendente |
@@ -63,3 +63,5 @@ D024: base de tracking individual, SQL e API/UI, link/cópia/QR/WhatsApp manual 
 D025: tracking frontend validado (41 testes), QR reintroduzido aguardando lock/CI. Base de venda/comanda e ledger manual implementada/testada no banco; API/UI e demo em validação. Não contar fase 4 completa. Próximo: finalizar QR e CI, recuperação/lista de vendas, permissões/estorno UI, caixa por turno, depois estoque. Flags e publicação desligadas.
 
 D026: interface de estorno manual integral e cancelamento restrita a owner, reutilizando RPCs D025; validação e confirmação de motivo, testes de entrada adicionados. CI estrito D025 aprovado; CI D026 a confirmar. Próximo: recuperação de comandas/lista autorizada, gestão de permissão da equipe e caixa por turno. Sem incremento percentual ou homologação.
+
+D027 (vigente): proprietário removeu caixa e recuperação de vendas do escopo. Próximo: confirmar CI D026 e construir Financeiro simples conforme FINANCE.md, depois estoque e Connect. As referências anteriores a caixa/lista de recuperação são históricas e não são pendências. Nenhum código/schema alterado nesta decisão.
