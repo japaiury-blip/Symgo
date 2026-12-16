@@ -13,10 +13,10 @@ describe("isolated visual demonstration", () => {
     render(<DemoExperience />);
     expect(screen.getByLabelText("E-mail")).toHaveAttribute("readonly");
     expect(screen.getByLabelText("Senha")).toHaveAttribute("readonly");
-    fireEvent.click(screen.getByRole("button", { name: "Entrar", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
     expect(screen.getByRole("heading", { name: "Olá, empreendedor." })).toBeInTheDocument();
-    fireEvent.click(screen.getAllByRole("button", { name: "Agenda", exact: true })[0]!);
-    expect(screen.getByRole("heading", { name: "Agenda", exact: true })).toBeInTheDocument();
+    fireEvent.click(screen.getAllByRole("button", { name: "Agenda" })[0]!);
+    expect(screen.getByRole("heading", { name: "Agenda" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Iniciar acabamento" }));
     expect(screen.getByRole("button", { name: "Marcar como pronto" })).toBeInTheDocument();
   });
@@ -24,7 +24,7 @@ describe("isolated visual demonstration", () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     render(<DemoExperience />);
     fireEvent.click(screen.getByRole("button", { name: "Criar minha conta" }));
-    fireEvent.click(screen.getByRole("button", { name: "Criar conta", exact: true }));
+    fireEvent.click(screen.getByRole("button", { name: "Criar conta" }));
     expect(screen.getByRole("heading", { name: "Seu estabelecimento" })).toBeInTheDocument();
   });
 });
