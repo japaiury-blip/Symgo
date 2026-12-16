@@ -23,6 +23,13 @@ export const bookingInput = slotsInput.extend({
 
 export const attendanceMode = z.enum(["queue", "booking", "hybrid"]);
 export type AttendanceMode = z.infer<typeof attendanceMode>;
+export const serviceAttendanceMode = z.enum(["inherit", "queue", "booking", "hybrid"]);
+export type ServiceAttendanceMode = z.infer<typeof serviceAttendanceMode>;
+export const serviceAttendanceModeInput = z.object({
+  tenantId: uuid,
+  serviceId: uuid,
+  mode: serviceAttendanceMode,
+});
 export const attendanceModeInput = z.object({ tenantId: uuid, mode: attendanceMode });
 export const walkInInput = z.object({
   tenantId: uuid,
@@ -131,6 +138,7 @@ export const agendaDay = z.object({
       name: z.string(),
       price_cents: z.number().int(),
       duration_minutes: z.number().int(),
+      attendance_mode: serviceAttendanceMode.optional(),
     }),
   ),
   appointments: z.array(appointmentItem),
