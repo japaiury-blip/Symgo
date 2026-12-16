@@ -1,19 +1,59 @@
+import { useState } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { AppShell } from "@/components/shared/app-shell";
+import { BrandMark } from "@/components/shared/brand-mark";
+import { FeedbackState } from "@/components/shared/feedback-state";
+import { FloatingBottomNav, type MerchantSection } from "@/components/shared/floating-bottom-nav";
+import { MetricTile } from "@/components/shared/metric-tile";
 
 export const Route = createFileRoute("/")({
   component: Index,
 });
 
+const titles: Record<MerchantSection, string> = {
+  home: "Início",
+  agenda: "Agenda",
+  register: "Registrar",
+  evolution: "Evolução",
+  more: "Mais",
+};
+
 function Index() {
+  const [section, setSection] = useState<MerchantSection>("home");
+  const [active, setActive] = useState<Exclude<MerchantSection, "register">>("home");
+
+  function navigate(next: MerchantSection) {
+    setSection(next);
+    if (next !== "register") setActive(next);
+  }
+
   return (
-    <main className="grid min-h-dvh place-items-center bg-background px-6 text-foreground">
-      <section className="max-w-sm space-y-4 text-center">
-        <p className="text-4xl font-light tracking-tight">symgo.</p>
-        <h1 className="text-xl font-normal">Gestão que gera crescimento.</h1>
-        <p className="text-sm text-muted-foreground">
-          Ambiente de desenvolvimento. Os módulos comerciais ainda não estão disponíveis.
-        </p>
+    <AppShell navigation={<FloatingBottomNav active={active} onNavigate={navigate} />}>
+      <header className="mb-6 flex items-center justify-between">
+        <BrandMark />
+        <span className="text-xs text-muted-foreground">Desenvolvimento</span>
+      </header>
+      <section className="space-y-4">
+        <h1 className="text-3xl font-normal tracking-tight">{titles[section]}</h1>
+        {section === "home" && (
+          <>
+            <div className="rounded-3xl bg-brand-midnight p-6 text-white">
+              <p className="text-sm text-brand-ice">Gestão que gera crescimento.</p>
+              <p className="mt-3 text-3xl font-light">Seu negócio em evolução.</p>
+              <p className="mt-4 text-sm text-brand-mint">Fundação visual em desenvolvimento</p>
+            </div>
+            <dl className="grid grid-cols-2 gap-3">
+              <MetricTile label="Receita" value="—" detail="Sem conexão de dados" />
+              <MetricTile label="Atendimentos" value="—" detail="Sem conexão de dados" />
+            </dl>
+          </>
+        )}
+        <FeedbackState
+          kind="empty"
+          title="Módulo em desenvolvimento"
+          description="Esta é uma prévia dos componentes. Nenhuma operação comercial está habilitada."
+        />
       </section>
-    </main>
+    </AppShell>
   );
 }
