@@ -40,3 +40,6 @@ Primeiro bootstrap merchant implementado e migration aplicada, tipos atualizados
 
 ## D011
 Banco de operação inicial aplicado, tipos e testes versionados; 15 novas verificações SQL aprovadas. AuthGate retoma horários/serviços pelo progresso RLS. Ler ONBOARDING.md, DATABASE.md e D011; confirmar CI e remover etapa temporária de formatação antes de prosseguir. Não habilitar Auth/Onboarding sem gates. Connect e primeira ação ainda pendentes.
+
+## D012
+Connect inicial em src/features/connect, rascunho e publicação separados no banco, 18 verificações SQL novas. AuthGate retoma etapa 4. Nenhum endpoint público ou publicação efetiva. Ler ONBOARDING, DATABASE e D012; confirmar CI e restaurar workflow estrito se necessário. Próximo: agenda e primeira operação, publicação Connect explicitamente autorizada após gates.
