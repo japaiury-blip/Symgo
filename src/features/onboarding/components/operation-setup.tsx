@@ -1,6 +1,11 @@
 import { useState, type FormEvent } from "react";
 import { Plus, Trash2 } from "lucide-react";
-import { attendanceMode, serviceAttendanceMode, type AttendanceMode, type ServiceAttendanceMode } from "@/features/agenda/domain/agenda-input";
+import {
+  attendanceMode,
+  serviceAttendanceMode,
+  type AttendanceMode,
+  type ServiceAttendanceMode,
+} from "@/features/agenda/domain/agenda-input";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { Button } from "@/components/ui/button";
 import {
@@ -23,7 +28,15 @@ type Props = {
   onSignOut: () => void;
 };
 
-export function OperationSetup({ tenantId, step, attendanceMode: savedMode, busy, error, onSubmit, onSignOut }: Props) {
+export function OperationSetup({
+  tenantId,
+  step,
+  attendanceMode: savedMode,
+  busy,
+  error,
+  onSubmit,
+  onSignOut,
+}: Props) {
   const [days, setDays] = useState(
     weekdays.map((_, weekday) => ({
       weekday,
@@ -34,7 +47,16 @@ export function OperationSetup({ tenantId, step, attendanceMode: savedMode, busy
   );
   const [capacity, setCapacity] = useState("1");
   const [mode, setMode] = useState<AttendanceMode>(savedMode ?? "hybrid");
-  const [rows, setRows] = useState([{ id: 1, name: "", price: "", duration: "60", cycle: "", mode: "inherit" as ServiceAttendanceMode }]);
+  const [rows, setRows] = useState([
+    {
+      id: 1,
+      name: "",
+      price: "",
+      duration: "60",
+      cycle: "",
+      mode: "inherit" as ServiceAttendanceMode,
+    },
+  ]);
   const [nextId, setNextId] = useState(2);
   const [validation, setValidation] = useState("");
 
@@ -103,8 +125,16 @@ export function OperationSetup({ tenantId, step, attendanceMode: savedMode, busy
                 <p className="text-sm text-muted-foreground">
                   Ajuste os dias e horários sugeridos para o seu negócio.
                 </p>
-                <label className="flex flex-col gap-2 text-sm">Como você atende?
-                  <select className={field} value={mode} onChange={(event) => { const parsed = attendanceMode.safeParse(event.target.value); if (parsed.success) setMode(parsed.data); }}>
+                <label className="flex flex-col gap-2 text-sm">
+                  Como você atende?
+                  <select
+                    className={field}
+                    value={mode}
+                    onChange={(event) => {
+                      const parsed = attendanceMode.safeParse(event.target.value);
+                      if (parsed.success) setMode(parsed.data);
+                    }}
+                  >
                     <option value="hybrid">Híbrido: chegada e agendamento</option>
                     <option value="queue">Ordem de chegada</option>
                     <option value="booking">Somente agendamento</option>
@@ -232,8 +262,21 @@ export function OperationSetup({ tenantId, step, attendanceMode: savedMode, busy
                         />
                       </label>
                     ))}
-                    <label className="flex flex-col gap-1 text-sm">Modelo do serviço
-                      <select className={field} value={row.mode} onChange={(event) => { const parsed = serviceAttendanceMode.safeParse(event.target.value); if (parsed.success) setRows((old) => old.map((current) => current.id === row.id ? { ...current, mode: parsed.data } : current)); }}>
+                    <label className="flex flex-col gap-1 text-sm">
+                      Modelo do serviço
+                      <select
+                        className={field}
+                        value={row.mode}
+                        onChange={(event) => {
+                          const parsed = serviceAttendanceMode.safeParse(event.target.value);
+                          if (parsed.success)
+                            setRows((old) =>
+                              old.map((current) =>
+                                current.id === row.id ? { ...current, mode: parsed.data } : current,
+                              ),
+                            );
+                        }}
+                      >
                         <option value="inherit">Mesmo do estabelecimento</option>
                         {mode !== "booking" && <option value="queue">Ordem de chegada</option>}
                         {mode !== "queue" && <option value="booking">Somente agendamento</option>}
@@ -249,7 +292,14 @@ export function OperationSetup({ tenantId, step, attendanceMode: savedMode, busy
                   onClick={() => {
                     setRows((old) => [
                       ...old,
-                      { id: nextId, name: "", price: "", duration: "60", cycle: "", mode: "inherit" },
+                      {
+                        id: nextId,
+                        name: "",
+                        price: "",
+                        duration: "60",
+                        cycle: "",
+                        mode: "inherit",
+                      },
                     ]);
                     setNextId((old) => old + 1);
                   }}
