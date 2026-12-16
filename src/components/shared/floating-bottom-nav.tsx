@@ -3,7 +3,7 @@ import { CalendarDays, CarFront, House, Plus, UserRound } from "lucide-react";
 const items = [
   { id: "home", label: "Início", Icon: House },
   { id: "agenda", label: "Agenda", Icon: CalendarDays },
-  { id: "evolution", label: "Evolução", Icon: ChartNoAxesCombined },
+  { id: "operation", label: "Operação", Icon: CarFront },
   { id: "more", label: "Mais", Icon: UserRound },
 ] as const;
 
