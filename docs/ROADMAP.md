@@ -4,7 +4,7 @@ Pesos de escopo, não tempo. Fases só concluídas após definição de pronto d
 | Fase | Peso | Entrega / gate | Estado |
 |---|---:|---|---|
 | 1 Fundação | 7% | Repo, docs, tokens, shell, components, PWA base, CI, ambiente seguro | tokens/componentes/cache e PWA inicial; CI/build aprovados em 79ab602; teste dispositivo/SSR e wrapper pendentes |
-| 2 Auth e segurança | 10% | Auth, onboarding, memberships/RLS, seleção empresa, testes negativos | schema tenant inicial e 11 asserts SQL aprovados; Auth/SDK e escrita segura pendentes |
+| 2 Auth e segurança | 10% | Auth, onboarding, memberships/RLS, seleção empresa, testes negativos | schema tenant inicial, 11 asserts SQL, SDK fixado e camada inicial Auth em código; CI integrado, configuração real e bootstrap pendentes |
 | 3 Cadastros | 8% | Cliente/veículo, serviços, equipe, horários/capacidade, dados reais | pendente |
 | 4 Agenda/operação | 13% | Reservas, fila, status, venda/pagamento, concorrência/idempotência | pendente |
 | 5 Connect | 13% | Perfil e blocos, agenda pública, tracking, ofertas, portfolio, orçamento, analytics | pendente |
@@ -26,3 +26,5 @@ D006: main é branch oficial após fast-forward da fundação; CI econômico na 
 D007: CI main 49688259687 verde; duas migrations Supabase aplicadas e versionadas; 11 testes SQL de autorização aprovados e rollback verificado; advisors segurança/performance sem findings após ajuste. Próxima entrega: integração Auth SDK/SSR com lockfile, signup/login/reset, bootstrap transacional do estabelecimento e seleção de tenant. Fases completas ainda 0% pelo critério integral; não bloquear trabalho preparatório da fase 2 enquanto gates finais da fase 1 estão abertos.
 
 D008: proprietário aprovou a tela dark minimalista de autenticação. Componente, estilos e testes de apresentação adicionados na main; integração Auth/SDK, rotas, Google OAuth, políticas de senha e fluxos reais ainda pendentes. Apple posterior. Não marcar fase 2 concluída nem publicar prévia como login operacional.
+
+D009: CI da tela D008 aprovado após correção de formatação, dependências oficiais fixadas com lockfile, camada inicial Auth server-only ligada à tela. Ver AUTH.md. CI do código integrado ainda deve ser confirmado; flags desligadas por padrão; onboarding transacional e homologação pendentes. Fases completas permanecem 0% pelo gate integral.
