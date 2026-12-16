@@ -195,7 +195,14 @@ function MerchantPreview({
           initialForm={openForm}
           canConfigure={role === "owner" || role === "manager"}
           trackingShares={trackingShares}
-          onTrackingShare={(id, value) => setTrackingShares((current) => { const next = { ...current }; if (value) next[id] = value; else delete next[id]; return next; })}
+          onTrackingShare={(id, value) =>
+            setTrackingShares((current) => {
+              const next = { ...current };
+              if (value) next[id] = value;
+              else delete next[id];
+              return next;
+            })
+          }
         />
       ) : (
         <section className="space-y-4">
