@@ -444,7 +444,10 @@ export function DemoExperience() {
     screen === "finance" ||
     screen === "operation-mode"
       ? "more"
-      : screen === "register" || screen === "register-menu" || screen === "receive" || screen === "sale"
+      : screen === "register" ||
+          screen === "register-menu" ||
+          screen === "receive" ||
+          screen === "sale"
         ? "home"
         : screen
   ) as Exclude<MerchantSection, "register">;
@@ -702,7 +705,18 @@ export function DemoExperience() {
                     </details>
                   </div>
                 )}
-                {(item.operation_status === "ready" || item.operation_status === "delivered") && <Button variant="outline" className="w-full" onClick={() => { go("sale"); setSaleOrder(item); }}>Abrir comanda</Button>}
+                {(item.operation_status === "ready" || item.operation_status === "delivered") && (
+                  <Button
+                    variant="outline"
+                    className="w-full"
+                    onClick={() => {
+                      go("sale");
+                      setSaleOrder(item);
+                    }}
+                  >
+                    Abrir comanda
+                  </Button>
+                )}
               </OperationCard>
             ))}
             {screen === "operation" && activeItems.length === 0 && (
