@@ -5,6 +5,8 @@ import { FeedbackState } from "@/components/shared/feedback-state";
 import { normalizeWhatsapp } from "@/features/connect/domain/connect-input";
 import {
   createAppointment,
+  advanceAppointment,
+  loadOperationQueue,
   findVehicle,
   loadAgendaDay,
   loadAvailableSlots,
@@ -18,13 +20,22 @@ import {
   registrationInput,
   vehicleLookupInput,
   type AgendaDay,
+  type AppointmentItem,
+  type OperationQueue,
+  type OperationState,
   type VehicleChoice,
 } from "../domain/agenda-input";
+
+import { OperationCard } from "./operation-card";
 
 const field = "min-h-12 w-full min-w-0 rounded-xl border border-input bg-card px-3 text-base";
 
 export function AgendaPanel({ tenantId }: { tenantId: string }) {
   const [day, setDay] = useState("");
+  const [view, setView] = useState<"day" | "queue">("day");
+  const [queue, setQueue] = useState<OperationQueue | null>(null);
+  const [queueError, setQueueError] = useState("");
+  const eventRequest = useRef<{ key: string; requestId: string } | null>(null);
   const [revision, setRevision] = useState(0);
   const [agenda, setAgenda] = useState<AgendaDay | null>(null);
   const [loading, setLoading] = useState(true);
@@ -49,11 +60,18 @@ export function AgendaPanel({ tenantId }: { tenantId: string }) {
       setLoading(true);
       setLoadError("");
       setAgenda(null);
+      setQueue(null);
+      setQueueError("");
       try {
-        const result = await loadAgendaDay({ data: { tenantId, ...(day ? { day } : {}) } });
+        const [result, queueResult] = await Promise.all([
+          loadAgendaDay({ data: { tenantId, ...(day ? { day } : {}) } }),
+          loadOperationQueue({ data: { tenantId } }),
+        ]);
         if (!alive) return;
         if (result.ok) setAgenda(result.value);
         else setLoadError(result.message);
+        if (queueResult.ok) setQueue(queueResult.value);
+        else setQueueError(queueResult.message);
       } catch {
         if (alive) setLoadError("Não foi possível carregar a agenda.");
       } finally {
@@ -195,15 +213,29 @@ export function AgendaPanel({ tenantId }: { tenantId: string }) {
     });
   }
 
-  const time = (value: string) =>
-    new Intl.DateTimeFormat("pt-BR", {
-      hour: "2-digit",
-      minute: "2-digit",
-      timeZone: agenda?.timezone ?? "America/Bahia",
-    }).format(new Date(value));
+  function advance(item: AppointmentItem, next: OperationState, reason: string) {
+    void run(async () => {
+      const values = { tenantId, appointmentId: item.id, expected: item.operation_status, next, reason };
+      const key = JSON.stringify(values);
+      if (eventRequest.current?.key !== key) eventRequest.current = { key, requestId: crypto.randomUUID() };
+      const result = await advanceAppointment({ data: { ...values, requestId: eventRequest.current.requestId } });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      eventRequest.current = null;
+      setNotice("Atendimento atualizado.");
+      clearSlots();
+      setRevision((value) => value + 1);
+    });
+  }
 
   return (
     <section className="space-y-4" aria-label="Agenda do estabelecimento">
+      <div className="grid grid-cols-2 gap-2">
+        <Button type="button" variant={view === "day" ? "default" : "outline"} disabled={busy} aria-pressed={view === "day"} onClick={() => { setView("day"); setError(""); }}>Agenda</Button>
+        <Button type="button" variant={view === "queue" ? "default" : "outline"} disabled={busy} aria-pressed={view === "queue"} onClick={() => { setView("queue"); setError(""); setFormOpen(false); }}>Em operação</Button>
+      </div>
       <div className="flex items-center gap-3">
         <CalendarDays size={22} strokeWidth={1.5} aria-hidden="true" />
         <input
@@ -211,7 +243,7 @@ export function AgendaPanel({ tenantId }: { tenantId: string }) {
           aria-label="Dia da agenda"
           className={field}
           value={day || agenda?.day || ""}
-          disabled={busy || loading}
+          disabled={busy || loading || view === "queue"}
           onChange={(event) => {
             setDay(event.target.value);
             clearSlots();
@@ -248,7 +280,21 @@ export function AgendaPanel({ tenantId }: { tenantId: string }) {
           {notice}
         </p>
       )}
-      {agenda && !loading && (
+      {error && !formOpen && <p role="alert" className="text-sm text-destructive">{error}</p>}
+      {view === "queue" && !loading && queueError && <FeedbackState kind="error" title="Fila indisponível" description={queueError} />}
+      {view === "queue" && !loading && queue && agenda && (
+        <>
+          <div className="rounded-2xl bg-brand-midnight p-4 text-white">
+            <p className="text-sm text-brand-ice">Vagas de serviço ocupadas</p>
+            <p className="mt-1 text-3xl font-light">{queue.occupied}/{queue.capacity ?? "—"}</p>
+            <p className="mt-2 text-xs text-brand-mint">Recebidos, em serviço e aguardando retirada, inclusive de outros dias.</p>
+          </div>
+          {queue.truncated && <p className="text-sm text-muted-foreground">Exibindo os primeiros 200 atendimentos ativos.</p>}
+          {queue.items.length === 0 && <FeedbackState kind="empty" title="Nenhum veículo em operação" description="Receba um veículo pela agenda para iniciar." />}
+          {queue.items.map((item) => <OperationCard key={item.id + item.operation_status} item={item} timezone={agenda.timezone} busy={busy} onAdvance={advance} />)}
+        </>
+      )}
+      {view === "day" && agenda && !loading && (
         <>
           <div className="flex items-center justify-between gap-2">
             <p className="text-sm text-muted-foreground">
@@ -424,23 +470,7 @@ export function AgendaPanel({ tenantId }: { tenantId: string }) {
             />
           )}
           {agenda.appointments.map((item) => (
-            <article key={item.id} className="space-y-2 rounded-2xl border bg-card p-4">
-              <div className="flex justify-between gap-2">
-                <p className="font-medium tabular-nums">
-                  {time(item.start)} – {time(item.end)}
-                </p>
-                <p className="text-xs text-muted-foreground">
-                  {item.status === "scheduled" ? "Agendado" : "Cancelado"}
-                </p>
-              </div>
-              <p>
-                {item.customer} · {item.vehicle}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {item.plate} · {item.service}
-              </p>
-              <p className="text-sm">{moneyLabel(item.price_cents)}</p>
-            </article>
+            <OperationCard key={item.id + item.operation_status} item={item} timezone={agenda.timezone} busy={busy} onAdvance={advance} />
           ))}
         </>
       )}
