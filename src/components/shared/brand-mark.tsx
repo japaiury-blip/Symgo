@@ -6,7 +6,10 @@ type BrandMarkProps = { className?: string };
 export function BrandMark({ className }: BrandMarkProps) {
   return (
     <span className={cn("text-3xl font-light tracking-[-0.07em]", className)} aria-label="Symgo">
-      symgo<span className="text-brand-mint" aria-hidden="true">.</span>
+      symgo
+      <span className="text-brand-mint" aria-hidden="true">
+        .
+      </span>
     </span>
   );
 }
