@@ -34,3 +34,6 @@ CI main anterior aprovado (49688259687). Banco externo Symgo: duas migrations j�
 
 ## D008–D009
 Login dark minimalista aprovado. SDK oficial fixado em package.json/bun.lock, cliente por requisição e AuthGate implementados. Ler AUTH.md e final de DECISIONS.md. Variáveis somente ambiente servidor; não ativar antes dos gates, não criar dados de produção. CI integrado deve ser confirmado; onboarding/tenant bootstrap pendentes.
+
+## D010
+Primeiro bootstrap merchant implementado e migration aplicada, tipos atualizados. 12 novas assertions SQL passaram, zero dados de teste remanescentes. Ler ONBOARDING, AUTH, DATABASE e D010 antes de avançar. Corrigidos erros de tipagem D009; confirmar CI atual. Não habilitar flags de produção nem solicitar credenciais no chat. Próximo: validação de execução e etapas de configuração operacional.
