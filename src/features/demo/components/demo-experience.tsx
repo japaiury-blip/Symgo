@@ -2,7 +2,6 @@ import { useState } from "react";
 import {
   ArrowLeft,
   ArrowUpRight,
-  Bell,
   CalendarDays,
   CarFront,
   ChartNoAxesCombined,
@@ -13,7 +12,8 @@ import {
   Wallet,
 } from "lucide-react";
 import { AppShell } from "@/components/shared/app-shell";
-import { BrandMark } from "@/components/shared/brand-mark";
+import { MerchantPageHeader } from "@/components/shared/merchant-page-header";
+import { MerchantHome, type HomeOpportunity } from "@/features/home/components/merchant-home";
 import { Button } from "@/components/ui/button";
 import { MetricTile } from "@/components/shared/metric-tile";
 import { FloatingBottomNav, type MerchantSection } from "@/components/shared/floating-bottom-nav";
@@ -39,7 +39,20 @@ type Screen =
   | "services"
   | "setup-connect"
   | "connect"
-  | "customers";
+  | "customers"
+  | "radar"
+  | "register-menu";
+
+const opportunities: HomeOpportunity[] = [
+  { kind: "return", title: "8 clientes no período de retorno", description: "Convide para a próxima lavagem" },
+  { kind: "birthday", title: "Aniversário de Carlos Lima", description: "Crie uma oportunidade especial" },
+  { kind: "idle", title: "Preencha os horários ociosos", description: "Quarta-feira à tarde" },
+];
+
+const pageTitles: Record<string, string> = {
+  agenda: "Minha agenda", register: "Novo agendamento", "register-menu": "Registrar",
+  evolution: "Minha evolução", more: "Meu negócio", customers: "Clientes", radar: "Ativar hoje",
+};
 
 export function DemoExperience() {
   const [screen, setScreen] = useState<Screen>("login");
@@ -119,7 +132,7 @@ export function DemoExperience() {
           : row,
       ),
     );
-    setNotice("Atendimento atualizado na demonstração.");
+    setNotice("Atendimento atualizado.");
   }
 
   function register() {
@@ -135,7 +148,7 @@ export function DemoExperience() {
         item.status !== "cancelled" && new Date(item.start) < end && new Date(item.end) > start,
     );
     if (existing.length >= capacity) {
-      setNotice("Horário ocupado na demonstração.");
+      setNotice("Horário ocupado.");
       return;
     }
     setItems((current) => [
@@ -154,19 +167,12 @@ export function DemoExperience() {
       },
     ]);
     go("agenda");
-    setNotice("Reserva fictícia adicionada.");
+    setNotice("Reserva adicionada.");
   }
-
-  const banner = (
-    <div className="bg-brand-midnight px-4 py-2 text-center text-xs text-white">
-      Modo demonstração · dados fictícios · não use dados reais
-    </div>
-  );
 
   if (screen === "login")
     return (
       <>
-        {banner}
         <AuthScreen
           demonstration
           mode={mode}
@@ -181,14 +187,13 @@ export function DemoExperience() {
             } else go(mode === "signup" ? "business" : "home");
           }}
           onGoogle={() => go(mode === "signup" ? "business" : "home")}
-          notice={notice || "Acesso simulado. Nenhuma autenticação real."}
+          notice={notice || "Demonstração · não informe dados pessoais."}
         />
       </>
     );
   if (screen === "business")
     return (
       <>
-        {banner}
         <BusinessSetup
           busy={false}
           error=""
@@ -204,7 +209,6 @@ export function DemoExperience() {
   if (screen === "hours" || screen === "services")
     return (
       <>
-        {banner}
         <OperationSetup
           key={screen}
           tenantId={demoTenantId}
@@ -232,7 +236,6 @@ export function DemoExperience() {
   if (screen === "setup-connect")
     return (
       <>
-        {banner}
         <ConnectSetup
           tenantId={demoTenantId}
           name={name}
@@ -254,7 +257,6 @@ export function DemoExperience() {
   if (screen === "connect")
     return (
       <>
-        {banner}
         <AppShell>
           <Button variant="ghost" onClick={() => go("more")}>
             <ArrowLeft size={18} /> Voltar ao painel
@@ -269,11 +271,11 @@ export function DemoExperience() {
               </div>
               <h1 className="text-3xl font-light">{name}</h1>
               <p className="text-sm">{bio}</p>
-              <p className="text-xs opacity-70">{slug}.symgo.com · ilustrativo</p>
+              <p className="text-xs opacity-70">{slug}.symgo.com</p>
             </header>
             <section className="space-y-3 p-4">
               <Button className="h-14 w-full" onClick={() => go("register")}>
-                <CalendarDays size={20} /> Simular agendamento
+                <CalendarDays size={20} /> Agendar
               </Button>
               {showServices && (
                 <div className="space-y-2 rounded-2xl border p-4">
@@ -290,7 +292,7 @@ export function DemoExperience() {
                 <div className="rounded-2xl border p-4">
                   <h2 className="font-medium">Horários de funcionamento</h2>
                   <p className="text-sm text-muted-foreground">
-                    Exemplo: segunda a sábado, 08h às 18h.
+                    Segunda a sábado, 08h às 18h.
                   </p>
                 </div>
               )}
@@ -304,114 +306,64 @@ export function DemoExperience() {
     );
 
   const nav = (
-    screen === "customers" ? "more" : screen === "register" ? "home" : screen
+    screen === "customers" || screen === "radar" ? "more" : screen === "register" || screen === "register-menu" ? "home" : screen
   ) as Exclude<MerchantSection, "register">;
   return (
     <>
-      {banner}
       <AppShell
-        navigation={<FloatingBottomNav active={nav} onNavigate={go} />}
+        navigation={<FloatingBottomNav active={nav} onNavigate={(next) => go(next === "register" ? "register-menu" : next)} />}
         className="max-w-md"
       >
-        <header className="mb-6 flex items-center justify-between">
-          <BrandMark />
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            aria-label="Ver avisos de demonstração"
-            onClick={() => setNotice("Nenhuma notificação real. Este é o modo demonstração.")}
-          >
-            <Bell size={21} strokeWidth={1.5} />
-          </Button>
-        </header>
+        <div className="mb-6">
+          {screen === "home" ? (
+            <MerchantPageHeader
+              greeting="Bom dia,"
+              name="João Santos"
+              onNotifications={() => setNotice("Nenhuma notificação.")}
+            />
+          ) : (
+            <MerchantPageHeader title={pageTitles[screen] ?? "Meu negócio"} onBack={() => go("home")} />
+          )}
+        </div>
         {notice && (
           <p role="status" className="mb-4 rounded-xl bg-muted p-3 text-sm">
             {notice}
           </p>
         )}
         {screen === "home" && (
-          <section className="space-y-5">
-            <div>
-              <p className="text-sm text-muted-foreground">{name}</p>
-              <h1 className="text-3xl font-normal tracking-tight">Olá, empreendedor.</h1>
-            </div>
-            <div className="relative overflow-hidden rounded-3xl bg-brand-midnight p-5 text-white">
-              <div
-                aria-hidden="true"
-                className="absolute -right-16 -top-20 size-64 rounded-full border-[34px] border-brand-ice/15"
-              />
-              <div className="relative">
-                <div className="flex items-center justify-between text-sm text-brand-ice">
-                  <span>Receita do mês</span>
-                  <ArrowUpRight size={18} />
-                </div>
-                <p className="mt-3 text-4xl font-light tabular-nums">R$ 8.450,00</p>
-                <p className="mt-2 text-xs text-brand-mint">Exemplo de desempenho · dezembro</p>
-                <div className="mt-5 grid grid-cols-2 gap-3">
-                  <div className="rounded-2xl bg-white/10 p-3">
-                    <p className="text-xs text-brand-ice">Recebido hoje</p>
-                    <p className="mt-1 text-xl">R$ 420</p>
-                  </div>
-                  <div className="rounded-2xl bg-white/10 p-3">
-                    <p className="text-xs text-brand-ice">Em operação</p>
-                    <p className="mt-1 text-xl">{activeItems.length} veículos</p>
-                  </div>
-                </div>
-              </div>
-            </div>
-            <div className="grid grid-cols-4 gap-2">
-              {(
-                [
-                  { title: "Registrar", Icon: Plus, target: "register" },
-                  { title: "Agenda", Icon: CalendarDays, target: "agenda" },
-                  { title: "Clientes", Icon: Users, target: "customers" },
-                  { title: "Meu link", Icon: Globe, target: "connect" },
-                ] as const
-              ).map(({ title, Icon, target }) => (
-                <button
-                  key={target}
-                  className="flex min-w-0 flex-col items-center gap-2 rounded-xl p-1 text-xs"
-                  onClick={() => go(target)}
-                >
-                  <span className="grid size-12 place-items-center rounded-2xl border bg-card">
-                    <Icon size={21} strokeWidth={1.6} />
-                  </span>
-                  {title}
-                </button>
-              ))}
-            </div>
-            <div className="flex items-center justify-between">
-              <h2 className="text-lg font-medium">Ativar hoje</h2>
-              <span className="text-xs text-muted-foreground">Radar · exemplo</span>
-            </div>
-            <button
-              className="flex w-full items-center justify-between rounded-2xl border bg-card p-4 text-left"
-              onClick={() => go("customers")}
-            >
-              <div>
-                <p className="font-medium">Clientes para reativar</p>
-                <p className="text-sm text-muted-foreground">3 contatos de exemplo</p>
-              </div>
-              <ArrowUpRight size={18} />
-            </button>
-            <dl className="grid grid-cols-2 gap-3">
-              <MetricTile label="Ticket médio" value="R$ 82,50" detail="Exemplo mensal" />
-              <MetricTile label="Visitas" value="102" detail="Exemplo mensal" />
-            </dl>
-            <div className="rounded-2xl border bg-card p-4">
-              <p className="text-sm font-medium">Meta mensal</p>
-              <p className="mt-2 text-2xl font-light">84,5%</p>
-              <div className="mt-3 h-2 rounded-full bg-muted">
-                <div className="h-2 w-[84.5%] rounded-full bg-brand-midnight" />
-              </div>
-              <p className="mt-2 text-xs text-muted-foreground">R$ 8.450 de R$ 10.000 · exemplo</p>
-            </div>
+          <MerchantHome
+            summary={{
+              monthly: "R$ 28.400,00",
+              today: "R$ 1.280,00",
+              vehicles: "18",
+              comparison: "12% em relação ao mês anterior",
+            }}
+            opportunities={opportunities}
+            onNavigate={(target) => go(target === "register" ? "register-menu" : target)}
+            onOpportunity={(item) => { go("radar"); setNotice(item.title); }}
+          />
+        )}
+        {screen === "register-menu" && (
+          <section className="space-y-3">
+            <h2 className="text-xl font-medium">O que deseja registrar?</h2>
+            <Button variant="outline" className="h-14 w-full justify-start" onClick={() => setNotice("Registro de vendas em desenvolvimento.")}><Wallet size={20} /> Nova venda</Button>
+            <Button variant="outline" className="h-14 w-full justify-start" onClick={() => go("register")}><CalendarDays size={20} /> Novo agendamento</Button>
+            <Button variant="outline" className="h-14 w-full justify-start" onClick={() => go("customers")}><Users size={20} /> Novo cliente</Button>
+            <Button variant="outline" className="h-14 w-full justify-start" onClick={() => { setQueue(false); go("agenda"); }}><CarFront size={20} /> Receber veículo</Button>
+          </section>
+        )}
+        {screen === "radar" && (
+          <section className="space-y-3">
+            {opportunities.map((item) => (
+              <button key={item.kind} type="button" className="w-full rounded-2xl bg-brand-canvas p-4 text-left" onClick={() => go(item.kind === "idle" ? "agenda" : "customers")}>
+                <p className="font-medium">{item.title}</p>
+                <p className="text-sm text-muted-foreground">{item.description}</p>
+              </button>
+            ))}
           </section>
         )}
         {screen === "agenda" && (
           <section className="space-y-4">
-            <h1 className="text-3xl font-normal">Agenda</h1>
             <div className="grid grid-cols-2 gap-2">
               <Button variant={queue ? "outline" : "default"} onClick={() => setQueue(false)}>
                 Agenda
@@ -426,7 +378,7 @@ export function DemoExperience() {
                 {occupied}/{capacity}
               </p>
               <p className="text-xs text-brand-mint">
-                {activeItems.length} veículos na operação · simulação
+                {activeItems.length} veículos na operação
               </p>
             </div>
             <Button className="w-full" variant="outline" onClick={() => go("register")}>
@@ -448,14 +400,13 @@ export function DemoExperience() {
         )}
         {screen === "register" && (
           <section className="space-y-4">
-            <h1 className="text-3xl font-normal">Registrar</h1>
             <p className="text-sm text-muted-foreground">
-              Simule uma reserva sem usar informações pessoais.
+              Selecione o serviço e o horário.
             </p>
             <div className="space-y-3 rounded-2xl border bg-card p-4">
-              <p className="font-medium">Cliente e veículo fictícios</p>
+              <p className="font-medium">Cliente e veículo</p>
               <p className="text-sm text-muted-foreground">
-                Novo cliente exemplo · veículo exemplo
+                Novo cliente · veículo
               </p>
               <label className="block space-y-2 text-sm">
                 Serviço
@@ -471,7 +422,7 @@ export function DemoExperience() {
                   ))}
                 </select>
               </label>
-              <p className="text-sm">Horário ilustrativo</p>
+              <p className="text-sm">Horário</p>
               <div className="grid grid-cols-3 gap-2">
                 {["14:00", "14:30", "15:00", "15:30", "16:00", "16:30"].map((slot) => (
                   <Button
@@ -484,14 +435,13 @@ export function DemoExperience() {
                 ))}
               </div>
               <Button className="h-12 w-full" onClick={register}>
-                Confirmar reserva fictícia
+                Confirmar agendamento
               </Button>
             </div>
           </section>
         )}
         {screen === "customers" && (
           <section className="space-y-4">
-            <h1 className="text-3xl font-normal">Clientes</h1>
             <input
               aria-label="Buscar cliente ou placa"
               placeholder="Buscar nome ou placa"
@@ -525,7 +475,6 @@ export function DemoExperience() {
         )}
         {screen === "evolution" && (
           <section className="space-y-4">
-            <h1 className="text-3xl font-normal">Evolução</h1>
             <div className="grid grid-cols-3 gap-2">
               {["7", "30", "90"].map((p) => (
                 <Button
@@ -539,7 +488,7 @@ export function DemoExperience() {
             </div>
             <div className="rounded-3xl bg-brand-midnight p-5 text-white">
               <ChartNoAxesCombined size={24} className="text-brand-mint" />
-              <p className="mt-3 text-sm text-brand-ice">Receita ilustrativa</p>
+              <p className="mt-3 text-sm text-brand-ice">Faturamento total</p>
               <p className="text-3xl font-light">
                 {period === "7" ? "R$ 2.160" : period === "30" ? "R$ 8.450" : "R$ 24.800"}
               </p>
@@ -562,14 +511,10 @@ export function DemoExperience() {
               <MetricTile label="Ticket médio" value="R$ 82,50" />
               <MetricTile label="Recorrência" value="42%" />
             </dl>
-            <p className="text-sm text-muted-foreground">
-              Indicadores fictícios; módulo comercial em desenvolvimento.
-            </p>
           </section>
         )}
         {screen === "more" && (
           <section className="space-y-3">
-            <h1 className="text-3xl font-normal">Mais</h1>
             {(
               [
                 { label: "Clientes e veículos", Icon: Users, target: "customers" },
@@ -596,9 +541,6 @@ export function DemoExperience() {
             </Button>
           </section>
         )}
-        <p className="mt-5 text-center text-xs text-muted-foreground">
-          Apenas demonstração visual. Nenhum dado enviado ou salvo.
-        </p>
       </AppShell>
     </>
   );
