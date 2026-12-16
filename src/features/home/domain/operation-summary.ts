@@ -6,6 +6,7 @@ export function summarizeOperation(
   appointments: readonly AppointmentItem[],
   queue: readonly AppointmentItem[],
   timezone: string,
+  walkInsToday = 0,
 ): { summary: OperationSummary; activities: HomeActivity[] } {
   const today = appointments.filter((item) => item.operation_status !== "cancelled");
   const expected = today
@@ -33,7 +34,7 @@ export function summarizeOperation(
   ];
   return {
     summary: {
-      total: today.length,
+      total: today.length + walkInsToday,
       expected: expected.length,
       inService: queue.filter(
         (item) => item.operation_status === "in_service" || item.operation_status === "finishing",
