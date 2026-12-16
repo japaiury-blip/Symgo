@@ -5,8 +5,7 @@ import { Button } from "@/components/ui/button";
 
 export type AuthMode = "login" | "signup" | "reset";
 export type AuthSubmission =
-  | { mode: "login" | "signup"; email: string; password: string }
-  | { mode: "reset"; email: string };
+  { mode: "login" | "signup"; email: string; password: string } | { mode: "reset"; email: string };
 
 type AuthScreenProps = {
   mode: AuthMode;
@@ -41,10 +40,7 @@ function GoogleMark() {
         fill="#34A853"
         d="M24 44c5.5 0 10.1-1.8 13.5-4.8l-6.7-5.2a12.3 12.3 0 0 1-18.4-6.5H5.5v5.4A20 20 0 0 0 24 44Z"
       />
-      <path
-        fill="#FBBC05"
-        d="M12.4 27.5a12 12 0 0 1 0-7V15H5.5a20 20 0 0 0 0 18l6.9-5.5Z"
-      />
+      <path fill="#FBBC05" d="M12.4 27.5a12 12 0 0 1 0-7V15H5.5a20 20 0 0 0 0 18l6.9-5.5Z" />
       <path
         fill="#EA4335"
         d="M24 12a10.8 10.8 0 0 1 7.7 3l5.8-5.8A19.2 19.2 0 0 0 24 4 20 20 0 0 0 5.5 15l6.9 5.5A12 12 0 0 1 24 12Z"
