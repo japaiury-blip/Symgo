@@ -110,7 +110,15 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
-      [_ in never]: never
+      bootstrap_merchant: {
+        Args: {
+          p_name: string
+          p_slug: string
+          p_timezone: string
+          p_user_id: string
+        }
+        Returns: string
+      }
     }
     Enums: {
       [_ in never]: never
