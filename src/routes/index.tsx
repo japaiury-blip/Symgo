@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { createFileRoute } from "@tanstack/react-router";
+import { createFileRoute, useLocation } from "@tanstack/react-router";
 import { AppShell } from "@/components/shared/app-shell";
 import { BrandMark } from "@/components/shared/brand-mark";
 import { FeedbackState } from "@/components/shared/feedback-state";
@@ -8,6 +8,7 @@ import { MetricTile } from "@/components/shared/metric-tile";
 import { AuthGate } from "@/features/auth/components/auth-gate";
 import { Button } from "@/components/ui/button";
 import { AgendaPanel } from "@/features/agenda/components/agenda-panel";
+import { DemoExperience } from "@/features/demo/components/demo-experience";
 
 export const Route = createFileRoute("/")({
   component: Index,
@@ -22,6 +23,8 @@ const titles: Record<MerchantSection, string> = {
 };
 
 function Index() {
+  const search = useLocation({ select: (location) => location.searchStr });
+  if (new URLSearchParams(search).get("demo") === "1") return <DemoExperience />;
   return (
     <AuthGate>
       {(tenant, signOut, busy, error) => (
