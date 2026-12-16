@@ -290,12 +290,14 @@ export function DemoExperience() {
           key={screen}
           tenantId={demoTenantId}
           step={screen}
+          attendanceMode={attendance}
           busy={false}
           error=""
           onSignOut={() => go("login")}
           onSubmit={(data) => {
             if (data.step === "hours") {
               setCapacity(data.payload.capacity);
+              setAttendance(data.payload.attendance_mode ?? "hybrid");
               go("services");
             } else {
               const next = data.payload.services.map((service, index) => ({
