@@ -66,6 +66,49 @@ export type Database = {
           },
         ]
       }
+      appointment_items: {
+        Row: {
+          appointment_id: string
+          duration_minutes: number
+          price_cents: number
+          service_id: string
+          service_name: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id: string
+          duration_minutes: number
+          price_cents: number
+          service_id: string
+          service_name: string
+          tenant_id: string
+        }
+        Update: {
+          appointment_id?: string
+          duration_minutes?: number
+          price_cents?: number
+          service_id?: string
+          service_name?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_items_tenant_id_appointment_id_fkey"
+            columns: ["tenant_id", "appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "appointment_items_tenant_id_service_id_fkey"
+            columns: ["tenant_id", "service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           created_at: string
@@ -693,6 +736,19 @@ export type Database = {
         }
         Returns: string
       }
+      create_multi_service_appointment: {
+        Args: {
+          p_customer_id: string
+          p_day: string
+          p_request_id: string
+          p_service_ids: string[]
+          p_start_minute: number
+          p_tenant_id: string
+          p_user_id: string
+          p_vehicle_id: string
+        }
+        Returns: string
+      }
       has_appointment_capacity: {
         Args: {
           p_capacity: number
@@ -729,6 +785,16 @@ export type Database = {
       read_customer_profile: {
         Args: { p_customer_id: string; p_tenant_id: string; p_user_id: string }
         Returns: Json
+      }
+      read_multi_service_slots: {
+        Args: {
+          p_day: string
+          p_service_ids: string[]
+          p_tenant_id: string
+          p_user_id: string
+          p_vehicle_id: string
+        }
+        Returns: number[]
       }
       read_operation_queue: {
         Args: { p_tenant_id: string; p_user_id: string }
