@@ -1,12 +1,18 @@
 import { z } from "zod";
 import { operationState, type OperationState } from "@/features/agenda/domain/agenda-input";
 
-export const trackingSubject = z.object({ tenantId: z.string().uuid(), subjectId: z.string().uuid() });
+export const trackingSubject = z.object({
+  tenantId: z.string().uuid(),
+  subjectId: z.string().uuid(),
+});
 export const trackingToken = z.string().regex(/^[0-9a-f]{64}$/);
 export const trackingReadInput = z.object({ token: trackingToken });
 export const trackingIssueResult = z.object({
   expires_at: z.string(),
-  phone: z.string().regex(/^55[1-9][0-9]{9,10}$/).nullable(),
+  phone: z
+    .string()
+    .regex(/^55[1-9][0-9]{9,10}$/)
+    .nullable(),
   state: operationState,
 });
 export const trackingProjection = z.object({
@@ -17,11 +23,16 @@ export const trackingProjection = z.object({
   updated_at: z.string(),
   timezone: z.string(),
   scheduled_at: z.string().nullable(),
-  items: z.array(z.object({
-    name: z.string(),
-    price_cents: z.number().int().nonnegative(),
-    quantity: z.number().int().positive(),
-  })).min(1).max(20),
+  items: z
+    .array(
+      z.object({
+        name: z.string(),
+        price_cents: z.number().int().nonnegative(),
+        quantity: z.number().int().positive(),
+      }),
+    )
+    .min(1)
+    .max(20),
 });
 export type TrackingProjection = z.infer<typeof trackingProjection>;
 export type TrackingShare = { url: string; phone: string | null; expiresAt: string };
