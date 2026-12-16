@@ -1,4 +1,5 @@
 import { useRef, useState } from "react";
+import { QRCodeSVG } from "qrcode.react";
 import { Copy, Link2, MessageCircle } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
@@ -78,6 +79,16 @@ export function TrackingSharePanel({
       )}
       {share && (
         <div className="space-y-2">
+          <div className="flex flex-col items-center gap-2 rounded-xl bg-white p-3 text-[#101518]">
+            <QRCodeSVG
+              value={share.url}
+              size={208}
+              level="M"
+              marginSize={4}
+              title="QR Code do acompanhamento individual"
+            />
+            <p className="text-center text-xs">O cliente pode escanear para acompanhar.</p>
+          </div>
           <p className="break-all rounded-lg bg-muted p-2 text-xs">{share.url}</p>
           <p className="text-xs text-muted-foreground">
             Válido até {new Date(share.expiresAt).toLocaleDateString("pt-BR")}.
