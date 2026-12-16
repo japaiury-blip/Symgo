@@ -96,3 +96,5 @@ begin
 end; $$;
 revoke all on function public.add_finance_entry(uuid,uuid,uuid,text,text,text,bigint,date),public.reverse_finance_entry(uuid,uuid,uuid,uuid,text),public.read_finance_month(uuid,uuid,date,integer) from public,anon,authenticated;
 grant execute on function public.add_finance_entry(uuid,uuid,uuid,text,text,text,bigint,date),public.reverse_finance_entry(uuid,uuid,uuid,uuid,text),public.read_finance_month(uuid,uuid,date,integer) to service_role;
+
+-- Canonical applied migration: supabase/migrations/20261216160114_simple_finance_entries.sql. Do not reapply this draft.
