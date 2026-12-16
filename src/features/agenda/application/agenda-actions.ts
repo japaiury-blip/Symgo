@@ -1,7 +1,17 @@
 import { createServerFn } from "@tanstack/react-start";
 import { createClient } from "@supabase/supabase-js";
-import { trackingSubject, trackingReadInput, trackingIssueResult, trackingProjection, type TrackingShare, type TrackingProjection } from "@/features/tracking/domain/tracking-input";
-import { newTrackingToken, hashTrackingToken } from "@/features/tracking/application/tracking-crypto.server";
+import {
+  trackingSubject,
+  trackingReadInput,
+  trackingIssueResult,
+  trackingProjection,
+  type TrackingShare,
+  type TrackingProjection,
+} from "@/features/tracking/domain/tracking-input";
+import {
+  newTrackingToken,
+  hashTrackingToken,
+} from "@/features/tracking/application/tracking-crypto.server";
 import type { Database } from "@/lib/database.types";
 import {
   createAuthClient,
@@ -400,7 +410,8 @@ export const issueTrackingLink = createServerFn({ method: "POST" })
   .inputValidator(trackingSubject)
   .handler(async ({ data }): Promise<Result<TrackingShare>> => {
     try {
-      if (process.env["SYMGO_TRACKING_ENABLED"] !== "true") return { ok: false, message: "Acompanhamento ainda indisponível." };
+      if (process.env["SYMGO_TRACKING_ENABLED"] !== "true")
+        return { ok: false, message: "Acompanhamento ainda indisponível." };
       const config = requireAuthOrigin();
       const { server, userId } = await staffContext(data.tenantId);
       const token = newTrackingToken();
@@ -412,23 +423,37 @@ export const issueTrackingLink = createServerFn({ method: "POST" })
       });
       const parsed = trackingIssueResult.safeParse(result.data);
       if (result.error || !parsed.success) return { ok: false, message: unavailable };
-      return { ok: true, value: {
-        url: config.origin + "/?track=1#" + token,
-        phone: parsed.data.phone,
-        expiresAt: parsed.data.expires_at,
-      } };
-    } catch { return { ok: false, message: unavailable }; }
+      return {
+        ok: true,
+        value: {
+          url: config.origin + "/?track=1#" + token,
+          phone: parsed.data.phone,
+          expiresAt: parsed.data.expires_at,
+        },
+      };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
   });
 
 export const revokeTrackingLink = createServerFn({ method: "POST" })
   .inputValidator(trackingSubject)
   .handler(async ({ data }): Promise<Result<boolean>> => {
     try {
-      if (process.env["SYMGO_TRACKING_ENABLED"] !== "true") return { ok: false, message: "Acompanhamento ainda indisponível." };
+      if (process.env["SYMGO_TRACKING_ENABLED"] !== "true")
+        return { ok: false, message: "Acompanhamento ainda indisponível." };
       const { server, userId } = await staffContext(data.tenantId);
-      const result = await server.rpc("revoke_tracking_link", { p_user_id: userId, p_tenant_id: data.tenantId, p_subject_id: data.subjectId });
-      return result.error || result.data !== true ? { ok: false, message: unavailable } : { ok: true, value: true };
-    } catch { return { ok: false, message: unavailable }; }
+      const result = await server.rpc("revoke_tracking_link", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_subject_id: data.subjectId,
+      });
+      return result.error || result.data !== true
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: true };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
   });
 
 export const readTrackingLink = createServerFn({ method: "POST" })
@@ -439,10 +464,19 @@ export const readTrackingLink = createServerFn({ method: "POST" })
     try {
       const config = requireAuthOrigin();
       const secret = process.env["SUPABASE_SECRET_KEY"];
-      if (process.env["SYMGO_TRACKING_ENABLED"] !== "true" || !secret?.startsWith("sb_secret_")) return { ok: false, message: invalid };
-      const server = createClient<Database>(config.url, secret, { auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false } });
-      const result = await server.rpc("read_tracking_link", { p_token_hash: await hashTrackingToken(data.token) });
+      if (process.env["SYMGO_TRACKING_ENABLED"] !== "true" || !secret?.startsWith("sb_secret_"))
+        return { ok: false, message: invalid };
+      const server = createClient<Database>(config.url, secret, {
+        auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+      });
+      const result = await server.rpc("read_tracking_link", {
+        p_token_hash: await hashTrackingToken(data.token),
+      });
       const parsed = trackingProjection.safeParse(result.data);
-      return result.error || !parsed.success ? { ok: false, message: invalid } : { ok: true, value: parsed.data };
-    } catch { return { ok: false, message: invalid }; }
+      return result.error || !parsed.success
+        ? { ok: false, message: invalid }
+        : { ok: true, value: parsed.data };
+    } catch {
+      return { ok: false, message: invalid };
+    }
   });
