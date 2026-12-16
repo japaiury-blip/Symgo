@@ -20,3 +20,5 @@ Executar fatias verticais; dependências podem exigir parte de fase anterior/seg
 Atualização 15/12/2026: auditoria estática e 5 arquivos de código/configuração ajustados; ver BASELINE-AUDIT.md. Gates PWA/cache/push em PWA.md; onboarding em ONBOARDING.md, dividido entre fundação, Auth, Cadastros e Connect. Próximo gate: ambiente de execução independente e baseline lint/typecheck/test/build/SSR; depois fundação visual e integração. Progresso de fases concluídas permanece 0%.
 
 D005: componentes compartilhados, tokens, política cache, manifesto/offline SW e workflow CI versionados. Fase 1 permanece aberta (0% de fases integralmente concluídas). Gates imediatos: CI com instalação/build/lint/typecheck/Vitest, smoke SSR/browser, revisão wrapper de build, ícones aprovados, PWA real; depois integração Supabase/Auth. Ver DECISIONS e PWA.
+
+D006: main é branch oficial após fast-forward da fundação; CI econômico na main, publicação direta gratuita permitida somente após gates. Nenhuma fase comercial adicional concluída.
