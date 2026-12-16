@@ -43,3 +43,6 @@ Banco de operação inicial aplicado, tipos e testes versionados; 15 novas verif
 
 ## D012
 Connect inicial em src/features/connect, rascunho e publicação separados no banco, 18 verificações SQL novas. AuthGate retoma etapa 4. Nenhum endpoint público ou publicação efetiva. Ler ONBOARDING, DATABASE e D012; confirmar CI e restaurar workflow estrito se necessário. Próximo: agenda e primeira operação, publicação Connect explicitamente autorizada após gates.
+
+## D013
+Ler AGENDA.md e final de DECISIONS. Migrations clientes/veículos/agenda já aplicadas, tipos gerados e 25 assertions SQL aprovadas. AgendaPanel integrado, flag SYMGO_OPERATIONS_ENABLED=false. Conferir CI e restaurar workflow estrito, não ativar sem homologação. Próximos: cancelamento/reagendamento, cadastro existente/múltiplos veículos, fila e status, sessão/host, Connect.
