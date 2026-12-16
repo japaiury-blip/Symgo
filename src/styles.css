@@ -259,3 +259,104 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+@layer components {
+  .symgo-auth-screen {
+    position: relative;
+    isolation: isolate;
+    display: flex;
+    justify-content: center;
+    min-height: 100dvh;
+    overflow: hidden;
+    background: var(--brand-midnight);
+    color: var(--foreground);
+    padding-inline: max(1.5rem, env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px));
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+
+  .symgo-auth-decoration {
+    position: absolute;
+    z-index: -1;
+    inset: 0 0 auto;
+    height: 19rem;
+    overflow: hidden;
+    background:
+      linear-gradient(180deg, transparent 15%, var(--brand-midnight) 100%),
+      radial-gradient(ellipse at 35% 5%, oklch(0.63 0.095 245 / 0.34), transparent 65%);
+    pointer-events: none;
+  }
+
+  .symgo-auth-decoration::before,
+  .symgo-auth-decoration::after {
+    content: "";
+    position: absolute;
+    z-index: -1;
+    width: clamp(24rem, 100vw, 44rem);
+    height: 12rem;
+    left: 50%;
+    top: -4rem;
+    border: 2.75rem solid transparent;
+    border-radius: 46% 54% 62% 38%;
+    background:
+      linear-gradient(var(--brand-midnight), var(--brand-midnight)) padding-box,
+      var(--brand-gradient) border-box;
+    transform: translateX(-50%) rotate(-26deg);
+    opacity: 0.22;
+  }
+
+  .symgo-auth-decoration::after {
+    top: -5.5rem;
+    transform: translateX(-50%) rotate(29deg);
+    opacity: 0.12;
+  }
+
+  .symgo-auth-content {
+    width: 100%;
+    max-width: 25rem;
+    display: flex;
+    flex-direction: column;
+    padding-block: clamp(3rem, 13dvh, 7rem) 1.25rem;
+  }
+
+  .symgo-auth-field {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.5rem;
+    border: 1px solid var(--input);
+    border-radius: 1rem;
+    padding-inline: 1rem 0.5rem;
+    background: var(--card);
+    color: var(--muted-foreground);
+  }
+
+  .symgo-auth-field:focus-within {
+    border-color: var(--brand-mint);
+    outline: 1px solid var(--brand-mint);
+  }
+
+  .symgo-auth-field input {
+    flex: 1;
+    min-width: 0;
+    min-height: 3.5rem;
+    background: transparent;
+    font-size: 1rem;
+    color: var(--foreground);
+    outline: none;
+  }
+
+  .symgo-auth-field input::placeholder {
+    color: var(--muted-foreground);
+  }
+
+  .symgo-auth-primary {
+    background: var(--brand-gradient);
+    color: var(--brand-midnight);
+    box-shadow: none;
+  }
+
+  .symgo-auth-primary:hover {
+    opacity: 0.92;
+  }
+}
