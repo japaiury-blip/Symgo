@@ -2,7 +2,7 @@
 Status: especificação da experiência aprovada, expandida em rotas propostas para implementação; não representa telas construídas. Rotas finais podem seguir convenções TanStack. Todas as telas: responsivas, loading/skeleton, vazio útil, erro recuperável, acesso negado, ação primária clara e teclado acessível.
 
 ## Aplicativo empresarial (app.symgo.com, domínio proposto)
-Menu flutuante: Início | Agenda | + Registrar | Evolução | Mais. Atalhos Home: registrar, agenda, clientes, meu link; inteligência Ativar hoje. Menu Mais: operação, clientes, inteligência, campanhas, financeiro, Connect, metas, configurações e conta.
+Menu flutuante: Início | Agenda | Operação | Mais; + Registrar separado. Atalhos Home: Venda, Agenda, Clientes, Operação; Próximas atividades e Ativar hoje. Mais: clientes, inteligência, campanhas, financeiro autorizado, estoque, Connect, metas, configurações e conta.
 
 | ID / rota proposta | Tela / conteúdo e ações | Dependência e aceite específico |
 |---|---|---|
@@ -96,3 +96,6 @@ Cabeçalho merchant com saudação na Home ou título nas demais páginas; sem n
 
 ## D019 — substitui D017 na Home
 Início/Agenda/Operação/Mais; + separado. Home operacional comum, atalhos Venda/Agenda/Clientes/Operação, Próximas atividades e Ativar hoje. Mais > Financeiro. Operação abre fila ativa, Agenda abre dia. Demonstração financeira é isolada; fluxo autenticado exibe somente placeholder para owner, gerente com permissão futura. Não declarar venda, clientes ou financeiro completos.
+
+## D020 — extensão híbrida aprovada
+Mapa vigente complementar em HYBRID-PRODUCT.md. Novos fluxos: seleção modo de operação, Receber veículo sem horário, multi-serviço, vínculo de veículo ao cliente existente, detalhes e histórico de atendimento, compartilhar/QR/WhatsApp, tracking público restrito ao atendimento, vendas e caixa, estoque/consumo/fornecedores, loja/carrinho/checkout, pagamentos e permissões. Agenda mantém compromissos; Operação fila única. Preservar Home e menu aprovados. Não contar essas telas como implementadas.
