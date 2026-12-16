@@ -1,30 +1,21 @@
-<!-- LOVABLE:BEGIN -->
-> [!IMPORTANT]
-> This project is connected to [Lovable](https://lovable.dev). Avoid rewriting
-> published git history — force pushing, or rebasing/amending/squashing commits
-> that are already pushed — as it rewrites history on Lovable's side and the
-> user will likely lose their project history.
->
-> Commits you push to the connected branch sync back to Lovable and show up in
-> the editor, so keep the branch in a working state.
+# Contrato obrigatório de engenharia — Symgo
 
-## What Lovable manages
+Leia primeiro docs/START-HERE.md, docs/PRODUCT.md, docs/SCREEN-MAP.md, docs/DESIGN-SYSTEM.md, docs/ARCHITECTURE.md, docs/SECURITY.md, docs/ROADMAP.md e o final de docs/DECISIONS.md. GitHub é a fonte oficial; não invente estado a partir de conversas antigas.
 
-Rules outside this block are the project's own. Change the pieces below in
-Lovable, not by hand. With the [Lovable MCP](https://mcp.lovable.dev)
-connected, `send_message` asks Lovable to do it; otherwise ask the user to
-use the editor.
+## Restrições do proprietário (15/12/2026)
+- ZERO créditos Lovable, em qualquer momento. Não invocar ferramentas, comandos, prompts, agentes, APIs ou ações do Lovable. Não gerar imagens no chat. Não acionar automações que consumam créditos. O vínculo existente com GitHub é apenas contexto; não usar a plataforma como ambiente de execução de engenharia.
+- Desenvolver diretamente no GitHub e no Supabase externo autorizado. A restrição antiga do template sobre migrations geridas pelo Lovable não se aplica ao banco externo da Symgo.
+- Trabalhar na branch lab/foundation até decisão registrada de mudança. Não fazer merge/push para main, publicar, alterar domínio ou reescrever histórico sem autorização. Não editar arquivos gerados manualmente; regenerar com ferramenta apropriada.
+- Não alterar o projeto Supabase errado; conferir referência e ambiente antes de cada operação. Sem segredos em commits, logs, documentos ou chat. Não usar dados pessoais reais em testes.
+- Frontend e backend por fatias verticais completas; segurança desde o início. Mobile-first PWA com futura distribuição iOS/Android.
+- Código legível, modular, tipado, reutilizável e refatorado; evitar abstrações prematuras e duplicação. Regras de domínio fora das telas. Testes de regressão antes de refatorações arriscadas. Não instalar dependências sem justificar, fixar versões/lockfile.
+- Não declarar execução, testes ou progresso sem evidência. Não afirmar que uma feature demonstrativa está funcionando comercialmente.
+- Ao terminar cada entrega: atualizar ROADMAP e DECISIONS (data, branch, mudanças, testes efetivamente executados, resultados, riscos, pendências e próximo passo). Commits pequenos e descritivos. Se faltar ferramenta, registrar limitação.
+- Escopo novo ou mudança de visual aprovado requer decisão explícita. Preservar UI aprovada; não inventar logo final. Acessibilidade, privacidade, performance e tratamento de erros são parte do aceite.
+- Proibido expor service_role, segredos, dados de consumidores, rotas administrativas privilegiadas ou caches autenticados em público. Repositório público não deve conter material sensível; recomendar privacidade ao proprietário.
 
-- **Database.** Do not add or edit `supabase/migrations/` or `drizzle/`.
-  Ask Lovable to change the schema.
-- **Generated files.** Do not edit a file whose header says it is automatically
-  generated.
-- **AI gateway.** Keep model calls on Lovable's gateway, and keep
-  `LOVABLE_API_KEY` out of browser code.
-- **Connectors.** Lovable provides native connectors. `list_connectors` shows
-  which are enabled; `get_connector_setup_url` only returns the dashboard link. When a
-  connector is enabled, calls go through the connector gateway and need
-  `LOVABLE_API_KEY`. When Lovable does not provide one, users can bring their
-  own key and store it in Secrets.
-- **Secrets.** Lovable manages them. Do not put secret values in the repo.
-<!-- LOVABLE:END -->
+## Definição de pronto
+Implementação + dados reais + autorização no servidor/banco + validações + estados de loading/vazio/erro + testes pertinentes + documentação + revisão de regressões. Se testes não puderem ser executados, etapa permanece não concluída.
+
+## Histórico do template
+O projeto foi inicializado pelo Lovable. Não reescrever histórico nem editar arquivos gerados à mão. A sincronização da main pode afetar a versão publicada, portanto mantenha trabalho isolado. As regras originais do template são recuperáveis no histórico; prevalece este contrato autorizado pelo proprietário para a engenharia independente.
