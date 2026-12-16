@@ -25,3 +25,6 @@ Etapa 4 adicionada: bio opcional, quatro temas fixos, visibilidade de catálogo/
 
 ## D013 — primeira ação
 Reserva manual válida agora registra first_action atomicamente após Connect configurado. AgendaPanel permite busca/cadastro inicial e consulta de slots. Não marcar automaticamente por visitar tela, não criar dados fictícios, não contar receita. Retomada lê progresso persistido. Falta homologação real e checklist contextual na Home, instalação e notificações.
+
+## D020 — modo operacional
+Adicionar seleção explícita de ordem de chegada, somente agendamento ou híbrido, antes da configuração de serviços. Modos de serviço podem restringir compatibilidade. Primeira ação válida passa a ser chegada espontânea ou reserva real, conforme modelo; não obrigar criar reserva fictícia. Alteração posterior autorizada e auditada, sem invalidar reservas existentes. Ver HYBRID-PRODUCT.md; etapa ainda não implementada.
