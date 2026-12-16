@@ -5,8 +5,7 @@ import { issueTrackingLink, revokeTrackingLink } from "@/features/agenda/applica
 import type { AppointmentItem } from "@/features/agenda/domain/agenda-input";
 import { trackingMessage, trackingWhatsApp, type TrackingShare } from "../domain/tracking-input";
 
-export function TrackingSharePanel({ tenantId, item }: { tenantId: string; item: AppointmentItem }) {
-  const [share, setShare] = useState<TrackingShare | null>(null);
+export function TrackingSharePanel({ tenantId, item, share, setShare }: { tenantId: string; item: AppointmentItem; share: TrackingShare | null; setShare: (value: TrackingShare | null) => void }) {
   const [confirm, setConfirm] = useState(false);
   const [busy, setBusy] = useState(false);
   const [notice, setNotice] = useState("");
@@ -41,6 +40,7 @@ export function TrackingSharePanel({ tenantId, item }: { tenantId: string; item:
       {share && (
         <div className="space-y-2">
           <p className="break-all rounded-lg bg-muted p-2 text-xs">{share.url}</p>
+          <p className="text-xs text-muted-foreground">Válido até {new Date(share.expiresAt).toLocaleDateString("pt-BR")}.</p>
           <Button variant="outline" className="w-full" onClick={() => {
             void navigator.clipboard.writeText(share.url).then(() => setNotice("Link copiado."), () => setNotice("Selecione o endereço para copiar."));
           }}><Copy size={18} /> Copiar link</Button>
