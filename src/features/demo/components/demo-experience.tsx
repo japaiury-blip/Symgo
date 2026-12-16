@@ -90,14 +90,13 @@ export function DemoExperience() {
   const [items, setItems] = useState(() => demoAppointments.map((item) => ({ ...item })));
   const [notice, setNotice] = useState("");
   const [period, setPeriod] = useState("7");
-  const [selectedService, setSelectedService] = useState("premium");
+  const [selectedServices, setSelectedServices] = useState<string[]>(["premium"]);
   const [selectedSlot, setSelectedSlot] = useState("14:00");
   const [customerSearch, setCustomerSearch] = useState("");
   const [capacity, setCapacity] = useState(3);
-  const [services, setServices] =
-    useState<((typeof demoServices)[number] & { attendance_mode?: ServiceAttendanceMode | undefined })[]>(
-      demoServices,
-    );
+  const [services, setServices] = useState<
+    ((typeof demoServices)[number] & { attendance_mode?: ServiceAttendanceMode | undefined })[]
+  >(demoServices);
   const [selectedCustomer, setSelectedCustomer] = useState<string | null>(null);
   const [attendance, setAttendance] = useState<AttendanceMode>("hybrid");
   const [receiveServices, setReceiveServices] = useState<string[]>([]);
@@ -169,7 +168,7 @@ export function DemoExperience() {
     setShowHours(true);
     setCapacity(3);
     setServices(demoServices);
-    setSelectedService("premium");
+    setSelectedServices(["premium"]);
     setSelectedSlot("14:00");
     setCustomerSearch("");
     setSelectedCustomer(null);
@@ -211,15 +210,14 @@ export function DemoExperience() {
       setNotice("Agendamento desativado neste modelo.");
       return;
     }
-    const service = services.find(
-      (row) => row.id === selectedService && row.attendance_mode !== "queue",
-    );
-    if (!service) {
+    const chosen = services.filter((row) => selectedServices.includes(row.id) && row.attendance_mode !== "queue");
+    if (!chosen.length || chosen.length !== selectedServices.length) {
       setNotice("Selecione um serviço.");
       return;
     }
     const start = new Date("2026-12-16T" + selectedSlot + ":00-03:00");
-    const end = new Date(start.getTime() + service.duration_minutes * 60000);
+    const duration = chosen.reduce((sum, service) => sum + service.duration_minutes, 0);
+    const end = new Date(start.getTime() + duration * 60000);
     const existing = reservations.filter(
       (item) =>
         item.status !== "cancelled" && new Date(item.start) < end && new Date(item.end) > start,
@@ -237,8 +235,9 @@ export function DemoExperience() {
         customer: "Cliente exemplo " + String(current.length + 1),
         vehicle: "Veículo exemplo",
         plate: "DEM1A" + String(current.length + 1).padStart(2, "0"),
-        service: service.name,
-        price_cents: service.price_cents,
+        service: chosen.map((service) => service.name).join(" + "),
+        price_cents: chosen.reduce((sum, service) => sum + service.price_cents, 0),
+        estimated_minutes: duration,
         status: "scheduled",
         operation_status: "scheduled",
       },
@@ -350,7 +349,7 @@ export function DemoExperience() {
                 id: "demo-service-" + index,
               }));
               setServices(next);
-              setSelectedService(next[0]?.id ?? "");
+              setSelectedServices(next[0] ? [next[0].id] : []);
               go("setup-connect");
             }
           }}
@@ -662,26 +661,22 @@ export function DemoExperience() {
         )}
         {screen === "register" && (
           <section className="space-y-4">
-            <p className="text-sm text-muted-foreground">Selecione o serviço e o horário.</p>
+            <p className="text-sm text-muted-foreground">Selecione os serviços e o horário.</p>
             <div className="space-y-3 rounded-2xl border bg-card p-4">
               <p className="font-medium">Cliente e veículo</p>
               <p className="text-sm text-muted-foreground">Novo cliente · veículo</p>
-              <label className="block space-y-2 text-sm">
-                Serviço
-                <select
-                  className="h-12 w-full rounded-xl border bg-background px-3"
-                  value={selectedService}
-                  onChange={(event) => setSelectedService(event.target.value)}
-                >
-                  {services
-                    .filter((item) => item.attendance_mode !== "queue")
-                    .map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name} · {moneyLabel(item.price_cents)}
-                      </option>
-                    ))}
-                </select>
-              </label>
+              <p className="text-sm font-medium">Selecione os serviços</p>
+              {services.filter((item) => item.attendance_mode !== "queue").map((item) => (
+                <label key={item.id} className="flex items-center gap-3 rounded-xl border p-3 text-sm">
+                  <input type="checkbox" checked={selectedServices.includes(item.id)} onChange={(event) => setSelectedServices((current) => event.target.checked ? [...current, item.id] : current.filter((id) => id !== item.id))} />
+                  <span className="flex-1">{item.name}<span className="block text-xs text-muted-foreground">{item.duration_minutes} min</span></span>
+                  <span>{moneyLabel(item.price_cents)}</span>
+                </label>
+              ))}
+              <div className="rounded-xl bg-muted p-3 text-sm">
+                <p className="font-medium">Total: {moneyLabel(services.filter((item) => selectedServices.includes(item.id)).reduce((sum, item) => sum + item.price_cents, 0))}</p>
+                <p className="text-muted-foreground">Duração estimada: {services.filter((item) => selectedServices.includes(item.id)).reduce((sum, item) => sum + item.duration_minutes, 0)} min</p>
+              </div>
               <p className="text-sm">Horário</p>
               <div className="grid grid-cols-3 gap-2">
                 {["14:00", "14:30", "15:00", "15:30", "16:00", "16:30"].map((slot) => (
@@ -694,7 +689,7 @@ export function DemoExperience() {
                   </Button>
                 ))}
               </div>
-              <Button className="h-12 w-full" onClick={register}>
+              <Button className="h-12 w-full" disabled={!selectedServices.length} onClick={register}>
                 Confirmar agendamento
               </Button>
             </div>
