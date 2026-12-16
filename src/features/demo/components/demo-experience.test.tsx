@@ -46,6 +46,16 @@ describe("isolated visual demonstration", () => {
     fireEvent.click(screen.getByRole("button", { name: "Início" }));
     expect(screen.getByText("19 veículos")).toBeInTheDocument();
   });
+  it("shows a shared customer profile with two vehicles", () => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    render(<DemoExperience />);
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    fireEvent.click(screen.getByRole("button", { name: "Clientes" }));
+    fireEvent.click(screen.getByRole("button", { name: /Carlos Lima/ }));
+    expect(screen.getByText("2 veículos cadastrados")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Toyota Corolla/ })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /Honda Civic/ })).toBeInTheDocument();
+  });
   it("opens the first onboarding screen on simulated signup", () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     render(<DemoExperience />);
