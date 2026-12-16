@@ -39,18 +39,8 @@ jobs:
           node --version
           npm install --global bun@1.3.10
           bun --version
-      - name: Generate pinned lock (one-time)
-        run: |
-          bun install --ignore-scripts
-          echo SYMGO_LOCK_BEGIN
-          git diff --no-color -- bun.lock
-          echo SYMGO_LOCK_END
-      - name: Generate formatting patch (read-only, one-time)
-        run: |
-          bun x prettier --write src/features/sales src/features/agenda src/features/auth src/features/demo src/features/tracking src/routes/index.tsx
-          echo SYMGO_FORMAT_BEGIN
-          git diff --no-color -- src/features/sales src/features/agenda src/features/auth src/features/demo src/features/tracking src/routes/index.tsx
-          echo SYMGO_FORMAT_END
+      - name: Restore dependencies
+        run: bun install --frozen-lockfile
       - name: Typecheck
         run: bun run tsc --noEmit
       - name: Lint
