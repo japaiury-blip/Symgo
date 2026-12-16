@@ -492,6 +492,72 @@ export type Database = {
         }
         Relationships: []
       }
+      tracking_links: {
+        Row: {
+          appointment_id: string | null
+          created_at: string
+          created_by: string
+          expires_at: string
+          id: string
+          revoked_at: string | null
+          tenant_id: string
+          token_hash: string
+          work_order_id: string | null
+        }
+        ComputedFields: never
+        Insert: {
+          appointment_id?: string | null
+          created_at?: string
+          created_by: string
+          expires_at: string
+          id?: string
+          revoked_at?: string | null
+          tenant_id: string
+          token_hash: string
+          work_order_id?: string | null
+        }
+        Update: {
+          appointment_id?: string | null
+          created_at?: string
+          created_by?: string
+          expires_at?: string
+          id?: string
+          revoked_at?: string | null
+          tenant_id?: string
+          token_hash?: string
+          work_order_id?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: "tracking_links_tenant_id_appointment_id_fkey"
+            columns: ["tenant_id", "appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["tenant_id", "id"]
+          },
+          {
+            foreignKeyName: "tracking_links_tenant_id_created_by_fkey"
+            columns: ["tenant_id", "created_by"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["tenant_id", "user_id"]
+          },
+          {
+            foreignKeyName: "tracking_links_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+          {
+            foreignKeyName: "tracking_links_tenant_id_work_order_id_fkey"
+            columns: ["tenant_id", "work_order_id"]
+            isOneToOne: false
+            referencedRelation: "work_orders"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       vehicles: {
         Row: {
           created_at: string
@@ -768,6 +834,15 @@ export type Database = {
         }
         Returns: boolean
       }
+      issue_tracking_link: {
+        Args: {
+          p_subject_id: string
+          p_tenant_id: string
+          p_token_hash: string
+          p_user_id: string
+        }
+        Returns: Json
+      }
       read_agenda_day: {
         Args: { p_day?: string; p_tenant_id: string; p_user_id: string }
         Returns: Json
@@ -801,6 +876,7 @@ export type Database = {
         Returns: Json
       }
       read_published_connect: { Args: { p_slug: string }; Returns: Json }
+      read_tracking_link: { Args: { p_token_hash: string }; Returns: Json }
       receive_walk_in: {
         Args: {
           p_customer_id: string
@@ -824,6 +900,10 @@ export type Database = {
           p_vehicle_id: string
         }
         Returns: string
+      }
+      revoke_tracking_link: {
+        Args: { p_subject_id: string; p_tenant_id: string; p_user_id: string }
+        Returns: boolean
       }
       save_initial_connect: {
         Args: {
