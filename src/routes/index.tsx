@@ -100,7 +100,11 @@ function MerchantPreview({
           {error}
         </p>
       )}
-      {notice && <p role="status" className="mb-4 text-sm text-muted-foreground">{notice}</p>}
+      {notice && (
+        <p role="status" className="mb-4 text-sm text-muted-foreground">
+          {notice}
+        </p>
+      )}
       {section === "home" ? (
         <MerchantHome
           summary={null}
@@ -116,7 +120,9 @@ function MerchantPreview({
       ) : (
         <section className="space-y-4">
           {section === "register" && (
-            <Button className="w-full" onClick={() => navigate("agenda")}>Novo agendamento</Button>
+            <Button className="w-full" onClick={() => navigate("agenda")}>
+              Novo agendamento
+            </Button>
           )}
           <FeedbackState
             kind="empty"
@@ -124,7 +130,13 @@ function MerchantPreview({
             description="Este módulo ainda está em desenvolvimento."
           />
           {section === "more" && (
-            <Button type="button" variant="outline" className="w-full" disabled={busy} onClick={signOut}>
+            <Button
+              type="button"
+              variant="outline"
+              className="w-full"
+              disabled={busy}
+              onClick={signOut}
+            >
               Sair
             </Button>
           )}
