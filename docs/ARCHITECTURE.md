@@ -33,3 +33,6 @@ A política detalhada de cache, sincronização, recursos de dispositivo e teste
 
 ## D007 — implementação do banco
 Modelo inicial implementado em migrations versionadas: tenants, tenant_memberships, tenant_onboarding. Membership é fonte de autorização; role do app nunca confere platform admin. Onboarding server-controlled; não criar fluxo de escrita no browser. Tipos gerados em src/lib/database.types.ts; regenerar após migrations. Ver DATABASE.md para contrato e limites.
+
+## D020 — transição híbrida aprovada
+Ver [HYBRID-PRODUCT.md](HYBRID-PRODUCT.md), seções 1–2 e 8. Separar reserva (appointments) de atendimento (work_orders, nome provisório), vínculo opcional, linhas de serviço snapshot, eventos de execução e venda/pagamento independentes. Adicionar sem destruir migrations/dados; backfill verificável, uma fonte de verdade ao cortar. Modos por empresa/serviço, lock compartilhado, FKs tenant-scoped, RLS, idempotência e testes concorrentes. Estoque ledger e tracking token escopado; integração financeira por provedor com webhook confirmado. Estado atual permanece D019, sem DDL nova nesta decisão.
