@@ -2,11 +2,20 @@ import { z } from "zod";
 
 const uuid = z.string().uuid();
 const cents = z.number().int().min(0).max(2147483647);
-const services = z.array(uuid).min(1).max(20).refine((ids) => new Set(ids).size === ids.length);
+const services = z
+  .array(uuid)
+  .min(1)
+  .max(20)
+  .refine((ids) => new Set(ids).size === ids.length);
 export const saleAccessInput = z.object({ tenantId: uuid });
 export const createSaleInput = z.discriminatedUnion("source", [
   z.object({ tenantId: uuid, requestId: uuid, source: z.literal("order"), orderId: uuid }),
-  z.object({ tenantId: uuid, requestId: uuid, source: z.literal("standalone"), serviceIds: services }),
+  z.object({
+    tenantId: uuid,
+    requestId: uuid,
+    source: z.literal("standalone"),
+    serviceIds: services,
+  }),
 ]);
 export const readSaleInput = z.discriminatedUnion("source", [
   z.object({ tenantId: uuid, source: z.literal("order"), orderId: uuid }),
@@ -29,20 +38,35 @@ export const saleProjection = z.object({
   total_cents: cents,
   paid_cents: cents,
   balance_cents: cents,
-  items: z.array(z.object({ name: z.string(), unit_price_cents: cents, quantity: z.number().int().min(1).max(20) })).min(1).max(20),
-  payments: z.array(z.object({
-    id: uuid,
-    kind: z.enum(["receipt", "reversal"]),
-    method: paymentMethod,
-    amount_cents: cents.min(1),
-    occurred_at: z.string(),
-    reversal_of: uuid.nullable(),
-  })),
+  items: z
+    .array(
+      z.object({
+        name: z.string(),
+        unit_price_cents: cents,
+        quantity: z.number().int().min(1).max(20),
+      }),
+    )
+    .min(1)
+    .max(20),
+  payments: z.array(
+    z.object({
+      id: uuid,
+      kind: z.enum(["receipt", "reversal"]),
+      method: paymentMethod,
+      amount_cents: cents.min(1),
+      occurred_at: z.string(),
+      reversal_of: uuid.nullable(),
+    }),
+  ),
 });
 export type SaleProjection = z.infer<typeof saleProjection>;
 export const saleCatalog = z.array(z.object({ id: uuid, name: z.string(), price_cents: cents }));
 export type SaleCatalog = z.infer<typeof saleCatalog>;
-export const paymentLabels: Record<PaymentMethod, string> = { cash: "Dinheiro", pix: "Pix", card: "Cartão" };
+export const paymentLabels: Record<PaymentMethod, string> = {
+  cash: "Dinheiro",
+  pix: "Pix",
+  card: "Cartão",
+};
 
 // Accept explicit decimal BRL amounts without rounding floating point.
 export function parsePaymentCents(input: string): number | null {
