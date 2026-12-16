@@ -82,6 +82,7 @@ function MerchantPreview({
 }) {
   const [section, setSection] = useState<MerchantPage>("home");
   const [notice, setNotice] = useState("");
+  const [openForm, setOpenForm] = useState(false);
   const [active, setActive] = useState<Exclude<MerchantSection, "register">>("home");
 
   const [home, setHome] = useState<ReturnType<typeof summarizeOperation> | null>(null);
@@ -100,7 +101,7 @@ function MerchantPreview({
         if (!alive) return;
         if (day.ok && queue.ok && !day.value.truncated && !queue.value.truncated) {
           setHome(
-            summarizeOperation(day.value.appointments, queue.value.items, day.value.timezone),
+            summarizeOperation(day.value.appointments, queue.value.items, day.value.timezone, queue.value.walk_ins_today),
           );
         } else setHomeError(true);
       })
@@ -115,6 +116,7 @@ function MerchantPreview({
   function navigate(next: MerchantPage) {
     if (next === "finance" && role !== "owner") return;
     setNotice("");
+    setOpenForm(false);
     setSection(next);
     if (next === "finance") setActive("more");
     else if (next !== "register") setActive(next);
@@ -171,13 +173,17 @@ function MerchantPreview({
           key={tenantId + section}
           tenantId={tenantId}
           initialView={section === "operation" ? "queue" : "day"}
+          initialForm={openForm}
+          canConfigure={role === "owner" || role === "manager"}
         />
       ) : (
         <section className="space-y-4">
           {section === "register" && (
-            <Button className="w-full" onClick={() => navigate("agenda")}>
-              Novo agendamento
-            </Button>
+            <div className="space-y-3">
+              <Button className="w-full" onClick={() => { navigate("operation"); setOpenForm(true); }}>Receber veículo</Button>
+              <Button variant="outline" className="w-full" onClick={() => { navigate("agenda"); setOpenForm(true); }}>Agendar</Button>
+              <Button variant="outline" className="w-full" onClick={() => setNotice("Registro de venda em desenvolvimento.")}>Registrar venda</Button>
+            </div>
           )}
           {section === "more" && role === "owner" && (
             <Button variant="outline" className="w-full" onClick={() => navigate("finance")}>
