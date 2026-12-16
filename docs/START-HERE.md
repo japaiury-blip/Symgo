@@ -1,7 +1,7 @@
 # START HERE — Symgo
 Atualizado em 16/12/2026. Leia AGENTS.md na raiz antes de qualquer ação.
 
-## Prioridade vigente D020
+## Prioridade vigente D027 (financeiro) e D020 (demais módulos)
 Leia [HYBRID-PRODUCT.md](HYBRID-PRODUCT.md) antes de continuar. O proprietário aprovou a operação híbrida e o escopo ampliado (CRM, tracking, estoque, loja, pagamentos, inteligência). Preservar Home D019, menu D018/D019 e restrições AGENTS. Próxima fatia: migrar modelo de reserva para atendimento independente com reserva opcional, entrada espontânea e fila única. Não implementar módulos dependentes sobre o modelo legado; não apagar dados, não habilitar flags nem publicar sem gates. CI estrito D019 49771812534 confirmado aprovado. D020 é documentação e planejamento, não migração aplicada.
 
 ## Estado verificado
@@ -73,3 +73,6 @@ Leia SALES.md e TRACKING.md. D024 CI 49818961360 aprovado (41 testes); QR reintr
 
 ## D026
 CI estrito D025 49822849641 confirmado success. Estorno manual e cancelamento na UI/API implementados em main, owner-only e motivo obrigatório; sem migration, sem ativar flags ou publicar. Ler SALES.md e D026. Confirmar CI do commit 7a966b079035301d83373371eeaaae2f56c4e2cb antes de considerar validado. Próximo: lista/recuperação de vendas, permissão de equipe e caixa por turno.
+
+## D027 — prioridade atual
+Leia FINANCE.md antes de continuar. Proprietário solicitou entradas e saídas simples, sem caixa e sem recuperação de vendas. Substitui os próximos passos financeiros de D020–D026: confirmar CI D026, implementar financeiro simples, depois estoque e Connect. Preservar ledger de recebimentos, correções, idempotência, Home/menu e demais módulos aprovados. Sem flags ou deploy. D027 é decisão de escopo, não implementação.
