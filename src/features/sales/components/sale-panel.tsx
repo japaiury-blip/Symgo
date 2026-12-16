@@ -5,6 +5,8 @@ import {
   loadSaleCatalog,
   readSale,
   recordSalePayment,
+  reverseSalePayment,
+  voidSale,
 } from "@/features/agenda/application/agenda-actions";
 import { moneyLabel } from "@/features/agenda/domain/agenda-input";
 import {
@@ -36,11 +38,18 @@ export function SalePanel({
   const [amount, setAmount] = useState("");
   const [confirmed, setConfirmed] = useState(false);
   const [lookup, setLookup] = useState("");
+  const [correction, setCorrection] = useState<{
+    saleId: string;
+    paymentId: string | null;
+  } | null>(null);
+  const [reason, setReason] = useState("");
+  const [correctionConfirmed, setCorrectionConfirmed] = useState(false);
   const [revision, setRevision] = useState(0);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const pending = useRef(false);
+  const reversalRequest = useRef<{ key: string; id: string } | null>(null);
   const createRequest = useRef<{ key: string; id: string } | null>(null);
   const paymentRequest = useRef<{ key: string; id: string } | null>(null);
 
@@ -132,6 +141,62 @@ export function SalePanel({
       paymentRequest.current = null;
       setAmount("");
       setConfirmed(false);
+      setRevision((value) => value + 1);
+    });
+  }
+
+  function chooseCorrection(paymentId: string | null) {
+    if (!sale || !sale.can_manage || sale.status !== "open") return;
+    setCorrection({ saleId: sale.id, paymentId });
+    setReason("");
+    setCorrectionConfirmed(false);
+  }
+
+  function submitCorrection() {
+    if (
+      !sale ||
+      !sale.can_manage ||
+      sale.status !== "open" ||
+      correction?.saleId !== sale.id ||
+      !correctionConfirmed ||
+      reason.trim().length < 3 ||
+      reason.trim().length > 240
+    )
+      return;
+    const target = correction;
+    const trimmedReason = reason.trim();
+    void run(async () => {
+      if (target.paymentId) {
+        const key = JSON.stringify([sale.id, target.paymentId, trimmedReason]);
+        if (reversalRequest.current?.key !== key)
+          reversalRequest.current = { key, id: crypto.randomUUID() };
+        const result = await reverseSalePayment({
+          data: {
+            tenantId,
+            saleId: sale.id,
+            paymentId: target.paymentId,
+            requestId: reversalRequest.current.id,
+            reason: trimmedReason,
+          },
+        });
+        if (!result.ok) {
+          setError(result.message);
+          return;
+        }
+        reversalRequest.current = null;
+      } else {
+        if (sale.paid_cents !== 0) return;
+        const result = await voidSale({
+          data: { tenantId, saleId: sale.id, reason: trimmedReason },
+        });
+        if (!result.ok) {
+          setError(result.message);
+          return;
+        }
+      }
+      setCorrection(null);
+      setReason("");
+      setCorrectionConfirmed(false);
       setRevision((value) => value + 1);
     });
   }
@@ -353,18 +418,97 @@ export function SalePanel({
               <p className="text-sm text-muted-foreground">Nenhum recebimento registrado.</p>
             )}
             {sale.payments.map((payment) => (
-              <div key={payment.id} className="flex justify-between gap-2 text-sm">
-                <span>
-                  {paymentLabels[payment.method]} ·{" "}
-                  {payment.kind === "receipt" ? "Recebimento" : "Estorno registrado"}
-                </span>
-                <span>
-                  {payment.kind === "reversal" ? "−" : ""}
-                  {moneyLabel(payment.amount_cents)}
-                </span>
+              <div key={payment.id} className="space-y-2 border-b pb-2 last:border-0">
+                <div className="flex justify-between gap-2 text-sm">
+                  <span>
+                    {paymentLabels[payment.method]} ·{" "}
+                    {payment.kind === "receipt" ? "Recebimento" : "Estorno registrado"}
+                  </span>
+                  <span>
+                    {payment.kind === "reversal" ? "−" : ""}
+                    {moneyLabel(payment.amount_cents)}
+                  </span>
+                </div>
+                {sale.can_manage &&
+                  sale.status === "open" &&
+                  payment.kind === "receipt" &&
+                  !sale.payments.some((entry) => entry.reversal_of === payment.id) && (
+                    <Button
+                      variant="outline"
+                      className="w-full"
+                      disabled={busy}
+                      onClick={() => chooseCorrection(payment.id)}
+                    >
+                      Registrar estorno
+                    </Button>
+                  )}
               </div>
             ))}
           </div>
+          {sale.can_manage && sale.status === "open" && (
+            <>
+              {sale.paid_cents === 0 && (
+                <Button
+                  variant="outline"
+                  className="w-full"
+                  disabled={busy}
+                  onClick={() => chooseCorrection(null)}
+                >
+                  Cancelar comanda
+                </Button>
+              )}
+              {correction?.saleId === sale.id && (
+                <div className="space-y-3 rounded-2xl border p-4">
+                  <h3 className="font-medium">
+                    {correction.paymentId ? "Confirmar estorno" : "Confirmar cancelamento"}
+                  </h3>
+                  <p className="text-sm text-muted-foreground">
+                    {correction.paymentId
+                      ? "Registre somente um estorno integral já realizado fora da Symgo. Nenhum dinheiro será transferido."
+                      : "O cancelamento é definitivo e preserva o histórico da comanda."}
+                  </p>
+                  <label className="block text-sm">
+                    Motivo
+                    <textarea
+                      className="min-h-24 w-full rounded-xl border border-input bg-card p-3"
+                      maxLength={240}
+                      value={reason}
+                      disabled={busy}
+                      onChange={(event) => {
+                        setReason(event.target.value);
+                        setCorrectionConfirmed(false);
+                      }}
+                    />
+                  </label>
+                  <label className="flex items-start gap-2 text-sm">
+                    <input
+                      type="checkbox"
+                      checked={correctionConfirmed}
+                      disabled={busy}
+                      onChange={(event) => setCorrectionConfirmed(event.target.checked)}
+                    />
+                    Confirmo esta correção.
+                  </label>
+                  <Button
+                    variant="destructive"
+                    className="w-full"
+                    disabled={busy || !correctionConfirmed || reason.trim().length < 3}
+                    onClick={submitCorrection}
+                  >
+                    Confirmar
+                  </Button>
+                  <Button
+                    variant="ghost"
+                    className="w-full"
+                    disabled={busy}
+                    onClick={() => setCorrection(null)}
+                  >
+                    Voltar sem alterar
+                  </Button>
+                </div>
+              )}
+            </>
+          )}
           <p className="break-all text-xs text-muted-foreground">
             Identificador da comanda: {sale.id}
           </p>
