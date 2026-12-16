@@ -31,15 +31,8 @@ export function RevenueCard({ summary }: { summary: RevenueSummary | null }) {
             <stop offset="1" stopColor="#A6E5D2" stopOpacity=".12" />
           </linearGradient>
         </defs>
-        <path
-          d="M-25 83C76 95 96 179 35 230H-25Z"
-          fill={`url(#${id}-fade)`}
-        />
-        <path
-          d="M75 215L355 147V225Z"
-          fill={`url(#${id}-accent)`}
-          opacity=".75"
-        />
+        <path d="M-25 83C76 95 96 179 35 230H-25Z" fill={`url(#${id}-fade)`} />
+        <path d="M75 215L355 147V225Z" fill={`url(#${id}-accent)`} opacity=".75" />
         <path
           d="M264 -25C300 35 243 33 216 36C184 40 211 71 242 53S291 44 287 70S259 112 280 118S294 54 331 65S351 107 366 111"
           fill="none"
