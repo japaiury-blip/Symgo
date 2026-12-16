@@ -28,3 +28,6 @@ Reserva manual válida agora registra first_action atomicamente após Connect co
 
 ## D020 — modo operacional
 Adicionar seleção explícita de ordem de chegada, somente agendamento ou híbrido, antes da configuração de serviços. Modos de serviço podem restringir compatibilidade. Primeira ação válida passa a ser chegada espontânea ou reserva real, conforme modelo; não obrigar criar reserva fictícia. Alteração posterior autorizada e auditada, sem invalidar reservas existentes. Ver HYBRID-PRODUCT.md; etapa ainda não implementada.
+
+## D022
+Etapa Sua operação inclui modalidade global, persistida atomicamente com horários/capacidade em save_initial_operation. Serviços podem herdar ou restringir modalidade; AuthState lê modo salvo por RLS para retomada. Defaults legados preservados em RPC (booking/inherit), nova UI propõe híbrido com escolha editável. Rejeita conflito no servidor e preserva reservas anteriores. Testes SQL aprovados; fluxo HTTP real ainda pendente.
