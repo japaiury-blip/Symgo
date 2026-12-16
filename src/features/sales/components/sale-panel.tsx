@@ -37,7 +37,6 @@ export function SalePanel({
   const [method, setMethod] = useState<PaymentMethod>("pix");
   const [amount, setAmount] = useState("");
   const [confirmed, setConfirmed] = useState(false);
-  const [lookup, setLookup] = useState("");
   const [correction, setCorrection] = useState<{
     saleId: string;
     paymentId: string | null;
@@ -273,37 +272,15 @@ export function SalePanel({
           </Button>
         </>
       )}
-      {!orderId && !loading && !sale && (
-        <form
-          className="space-y-2 rounded-xl border p-3"
-          onSubmit={(event) => {
-            event.preventDefault();
-            if (/^[0-9a-f-]{36}$/i.test(lookup)) onSaleId(lookup.trim());
-          }}
+      {!orderId && !loading && !sale && saleId && (
+        <Button
+          variant="outline"
+          className="w-full"
+          disabled={busy}
+          onClick={() => onSaleId(null)}
         >
-          <label className="block text-sm">
-            Reabrir comanda pelo identificador
-            <input
-              className={field}
-              value={lookup}
-              onChange={(event) => setLookup(event.target.value)}
-              maxLength={36}
-            />
-          </label>
-          <Button
-            type="submit"
-            variant="outline"
-            className="w-full"
-            disabled={busy || lookup.length !== 36}
-          >
-            Consultar
-          </Button>
-          {saleId && (
-            <Button type="button" variant="ghost" className="w-full" onClick={() => onSaleId(null)}>
-              Voltar à nova venda
-            </Button>
-          )}
-        </form>
+          Voltar à nova venda
+        </Button>
       )}
       {sale && (
         <>
@@ -509,9 +486,6 @@ export function SalePanel({
               )}
             </>
           )}
-          <p className="break-all text-xs text-muted-foreground">
-            Identificador da comanda: {sale.id}
-          </p>
           <Button
             variant="outline"
             className="w-full"
