@@ -31,3 +31,6 @@ Proprietário autorizou main como branch de desenvolvimento. Fast-forward verifi
 
 ## D007
 CI main anterior aprovado (49688259687). Banco externo Symgo: duas migrations já aplicadas, três tabelas comerciais privadas; não executar novamente. Ler docs/DATABASE.md, SECURITY e D007; testes SQL em supabase/tests/tenant_boundary.sql (DEV vazio somente, rollback), tipos gerados em src/lib/database.types.ts. Sem SDK ou sessão integrada ainda. Não fornecer service_role ao frontend. Conferir novo CI antes de ampliar módulos.
+
+## D008–D009
+Login dark minimalista aprovado. SDK oficial fixado em package.json/bun.lock, cliente por requisição e AuthGate implementados. Ler AUTH.md e final de DECISIONS.md. Variáveis somente ambiente servidor; não ativar antes dos gates, não criar dados de produção. CI integrado deve ser confirmado; onboarding/tenant bootstrap pendentes.
