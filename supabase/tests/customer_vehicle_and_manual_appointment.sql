@@ -38,6 +38,12 @@ if (select price_cents from public.appointments where id=ap)<>5000 then raise ex
 -- Two non-overlapping bookings intersect the proposed interval; peak is one, not two.
 if not public.has_appointment_capacity(a,(d::timestamp+interval '9 hours') at time zone 'America/Bahia',(d::timestamp+interval '11 hours') at time zone 'America/Bahia',2) then raise exception 'false capacity conflict'; end if;
 if (select count(*) from public.appointments where tenant_id=a)<>3 then raise exception 'unexpected bookings'; end if;
+if 480=any(public.read_available_slots(u,a,s,v3,d)) then raise exception 'full slot offered'; end if;
+if 540=any(public.read_available_slots(u,a,s,v3,d)) then raise exception 'vehicle conflict offered'; end if;
+if not (540=any(public.read_available_slots(u,a,s,v1,d))) then raise exception 'free slot missing'; end if;
+if 1050=any(public.read_available_slots(u,a,s,v1,d)) then raise exception 'closing slot offered'; end if;
+if jsonb_array_length(public.read_agenda_day(u,a,d)->'appointments')<>3 then raise exception 'day list wrong'; end if;
+begin perform public.read_agenda_day(other,a,d); raise exception 'day cross tenant'; exception when insufficient_privilege then null; end;
 end$$;
 reset role;
 set local role authenticated;
@@ -51,5 +57,5 @@ reset role;
 set local role anon;
 do $$begin begin perform 1 from public.customers; raise exception 'anon read'; exception when insufficient_privilege then null; end; end$$;
 reset role;
-select 'PASS: 19 agenda and customer assertions' as result;
+select 'PASS: 25 agenda and customer assertions' as result;
 rollback;
