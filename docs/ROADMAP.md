@@ -24,3 +24,5 @@ D005: componentes compartilhados, tokens, política cache, manifesto/offline SW 
 D006: main é branch oficial após fast-forward da fundação; CI econômico na main, publicação direta gratuita permitida somente após gates. Nenhuma fase comercial adicional concluída.
 
 D007: CI main 49688259687 verde; duas migrations Supabase aplicadas e versionadas; 11 testes SQL de autorização aprovados e rollback verificado; advisors segurança/performance sem findings após ajuste. Próxima entrega: integração Auth SDK/SSR com lockfile, signup/login/reset, bootstrap transacional do estabelecimento e seleção de tenant. Fases completas ainda 0% pelo critério integral; não bloquear trabalho preparatório da fase 2 enquanto gates finais da fase 1 estão abertos.
+
+D008: proprietário aprovou a tela dark minimalista de autenticação. Componente, estilos e testes de apresentação adicionados na main; integração Auth/SDK, rotas, Google OAuth, políticas de senha e fluxos reais ainda pendentes. Apple posterior. Não marcar fase 2 concluída nem publicar prévia como login operacional.
