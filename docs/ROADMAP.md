@@ -30,3 +30,5 @@ D008: proprietário aprovou a tela dark minimalista de autenticação. Component
 D009: CI da tela D008 aprovado após correção de formatação, dependências oficiais fixadas com lockfile, camada inicial Auth server-only ligada à tela. Ver AUTH.md. CI do código integrado ainda deve ser confirmado; flags desligadas por padrão; onboarding transacional e homologação pendentes. Fases completas permanecem 0% pelo gate integral.
 
 D010: bootstrap transacional aplicado e testado (12 assertions SQL, total 23 incluindo D007); UI primeira etapa e integração server-only implementadas, correções de TypeScript da D009. Validar novo CI, sessão real, configuração host e continuar horários/serviços/Connect. Ainda 0% de fases completamente homologadas pelo critério integral.
+
+D011: banco de horários/capacidade/serviços aplicado, 15 verificações SQL novas (38 acumuladas); formulários iniciais e retomada via progresso RLS em código. CI D010 TypeScript aprovado, lint com 3 erros corrigidos; CI D011 pendente de resultado. Não contar fase concluída antes de build/browser e configuração Auth real. Connect, primeira ação, edição operacional e agenda ainda pendentes.
