@@ -22,7 +22,11 @@ describe("agenda input", () => {
     };
     expect(bookingInput.safeParse({ ...input, startMinute: 480 }).success).toBe(true);
     expect(bookingInput.safeParse({ ...input, startMinute: 1440 }).success).toBe(false);
-    expect(bookingInput.safeParse({ ...input, serviceIds: [], startMinute: 480 }).success).toBe(false);
-    expect(bookingInput.safeParse({ ...input, serviceIds: [id, id], startMinute: 480 }).success).toBe(false);
+    expect(bookingInput.safeParse({ ...input, serviceIds: [], startMinute: 480 }).success).toBe(
+      false,
+    );
+    expect(
+      bookingInput.safeParse({ ...input, serviceIds: [id, id], startMinute: 480 }).success,
+    ).toBe(false);
   });
 });
