@@ -1,9 +1,9 @@
 # Roadmap de engenharia
-Pesos de escopo, não tempo. Fases só concluídas após definição de pronto de AGENTS.md. Progresso comercial inicial 0%; documentação de fundação em andamento/concluída conforme DECISIONS, código e testes ainda não realizados. Não aumentar percentual com base em protótipos ou documentação sozinha.
+Pesos de escopo, não tempo. Fases só concluídas após definição de pronto de AGENTS.md. Progresso comercial inicial 0%; fundação em implementação conforme DECISIONS; testes isolados executados, pipeline completo pendente. Não aumentar percentual com base em protótipos ou documentação sozinha.
 
 | Fase | Peso | Entrega / gate | Estado |
 |---|---:|---|---|
-| 1 Fundação | 7% | Repo, docs, tokens, shell, components, PWA base, CI, ambiente seguro | documentação e ajustes estáticos iniciais; build pendente |
+| 1 Fundação | 7% | Repo, docs, tokens, shell, components, PWA base, CI, ambiente seguro | tokens/componentes/cache e PWA inicial em código; 15 asserts isolados; CI/build e testes de dispositivo pendentes |
 | 2 Auth e segurança | 10% | Auth, onboarding, memberships/RLS, seleção empresa, testes negativos | pendente |
 | 3 Cadastros | 8% | Cliente/veículo, serviços, equipe, horários/capacidade, dados reais | pendente |
 | 4 Agenda/operação | 13% | Reservas, fila, status, venda/pagamento, concorrência/idempotência | pendente |
@@ -18,3 +18,5 @@ Pesos de escopo, não tempo. Fases só concluídas após definição de pronto d
 Executar fatias verticais; dependências podem exigir parte de fase anterior/seguinte (ex: venda antes de métricas; Connect booking antes de todo editor). Não marcar fase completa por uma fatia parcial. Primeiro fluxo E2E alvo: owner > setup > Connect > reserva > atendimento > pagamento > fidelidade/indicadores/retorno. Cada incremento: interface, domínio, schema, segurança, integração, testes, docs, commit. Próxima entrega: inspecionar template/config, consolidar tokens e primitives, app shell e PWA sem assets inventados, preparar integração Supabase externa e estratégia de ambiente. Nada de Lovable.
 
 Atualização 15/12/2026: auditoria estática e 5 arquivos de código/configuração ajustados; ver BASELINE-AUDIT.md. Gates PWA/cache/push em PWA.md; onboarding em ONBOARDING.md, dividido entre fundação, Auth, Cadastros e Connect. Próximo gate: ambiente de execução independente e baseline lint/typecheck/test/build/SSR; depois fundação visual e integração. Progresso de fases concluídas permanece 0%.
+
+D005: componentes compartilhados, tokens, política cache, manifesto/offline SW e workflow CI versionados. Fase 1 permanece aberta (0% de fases integralmente concluídas). Gates imediatos: CI com instalação/build/lint/typecheck/Vitest, smoke SSR/browser, revisão wrapper de build, ícones aprovados, PWA real; depois integração Supabase/Auth. Ver DECISIONS e PWA.
