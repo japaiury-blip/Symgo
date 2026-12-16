@@ -28,3 +28,6 @@ Fundação visual em src/components/shared e src/styles.css; rota / apenas prév
 
 ## D006
 Proprietário autorizou main como branch de desenvolvimento. Fast-forward verificado sem force-push, preservando 56 commits. Controlar custos de CI e consultar DECISIONS antes de publicar.
+
+## D007
+CI main anterior aprovado (49688259687). Banco externo Symgo: duas migrations já aplicadas, três tabelas comerciais privadas; não executar novamente. Ler docs/DATABASE.md, SECURITY e D007; testes SQL em supabase/tests/tenant_boundary.sql (DEV vazio somente, rollback), tipos gerados em src/lib/database.types.ts. Sem SDK ou sessão integrada ainda. Não fornecer service_role ao frontend. Conferir novo CI antes de ampliar módulos.
