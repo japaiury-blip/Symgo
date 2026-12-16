@@ -77,7 +77,6 @@ export function AgendaPanel({
     {},
   );
   const linkRequest = useRef<{ key: string; id: string } | null>(null);
-  const [serviceId, setServiceId] = useState("");
   const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [modeDraft, setModeDraft] = useState<AttendanceMode | null>(null);
   const reception = useRef<{ key: string; requestId: string } | null>(null);
@@ -273,7 +272,6 @@ export function AgendaPanel({
       }
       setServiceModeDrafts({});
       setServiceIds([]);
-      setServiceId("");
       clearSlots();
       setNotice("Modelo do serviço atualizado.");
       setRevision((value) => value + 1);
@@ -281,9 +279,9 @@ export function AgendaPanel({
   }
 
   function availability() {
-    if (!agenda || !vehicle || !eligibleServices.some((service) => service.id === serviceId))
+    if (!agenda || !vehicle || !serviceIds.length || serviceIds.some((id) => !eligibleServices.some((service) => service.id === id)))
       return;
-    const data = { tenantId, day: agenda.day, serviceId, vehicleId: vehicle.id };
+    const data = { tenantId, day: agenda.day, serviceIds: [...serviceIds].sort(), vehicleId: vehicle.id };
     void run(async () => {
       clearSlots();
       const result = await loadAvailableSlots({ data });
@@ -299,14 +297,14 @@ export function AgendaPanel({
     if (
       !agenda ||
       !vehicle ||
-      !eligibleServices.some((service) => service.id === serviceId) ||
+      !serviceIds.length || serviceIds.some((id) => !eligibleServices.some((service) => service.id === id)) ||
       minute === null
     )
       return;
     const values = {
       tenantId,
       day: agenda.day,
-      serviceId,
+      serviceIds: [...serviceIds].sort(),
       vehicleId: vehicle.id,
       customerId: vehicle.customerId,
       startMinute: minute,
@@ -329,7 +327,6 @@ export function AgendaPanel({
       setFormOpen(false);
       setVehicle(null);
       setPlate("");
-      setServiceId("");
       clearSlots();
       setRevision((value) => value + 1);
     });
@@ -620,74 +617,32 @@ export function AgendaPanel({
                   <p className="text-sm text-muted-foreground">{vehicle.name}</p>
                 </div>
               </div>
-              {view === "queue" ? (
-                <div className="space-y-3">
-                  <p className="text-sm font-medium">Selecione os serviços</p>
-                  {eligibleServices.map((service) => (
-                    <label
-                      key={service.id}
-                      className="flex items-center gap-3 rounded-xl border p-3 text-sm"
-                    >
-                      <input
-                        type="checkbox"
-                        checked={serviceIds.includes(service.id)}
-                        disabled={busy}
-                        onChange={(event) =>
-                          setServiceIds((current) =>
-                            event.target.checked
-                              ? [...current, service.id]
-                              : current.filter((id) => id !== service.id),
-                          )
-                        }
-                      />
-                      <span className="flex-1">{service.name}</span>
-                      <span>{moneyLabel(service.price_cents)}</span>
-                    </label>
-                  ))}
-                  <p className="text-sm font-medium">
-                    Total:{" "}
-                    {moneyLabel(
-                      eligibleServices
-                        .filter((service) => serviceIds.includes(service.id))
-                        .reduce((sum, service) => sum + service.price_cents, 0),
-                    )}
-                  </p>
-                  <Button
-                    type="button"
-                    className="w-full"
-                    disabled={busy || !serviceIds.length}
-                    onClick={receive}
-                  >
-                    Adicionar à operação
-                  </Button>
+              <div className="space-y-3">
+                <p className="text-sm font-medium">Selecione os serviços</p>
+                {eligibleServices.map((service) => (
+                  <label key={service.id} className="flex items-center gap-3 rounded-xl border p-3 text-sm">
+                    <input type="checkbox" checked={serviceIds.includes(service.id)} disabled={busy} onChange={(event) => {
+                      setServiceIds((current) => event.target.checked ? [...current, service.id] : current.filter((id) => id !== service.id));
+                      clearSlots();
+                    }} />
+                    <span className="flex-1">{service.name}<span className="block text-xs text-muted-foreground">{service.duration_minutes} min</span></span>
+                    <span>{moneyLabel(service.price_cents)}</span>
+                  </label>
+                ))}
+                <div className="rounded-xl bg-muted p-3 text-sm">
+                  <p className="font-medium">Total: {moneyLabel(eligibleServices.filter((service) => serviceIds.includes(service.id)).reduce((sum, service) => sum + service.price_cents, 0))}</p>
+                  <p className="text-muted-foreground">Duração estimada: {eligibleServices.filter((service) => serviceIds.includes(service.id)).reduce((sum, service) => sum + service.duration_minutes, 0)} min</p>
                 </div>
+              </div>
+              {view === "queue" ? (
+                <Button type="button" className="w-full" disabled={busy || !serviceIds.length} onClick={receive}>Adicionar à operação</Button>
               ) : (
                 <>
-                  <label className="block space-y-1 text-sm">
-                    Serviço
-                    <select
-                      className={field}
-                      value={serviceId}
-                      disabled={busy}
-                      onChange={(event) => {
-                        setServiceId(event.target.value);
-                        clearSlots();
-                      }}
-                    >
-                      <option value="">Selecione</option>
-                      {eligibleServices.map((service) => (
-                        <option key={service.id} value={service.id}>
-                          {service.name} · {moneyLabel(service.price_cents)} ·{" "}
-                          {service.duration_minutes} min
-                        </option>
-                      ))}
-                    </select>
-                  </label>
                   <Button
                     type="button"
                     variant="outline"
                     className="w-full"
-                    disabled={busy || !serviceId}
+                    disabled={busy || !serviceIds.length}
                     onClick={availability}
                   >
                     Consultar horários
@@ -697,7 +652,7 @@ export function AgendaPanel({
                       <p className="text-sm">Horários disponíveis</p>
                       {slots.length === 0 && (
                         <p className="text-sm text-muted-foreground">
-                          Nenhum horário disponível para este serviço.
+                          Nenhum horário disponível para estes serviços.
                         </p>
                       )}
                       <div className="grid grid-cols-3 gap-2">
