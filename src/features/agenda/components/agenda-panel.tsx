@@ -236,14 +236,26 @@ export function AgendaPanel({
 
   function receive() {
     if (!vehicle || !serviceIds.length || !canReceive) return;
-    const values = { tenantId, customerId: vehicle.customerId, vehicleId: vehicle.id, serviceIds: [...serviceIds].sort() };
+    const values = {
+      tenantId,
+      customerId: vehicle.customerId,
+      vehicleId: vehicle.id,
+      serviceIds: [...serviceIds].sort(),
+    };
     void run(async () => {
       const key = JSON.stringify(values);
-      if (reception.current?.key !== key) reception.current = { key, requestId: crypto.randomUUID() };
+      if (reception.current?.key !== key)
+        reception.current = { key, requestId: crypto.randomUUID() };
       const input = walkInInput.safeParse({ ...values, requestId: reception.current.requestId });
-      if (!input.success) { setError("Confira o veículo e os serviços."); return; }
+      if (!input.success) {
+        setError("Confira o veículo e os serviços.");
+        return;
+      }
       const result = await receiveWalkIn({ data: input.data });
-      if (!result.ok) { setError(result.message); return; }
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
       reception.current = null;
       setNotice("Veículo recebido. Adicionado à operação.");
       setFormOpen(false);
@@ -258,7 +270,10 @@ export function AgendaPanel({
     if (!modeDraft || !canConfigure) return;
     void run(async () => {
       const result = await changeAttendanceMode({ data: { tenantId, mode: modeDraft } });
-      if (!result.ok) { setError(result.message); return; }
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
       setModeDraft(null);
       setFormOpen(false);
       setNotice("Modelo de atendimento atualizado.");
@@ -374,96 +389,114 @@ export function AgendaPanel({
       {view === "queue" && !loading && queueError && (
         <FeedbackState kind="error" title="Fila indisponível" description={queueError} />
       )}
-          {formOpen && agenda && !loading && (view === "queue" ? canReceive : canBook) && (
-            <div className="space-y-4 rounded-2xl border bg-card p-4">
-              <h2 className="text-lg font-medium">{view === "queue" ? "Receber veículo" : "Novo agendamento"}</h2>
-              <form onSubmit={search} className="flex gap-2">
+      {formOpen && agenda && !loading && (view === "queue" ? canReceive : canBook) && (
+        <div className="space-y-4 rounded-2xl border bg-card p-4">
+          <h2 className="text-lg font-medium">
+            {view === "queue" ? "Receber veículo" : "Novo agendamento"}
+          </h2>
+          <form onSubmit={search} className="flex gap-2">
+            <input
+              aria-label="Placa do veículo"
+              className={field}
+              placeholder="ABC1D23"
+              maxLength={8}
+              value={plate}
+              disabled={busy}
+              onChange={(event) => {
+                setPlate(event.target.value.toUpperCase());
+                setVehicle(null);
+                setServiceIds([]);
+                setMissing(false);
+                clearSlots();
+              }}
+            />
+            <Button type="submit" variant="outline" disabled={busy}>
+              <Search size={18} /> Buscar
+            </Button>
+          </form>
+          {missing && (
+            <form onSubmit={register} className="space-y-3">
+              <p className="text-sm text-muted-foreground">
+                Veículo não cadastrado. Cadastre o cliente e o veículo.
+              </p>
+              <label className="block space-y-1 text-sm">
+                Cliente
                 <input
-                  aria-label="Placa do veículo"
                   className={field}
-                  placeholder="ABC1D23"
-                  maxLength={8}
-                  value={plate}
+                  name="name"
+                  autoComplete="off"
+                  maxLength={120}
+                  required
                   disabled={busy}
-                  onChange={(event) => {
-                    setPlate(event.target.value.toUpperCase());
-                    setVehicle(null);
-                    setServiceIds([]);
-                    setMissing(false);
-                    clearSlots();
-                  }}
                 />
-                <Button type="submit" variant="outline" disabled={busy}>
-                  <Search size={18} /> Buscar
-                </Button>
-              </form>
-              {missing && (
-                <form onSubmit={register} className="space-y-3">
-                  <p className="text-sm text-muted-foreground">
-                    Veículo não cadastrado. Cadastre o cliente e o veículo.
+              </label>
+              <label className="block space-y-1 text-sm">
+                Telefone (opcional)
+                <input className={field} name="phone" type="tel" maxLength={24} disabled={busy} />
+              </label>
+              <label className="block space-y-1 text-sm">
+                Modelo do veículo
+                <input className={field} name="model" maxLength={100} required disabled={busy} />
+              </label>
+              <Button type="submit" className="w-full" disabled={busy}>
+                Cadastrar
+              </Button>
+            </form>
+          )}
+          {vehicle && (
+            <>
+              <div className="flex items-center gap-3 rounded-xl bg-muted p-3">
+                <Car size={22} aria-hidden="true" />
+                <div>
+                  <p className="font-medium">
+                    {vehicle.model} · {vehicle.plate}
                   </p>
-                  <label className="block space-y-1 text-sm">
-                    Cliente
-                    <input
-                      className={field}
-                      name="name"
-                      autoComplete="off"
-                      maxLength={120}
-                      required
-                      disabled={busy}
-                    />
-                  </label>
-                  <label className="block space-y-1 text-sm">
-                    Telefone (opcional)
-                    <input
-                      className={field}
-                      name="phone"
-                      type="tel"
-                      maxLength={24}
-                      disabled={busy}
-                    />
-                  </label>
-                  <label className="block space-y-1 text-sm">
-                    Modelo do veículo
-                    <input
-                      className={field}
-                      name="model"
-                      maxLength={100}
-                      required
-                      disabled={busy}
-                    />
-                  </label>
-                  <Button type="submit" className="w-full" disabled={busy}>
-                    Cadastrar
+                  <p className="text-sm text-muted-foreground">{vehicle.name}</p>
+                </div>
+              </div>
+              {view === "queue" ? (
+                <div className="space-y-3">
+                  <p className="text-sm font-medium">Selecione os serviços</p>
+                  {agenda.services.map((service) => (
+                    <label
+                      key={service.id}
+                      className="flex items-center gap-3 rounded-xl border p-3 text-sm"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={serviceIds.includes(service.id)}
+                        disabled={busy}
+                        onChange={(event) =>
+                          setServiceIds((current) =>
+                            event.target.checked
+                              ? [...current, service.id]
+                              : current.filter((id) => id !== service.id),
+                          )
+                        }
+                      />
+                      <span className="flex-1">{service.name}</span>
+                      <span>{moneyLabel(service.price_cents)}</span>
+                    </label>
+                  ))}
+                  <p className="text-sm font-medium">
+                    Total:{" "}
+                    {moneyLabel(
+                      agenda.services
+                        .filter((service) => serviceIds.includes(service.id))
+                        .reduce((sum, service) => sum + service.price_cents, 0),
+                    )}
+                  </p>
+                  <Button
+                    type="button"
+                    className="w-full"
+                    disabled={busy || !serviceIds.length}
+                    onClick={receive}
+                  >
+                    Adicionar à operação
                   </Button>
-                </form>
-              )}
-              {vehicle && (
+                </div>
+              ) : (
                 <>
-                  <div className="flex items-center gap-3 rounded-xl bg-muted p-3">
-                    <Car size={22} aria-hidden="true" />
-                    <div>
-                      <p className="font-medium">
-                        {vehicle.model} · {vehicle.plate}
-                      </p>
-                      <p className="text-sm text-muted-foreground">{vehicle.name}</p>
-                    </div>
-                  </div>
-                  {view === "queue" ? (
-                    <div className="space-y-3">
-                      <p className="text-sm font-medium">Selecione os serviços</p>
-                      {agenda.services.map((service) => (
-                        <label key={service.id} className="flex items-center gap-3 rounded-xl border p-3 text-sm">
-                          <input type="checkbox" checked={serviceIds.includes(service.id)} disabled={busy} onChange={(event) => setServiceIds((current) => event.target.checked ? [...current, service.id] : current.filter((id) => id !== service.id))} />
-                          <span className="flex-1">{service.name}</span>
-                          <span>{moneyLabel(service.price_cents)}</span>
-                        </label>
-                      ))}
-                      <p className="text-sm font-medium">Total: {moneyLabel(agenda.services.filter((service) => serviceIds.includes(service.id)).reduce((sum, service) => sum + service.price_cents, 0))}</p>
-                      <Button type="button" className="w-full" disabled={busy || !serviceIds.length} onClick={receive}>Adicionar à operação</Button>
-                    </div>
-                  ) : (
-                    <>
                   <label className="block space-y-1 text-sm">
                     Serviço
                     <select
@@ -525,33 +558,61 @@ export function AgendaPanel({
                   >
                     {busy ? "Processando…" : "Confirmar agendamento"}
                   </Button>
-                    </>
-                  )}
                 </>
               )}
-              {error && (
-                <p role="alert" className="text-sm text-destructive">
-                  {error}
-                </p>
-              )}
-            </div>
+            </>
           )}
+          {error && (
+            <p role="alert" className="text-sm text-destructive">
+              {error}
+            </p>
+          )}
+        </div>
+      )}
 
       {view === "queue" && !loading && queue && agenda && (
         <>
           {canConfigure && mode && (
             <div className="space-y-2 rounded-xl border p-3">
-              <label className="block text-sm">Modelo de atendimento
-                <select className={field} value={modeDraft ?? mode} disabled={busy} onChange={(event) => { const parsed = attendanceMode.safeParse(event.target.value); if (parsed.success) setModeDraft(parsed.data); }}>
+              <label className="block text-sm">
+                Modelo de atendimento
+                <select
+                  className={field}
+                  value={modeDraft ?? mode}
+                  disabled={busy}
+                  onChange={(event) => {
+                    const parsed = attendanceMode.safeParse(event.target.value);
+                    if (parsed.success) setModeDraft(parsed.data);
+                  }}
+                >
                   <option value="queue">Ordem de chegada</option>
                   <option value="booking">Somente agendamento</option>
                   <option value="hybrid">Híbrido</option>
                 </select>
               </label>
-              {modeDraft && modeDraft !== mode && <Button type="button" className="w-full" disabled={busy} onClick={saveMode}>Salvar modelo</Button>}
+              {modeDraft && modeDraft !== mode && (
+                <Button type="button" className="w-full" disabled={busy} onClick={saveMode}>
+                  Salvar modelo
+                </Button>
+              )}
             </div>
           )}
-          {canReceive ? <Button className="w-full" disabled={busy || !agenda.services.length} onClick={() => { setFormOpen((value) => !value); setError(""); }}><Plus size={18} /> {formOpen ? "Fechar recebimento" : "Receber veículo"}</Button> : <p className="text-sm text-muted-foreground">Recebimento por agendamento. Confira o modelo de atendimento.</p>}
+          {canReceive ? (
+            <Button
+              className="w-full"
+              disabled={busy || !agenda.services.length}
+              onClick={() => {
+                setFormOpen((value) => !value);
+                setError("");
+              }}
+            >
+              <Plus size={18} /> {formOpen ? "Fechar recebimento" : "Receber veículo"}
+            </Button>
+          ) : (
+            <p className="text-sm text-muted-foreground">
+              Recebimento por agendamento. Confira o modelo de atendimento.
+            </p>
+          )}
 
           <div className="rounded-2xl bg-brand-midnight p-4 text-white">
             <p className="text-sm text-brand-ice">Vagas de serviço ocupadas</p>
@@ -594,7 +655,11 @@ export function AgendaPanel({
             <Button
               type="button"
               disabled={
-                busy || !canBook || agenda.day < agenda.today || !agenda.services.length || !agenda.capacity
+                busy ||
+                !canBook ||
+                agenda.day < agenda.today ||
+                !agenda.services.length ||
+                !agenda.capacity
               }
               onClick={() => {
                 setFormOpen((value) => !value);
