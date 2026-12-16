@@ -38,3 +38,6 @@ Migration 20261216140659_multi_service_reservations aplicada no DEV e versionada
 D024: tracking_links com FK de tenant para reserva ou atendimento, hash único, validade/revogação, índices parciais por sujeito, RLS deny default. RPC service-only issue/revoke/read; projeção restrita. Migration 20261216141631 e teste SQL aprovados. Ver TRACKING.md.
 
 D025: sales, sale_items, manual_payment_entries, can_receive_payments explícito; migration 20261216143446 aplicada, SQL PASS. Ledger manual em centavos, estorno compensatório, comanda única por ordem, venda avulsa; nenhuma cobrança externa. RLS deny default, service-only. Ver SALES.md.
+
+## D028 — financeiro simplificado
+Migration 20261216160114_simple_finance_entries aplicada e versionada. finance_manual_entries RLS deny-default, service_role SELECT/INSERT apenas, FK tenant/actor/reversal, request UUID, correções append-only. read_finance_month soma ledger manual e manual_payment_entries sem duplicar; limites mensais locais, paginação 30, total independente da página. add_finance_entry/reverse_finance_entry/read_finance_month server-only, owner revalidado pelo require_sale_access. Suite supabase/tests/simple_finance_entries.sql e D025 PASS. Nenhuma flag ativada. Ver FINANCE.md e D028 para gates.
