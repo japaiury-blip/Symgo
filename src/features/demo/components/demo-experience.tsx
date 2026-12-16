@@ -26,6 +26,7 @@ import { CustomerProfileView } from "@/features/customers/components/customer-pr
 import type { CustomerProfile } from "@/features/customers/domain/customer-input";
 import { TrackingView } from "@/features/tracking/components/tracking-view";
 import { trackingMessage } from "@/features/tracking/domain/tracking-input";
+import { DemoSalePanel } from "./demo-sale-panel";
 import { OperationCard } from "@/features/agenda/components/operation-card";
 import {
   moneyLabel,
@@ -50,6 +51,7 @@ type Screen =
   | "radar"
   | "register-menu"
   | "finance"
+  | "sale"
   | "receive"
   | "operation-mode";
 
@@ -73,6 +75,7 @@ const pageTitles: Record<string, string> = {
   "register-menu": "Registrar",
   operation: "Operação",
   finance: "Financeiro",
+  sale: "Comanda",
   receive: "Receber veículo",
   "operation-mode": "Modelo de atendimento",
   more: "Meu negócio",
@@ -91,6 +94,7 @@ export function DemoExperience() {
   const [showHours, setShowHours] = useState(true);
   const [items, setItems] = useState(() => demoAppointments.map((item) => ({ ...item })));
   const [notice, setNotice] = useState("");
+  const [saleOrder, setSaleOrder] = useState<AppointmentItem | null>(null);
   const [trackingItemId, setTrackingItemId] = useState<string | null>(null);
   const [period, setPeriod] = useState("7");
   const [selectedServices, setSelectedServices] = useState<string[]>(["premium"]);
@@ -159,6 +163,7 @@ export function DemoExperience() {
     setNotice("");
     setScreen(next);
     setTrackingItemId(null);
+    if (next === "sale") setSaleOrder(null);
     if (next !== "customers") setSelectedCustomer(null);
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }
@@ -439,7 +444,7 @@ export function DemoExperience() {
     screen === "finance" ||
     screen === "operation-mode"
       ? "more"
-      : screen === "register" || screen === "register-menu" || screen === "receive"
+      : screen === "register" || screen === "register-menu" || screen === "receive" || screen === "sale"
         ? "home"
         : screen
   ) as Exclude<MerchantSection, "register">;
@@ -479,7 +484,7 @@ export function DemoExperience() {
             activities={home.activities}
             onActivity={(item) => go(item.ready ? "operation" : "agenda")}
             opportunities={opportunities}
-            onNavigate={(target) => go(target === "register" ? "register-menu" : target)}
+            onNavigate={(target) => go(target === "register" ? "sale" : target)}
             onOpportunity={(item) => {
               go("radar");
               setNotice(item.title);
@@ -508,12 +513,13 @@ export function DemoExperience() {
             <Button
               variant="outline"
               className="h-14 w-full justify-start"
-              onClick={() => setNotice("Registro de vendas em desenvolvimento.")}
+              onClick={() => go("sale")}
             >
               <Wallet size={20} /> Registrar venda
             </Button>
           </section>
         )}
+        {screen === "sale" && <DemoSalePanel services={services} order={saleOrder} />}
         {screen === "receive" && (
           <section className="space-y-4">
             <div className="space-y-3 rounded-2xl border bg-card p-4">
@@ -696,6 +702,7 @@ export function DemoExperience() {
                     </details>
                   </div>
                 )}
+                {(item.operation_status === "ready" || item.operation_status === "delivered") && <Button variant="outline" className="w-full" onClick={() => { go("sale"); setSaleOrder(item); }}>Abrir comanda</Button>}
               </OperationCard>
             ))}
             {screen === "operation" && activeItems.length === 0 && (
