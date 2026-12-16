@@ -23,7 +23,8 @@ describe("operational onboarding", () => {
       payload: { capacity: 2, days: [day] },
     };
     expect(operationInput.safeParse(input).success).toBe(true);
-    expect(operationInput.safeParse({ ...input, payload: { capacity: 2, days: [day, day] } }).success)
-      .toBe(false);
+    expect(
+      operationInput.safeParse({ ...input, payload: { capacity: 2, days: [day, day] } }).success,
+    ).toBe(false);
   });
 });
