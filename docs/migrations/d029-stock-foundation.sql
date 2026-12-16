@@ -101,3 +101,5 @@ end; $$;
 revoke all on function public.create_stock_item(uuid,uuid,uuid,text,text,text,bigint,integer),public.move_stock_item(uuid,uuid,uuid,uuid,bigint,text),public.read_stock_items(uuid,uuid,integer),public.read_stock_movements(uuid,uuid,uuid,integer) from public,anon,authenticated;
 grant execute on function public.create_stock_item(uuid,uuid,uuid,text,text,text,bigint,integer),public.move_stock_item(uuid,uuid,uuid,uuid,bigint,text),public.read_stock_items(uuid,uuid,integer),public.read_stock_movements(uuid,uuid,uuid,integer) to service_role;
 create index payment_reversal_fk_idx on public.manual_payment_entries(tenant_id,sale_id,reversal_of);
+
+-- Canonical applied migration: supabase/migrations/20261216160616_simple_stock_foundation.sql. Do not reapply this draft.
