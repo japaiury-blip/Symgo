@@ -56,6 +56,16 @@ describe("isolated visual demonstration", () => {
     expect(screen.getByRole("button", { name: /Toyota Corolla/ })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: /Honda Civic/ })).toBeInTheDocument();
   });
+  it("shows the customer tracking view without issuing a real link", () => {
+    vi.spyOn(window, "scrollTo").mockImplementation(() => {});
+    render(<DemoExperience />);
+    fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
+    fireEvent.click(screen.getAllByRole("button", { name: "Agenda" })[0]!);
+    fireEvent.click(screen.getAllByRole("button", { name: "Visualizar acompanhamento" })[0]!);
+    expect(screen.getByRole("heading", { name: "Andamento do serviço" })).toBeInTheDocument();
+    expect(screen.getByText("Total contratado")).toBeInTheDocument();
+    expect(screen.getByText("Prévia do cliente, sem link real ou envio de mensagem.")).toBeInTheDocument();
+  });
   it("opens the first onboarding screen on simulated signup", () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
     render(<DemoExperience />);
