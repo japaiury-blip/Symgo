@@ -58,3 +58,6 @@ Modo demonstração explícito via /?demo=1, isolado do AuthGate e banco. DemoEx
 
 ## D021
 Primeira migration híbrida aplicada/versionada (20261216133910), testes SQL de regressão e novos aprovados; tipos regenerados. Ler DATABASE/AGENDA e D021. Integração do recebimento e demo em código, verificar CI e restaurar workflow estrito se necessário. Próximo: corrigir capacidade planejada na presença de espontâneos já ativos, testar backfill/concorrência, completar modos por serviço/onboarding, múltiplos veículos e serviços em reserva. Flags desativadas e sem deploy.
+
+## D022
+CI estrito D021 49810892905 confirmado success. Migration D022 20261216135614_hybrid_capacity_and_customer_relationship aplicada/versionada, regressões e testes CRM/capacidade aprovados; ler DATABASE/AGENDA/ONBOARDING. Modo global no onboarding, restrições por serviço, múltiplos veículos por cliente, histórico e busca integrados no código. CI D022 08866fdb11cbed69c1eb332eda5ef951edd067aa a verificar/restaurar estrito. Próximo: reserva multi-serviço, concorrência e tracking. Não ativar flags ou publicar.
