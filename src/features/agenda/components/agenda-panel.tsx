@@ -279,9 +279,19 @@ export function AgendaPanel({
   }
 
   function availability() {
-    if (!agenda || !vehicle || !serviceIds.length || serviceIds.some((id) => !eligibleServices.some((service) => service.id === id)))
+    if (
+      !agenda ||
+      !vehicle ||
+      !serviceIds.length ||
+      serviceIds.some((id) => !eligibleServices.some((service) => service.id === id))
+    )
       return;
-    const data = { tenantId, day: agenda.day, serviceIds: [...serviceIds].sort(), vehicleId: vehicle.id };
+    const data = {
+      tenantId,
+      day: agenda.day,
+      serviceIds: [...serviceIds].sort(),
+      vehicleId: vehicle.id,
+    };
     void run(async () => {
       clearSlots();
       const result = await loadAvailableSlots({ data });
@@ -297,7 +307,8 @@ export function AgendaPanel({
     if (
       !agenda ||
       !vehicle ||
-      !serviceIds.length || serviceIds.some((id) => !eligibleServices.some((service) => service.id === id)) ||
+      !serviceIds.length ||
+      serviceIds.some((id) => !eligibleServices.some((service) => service.id === id)) ||
       minute === null
     )
       return;
@@ -620,22 +631,59 @@ export function AgendaPanel({
               <div className="space-y-3">
                 <p className="text-sm font-medium">Selecione os serviços</p>
                 {eligibleServices.map((service) => (
-                  <label key={service.id} className="flex items-center gap-3 rounded-xl border p-3 text-sm">
-                    <input type="checkbox" checked={serviceIds.includes(service.id)} disabled={busy} onChange={(event) => {
-                      setServiceIds((current) => event.target.checked ? [...current, service.id] : current.filter((id) => id !== service.id));
-                      clearSlots();
-                    }} />
-                    <span className="flex-1">{service.name}<span className="block text-xs text-muted-foreground">{service.duration_minutes} min</span></span>
+                  <label
+                    key={service.id}
+                    className="flex items-center gap-3 rounded-xl border p-3 text-sm"
+                  >
+                    <input
+                      type="checkbox"
+                      checked={serviceIds.includes(service.id)}
+                      disabled={busy}
+                      onChange={(event) => {
+                        setServiceIds((current) =>
+                          event.target.checked
+                            ? [...current, service.id]
+                            : current.filter((id) => id !== service.id),
+                        );
+                        clearSlots();
+                      }}
+                    />
+                    <span className="flex-1">
+                      {service.name}
+                      <span className="block text-xs text-muted-foreground">
+                        {service.duration_minutes} min
+                      </span>
+                    </span>
                     <span>{moneyLabel(service.price_cents)}</span>
                   </label>
                 ))}
                 <div className="rounded-xl bg-muted p-3 text-sm">
-                  <p className="font-medium">Total: {moneyLabel(eligibleServices.filter((service) => serviceIds.includes(service.id)).reduce((sum, service) => sum + service.price_cents, 0))}</p>
-                  <p className="text-muted-foreground">Duração estimada: {eligibleServices.filter((service) => serviceIds.includes(service.id)).reduce((sum, service) => sum + service.duration_minutes, 0)} min</p>
+                  <p className="font-medium">
+                    Total:{" "}
+                    {moneyLabel(
+                      eligibleServices
+                        .filter((service) => serviceIds.includes(service.id))
+                        .reduce((sum, service) => sum + service.price_cents, 0),
+                    )}
+                  </p>
+                  <p className="text-muted-foreground">
+                    Duração estimada:{" "}
+                    {eligibleServices
+                      .filter((service) => serviceIds.includes(service.id))
+                      .reduce((sum, service) => sum + service.duration_minutes, 0)}{" "}
+                    min
+                  </p>
                 </div>
               </div>
               {view === "queue" ? (
-                <Button type="button" className="w-full" disabled={busy || !serviceIds.length} onClick={receive}>Adicionar à operação</Button>
+                <Button
+                  type="button"
+                  className="w-full"
+                  disabled={busy || !serviceIds.length}
+                  onClick={receive}
+                >
+                  Adicionar à operação
+                </Button>
               ) : (
                 <>
                   <Button
