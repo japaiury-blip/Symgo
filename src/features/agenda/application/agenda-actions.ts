@@ -8,6 +8,15 @@ import {
   requireAuthOrigin,
 } from "@/lib/supabase.server";
 import {
+  searchCustomersInput,
+  customerProfileInput,
+  attachVehicleInput,
+  customerList,
+  customerProfile,
+  type CustomerList,
+  type CustomerProfile,
+} from "@/features/customers/domain/customer-input";
+import {
   agendaDay,
   agendaDayInput,
   bookingInput,
@@ -22,6 +31,9 @@ import {
   operationState,
   attendanceMode,
   attendanceModeInput,
+  serviceAttendanceMode,
+  serviceAttendanceModeInput,
+  type ServiceAttendanceMode,
   walkInInput,
   type AttendanceMode,
   type OperationQueue,
@@ -62,16 +74,24 @@ export const loadAgendaDay = createServerFn({ method: "POST" })
   .inputValidator(agendaDayInput)
   .handler(async ({ data }): Promise<Result<AgendaDay>> => {
     try {
-      const { server, userId } = await staffContext(data.tenantId);
+      const { client, server, userId } = await staffContext(data.tenantId);
       const args = {
         p_tenant_id: data.tenantId,
         p_user_id: userId,
         ...(data.day ? { p_day: data.day } : {}),
       };
-      const response = await server.rpc("read_agenda_day", args);
+      const [response, modes] = await Promise.all([
+        server.rpc("read_agenda_day", args),
+        client.from("services").select("id,attendance_mode").eq("tenant_id", data.tenantId).eq("active", true),
+      ]);
       const parsed = agendaDay.safeParse(response.data);
-      if (response.error || !parsed.success) return { ok: false, message: unavailable };
-      return { ok: true, value: parsed.data };
+      if (response.error || modes.error || !parsed.success) return { ok: false, message: unavailable };
+      const values = new Map(modes.data.map((row) => [row.id, row.attendance_mode]));
+      const merged = agendaDay.safeParse({
+        ...parsed.data,
+        services: parsed.data.services.map((service) => ({ ...service, attendance_mode: values.get(service.id) ?? "inherit" })),
+      });
+      return merged.success ? { ok: true, value: merged.data } : { ok: false, message: unavailable };
     } catch {
       return { ok: false, message: unavailable };
     }
@@ -275,4 +295,68 @@ export const changeAttendanceMode = createServerFn({ method: "POST" })
     } catch {
       return { ok: false, message: unavailable };
     }
+  });
+
+export const searchCustomers = createServerFn({ method: "POST" })
+  .inputValidator(searchCustomersInput)
+  .handler(async ({ data }): Promise<Result<CustomerList>> => {
+    try {
+      const { server, userId } = await staffContext(data.tenantId);
+      const result = await server.rpc("search_customers", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_query: data.query,
+      });
+      const parsed = customerList.safeParse(result.data);
+      return result.error || !parsed.success ? { ok: false, message: unavailable } : { ok: true, value: parsed.data };
+    } catch { return { ok: false, message: unavailable }; }
+  });
+
+export const loadCustomerProfile = createServerFn({ method: "POST" })
+  .inputValidator(customerProfileInput)
+  .handler(async ({ data }): Promise<Result<CustomerProfile>> => {
+    try {
+      const { server, userId } = await staffContext(data.tenantId);
+      const result = await server.rpc("read_customer_profile", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_customer_id: data.customerId,
+      });
+      const parsed = customerProfile.safeParse(result.data);
+      return result.error || !parsed.success ? { ok: false, message: unavailable } : { ok: true, value: parsed.data };
+    } catch { return { ok: false, message: unavailable }; }
+  });
+
+export const attachVehicle = createServerFn({ method: "POST" })
+  .inputValidator(attachVehicleInput)
+  .handler(async ({ data }): Promise<Result<string>> => {
+    try {
+      const { server, userId } = await staffContext(data.tenantId);
+      const result = await server.rpc("attach_customer_vehicle", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_customer_id: data.customerId,
+        p_vehicle_id: data.vehicleId,
+        p_model: data.model,
+        p_plate: data.plate,
+      });
+      if (result.error?.code === "23505") return { ok: false, message: "Placa já cadastrada. Consulte o veículo antes de alterar o vínculo." };
+      return result.error || !result.data ? { ok: false, message: unavailable } : { ok: true, value: result.data };
+    } catch { return { ok: false, message: unavailable }; }
+  });
+
+export const changeServiceAttendanceMode = createServerFn({ method: "POST" })
+  .inputValidator(serviceAttendanceModeInput)
+  .handler(async ({ data }): Promise<Result<ServiceAttendanceMode>> => {
+    try {
+      const { server, userId } = await staffContext(data.tenantId);
+      const result = await server.rpc("set_service_attendance_mode", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_service_id: data.serviceId,
+        p_mode: data.mode,
+      });
+      const parsed = serviceAttendanceMode.safeParse(result.data);
+      return result.error || !parsed.success ? { ok: false, message: "Confira se o modelo do serviço é compatível com o estabelecimento." } : { ok: true, value: parsed.data };
+    } catch { return { ok: false, message: unavailable }; }
   });
