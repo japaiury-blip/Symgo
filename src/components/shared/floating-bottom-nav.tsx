@@ -1,15 +1,13 @@
-import { CalendarDays, ChartNoAxesCombined, House, LayoutGrid, Plus } from "lucide-react";
-import { cn } from "@/lib/utils";
+import { CalendarDays, ChartNoAxesCombined, House, Plus, UserRound } from "lucide-react";
 
 const items = [
   { id: "home", label: "Início", Icon: House },
   { id: "agenda", label: "Agenda", Icon: CalendarDays },
-  { id: "register", label: "Registrar", Icon: Plus },
   { id: "evolution", label: "Evolução", Icon: ChartNoAxesCombined },
-  { id: "more", label: "Mais", Icon: LayoutGrid },
+  { id: "more", label: "Mais", Icon: UserRound },
 ] as const;
 
-export type MerchantSection = (typeof items)[number]["id"];
+export type MerchantSection = (typeof items)[number]["id"] | "register";
 
 type FloatingBottomNavProps = {
   active: Exclude<MerchantSection, "register">;
@@ -19,21 +17,29 @@ type FloatingBottomNavProps = {
 export function FloatingBottomNav({ active, onNavigate }: FloatingBottomNavProps) {
   return (
     <nav className="symgo-bottom-nav" aria-label="Navegação do estabelecimento">
-      {items.map(({ id, label, Icon }) => (
-        <button
-          key={id}
-          type="button"
-          aria-label={label}
-          aria-current={active === id ? "page" : undefined}
-          onClick={() => onNavigate(id)}
-          className={cn("symgo-nav-item", id === "register" && "symgo-nav-register")}
-        >
-          <span className={cn(id === "register" && "symgo-nav-plus")}>
+      <div className="symgo-nav-group">
+        {items.map(({ id, label, Icon }) => (
+          <button
+            key={id}
+            type="button"
+            aria-label={label}
+            aria-current={active === id ? "page" : undefined}
+            onClick={() => onNavigate(id)}
+            className="symgo-nav-item"
+          >
             <Icon size={22} strokeWidth={1.6} aria-hidden="true" />
-          </span>
-          <span>{label}</span>
-        </button>
-      ))}
+            <span>{label}</span>
+          </button>
+        ))}
+      </div>
+      <button
+        type="button"
+        aria-label="Registrar"
+        className="symgo-nav-plus"
+        onClick={() => onNavigate("register")}
+      >
+        <Plus size={29} strokeWidth={1.5} aria-hidden="true" />
+      </button>
     </nav>
   );
 }
