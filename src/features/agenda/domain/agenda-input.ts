@@ -21,6 +21,17 @@ export const bookingInput = slotsInput.extend({
   startMinute: z.number().int().min(0).max(1439),
 });
 
+export const attendanceMode = z.enum(["queue", "booking", "hybrid"]);
+export type AttendanceMode = z.infer<typeof attendanceMode>;
+export const attendanceModeInput = z.object({ tenantId: uuid, mode: attendanceMode });
+export const walkInInput = z.object({
+  tenantId: uuid,
+  requestId: uuid,
+  customerId: uuid,
+  vehicleId: uuid,
+  serviceIds: z.array(uuid).min(1).max(20).refine((ids) => new Set(ids).size === ids.length),
+});
+
 export const operationState = z.enum([
   "scheduled",
   "received",
@@ -86,6 +97,10 @@ export const appointmentItem = z.object({
   price_cents: z.number().int(),
   status: z.enum(["scheduled", "cancelled"]),
   operation_status: operationState,
+  source: z.enum(["booking", "walk_in"]).optional(),
+  appointment_id: uuid.nullable().optional(),
+  received_at: z.string().nullable().optional(),
+  estimated_minutes: z.number().int().positive().optional(),
 });
 export type AppointmentItem = z.infer<typeof appointmentItem>;
 
@@ -94,6 +109,8 @@ export const operationQueue = z.object({
   truncated: z.boolean(),
   occupied: z.number().int().min(0),
   capacity: z.number().int().nullable(),
+  attendance_mode: attendanceMode.nullable().optional(),
+  walk_ins_today: z.number().int().min(0).optional(),
 });
 export type OperationQueue = z.infer<typeof operationQueue>;
 export const operationQueueInput = z.object({ tenantId: uuid });
