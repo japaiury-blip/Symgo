@@ -95,13 +95,21 @@ function MerchantPreview({
     void Promise.all([
       loadAgendaDay({ data: { tenantId } }),
       loadOperationQueue({ data: { tenantId } }),
-    ]).then(([day, queue]) => {
-      if (!alive) return;
-      if (day.ok && queue.ok && !day.value.truncated && !queue.value.truncated) {
-        setHome(summarizeOperation(day.value.appointments, queue.value.items, day.value.timezone));
-      } else setHomeError(true);
-    }).catch(() => { if (alive) setHomeError(true); });
-    return () => { alive = false; };
+    ])
+      .then(([day, queue]) => {
+        if (!alive) return;
+        if (day.ok && queue.ok && !day.value.truncated && !queue.value.truncated) {
+          setHome(
+            summarizeOperation(day.value.appointments, queue.value.items, day.value.timezone),
+          );
+        } else setHomeError(true);
+      })
+      .catch(() => {
+        if (alive) setHomeError(true);
+      });
+    return () => {
+      alive = false;
+    };
   }, [tenantId, section, homeRevision]);
 
   function navigate(next: MerchantPage) {
@@ -137,21 +145,33 @@ function MerchantPreview({
       )}
       {section === "home" ? (
         <>
-        {homeError && <Button variant="outline" className="mb-3 w-full" onClick={() => setHomeRevision((value) => value + 1)}>Atualizar operação</Button>}
-        <MerchantHome
-          summary={home?.summary ?? null}
-          activities={home?.activities ?? []}
-          onActivity={(item) => navigate(item.ready ? "operation" : "agenda")}
-          opportunities={[]}
-          onNavigate={(next) => {
-            if (next === "agenda" || next === "register" || next === "operation") navigate(next);
-            else setNotice("Módulo ainda indisponível.");
-          }}
-          onOpportunity={() => setNotice("Radar comercial ainda indisponível.")}
-        />
+          {homeError && (
+            <Button
+              variant="outline"
+              className="mb-3 w-full"
+              onClick={() => setHomeRevision((value) => value + 1)}
+            >
+              Atualizar operação
+            </Button>
+          )}
+          <MerchantHome
+            summary={home?.summary ?? null}
+            activities={home?.activities ?? []}
+            onActivity={(item) => navigate(item.ready ? "operation" : "agenda")}
+            opportunities={[]}
+            onNavigate={(next) => {
+              if (next === "agenda" || next === "register" || next === "operation") navigate(next);
+              else setNotice("Módulo ainda indisponível.");
+            }}
+            onOpportunity={() => setNotice("Radar comercial ainda indisponível.")}
+          />
         </>
       ) : section === "agenda" || section === "operation" ? (
-        <AgendaPanel key={tenantId + section} tenantId={tenantId} initialView={section === "operation" ? "queue" : "day"} />
+        <AgendaPanel
+          key={tenantId + section}
+          tenantId={tenantId}
+          initialView={section === "operation" ? "queue" : "day"}
+        />
       ) : (
         <section className="space-y-4">
           {section === "register" && (
@@ -160,11 +180,15 @@ function MerchantPreview({
             </Button>
           )}
           {section === "more" && role === "owner" && (
-            <Button variant="outline" className="w-full" onClick={() => navigate("finance")}>Financeiro</Button>
+            <Button variant="outline" className="w-full" onClick={() => navigate("finance")}>
+              Financeiro
+            </Button>
           )}
           <FeedbackState
             kind="empty"
-            title={section === "finance" ? "Financeiro em desenvolvimento" : "Módulo em desenvolvimento"}
+            title={
+              section === "finance" ? "Financeiro em desenvolvimento" : "Módulo em desenvolvimento"
+            }
             description="Este módulo ainda está em desenvolvimento."
           />
           {section === "more" && (
