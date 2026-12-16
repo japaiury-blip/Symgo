@@ -11,6 +11,9 @@ import {
 } from "../application/auth-actions";
 import { type AuthState, authInput } from "../domain/auth-input";
 import { AuthScreen, type AuthMode, type AuthSubmission } from "./auth-screen";
+import { bootstrapMerchant } from "@/features/onboarding/application/bootstrap-actions";
+import { BusinessSetup } from "@/features/onboarding/components/business-setup";
+import type { BusinessInput } from "@/features/onboarding/domain/business-input";
 
 type Tenant = Extract<AuthState, { kind: "signed-in" }>["tenants"][number];
 
@@ -112,6 +115,18 @@ export function AuthGate({
     });
   }
 
+  function createBusiness(data: BusinessInput) {
+    void run(async () => {
+      const result = await bootstrapMerchant({ data });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      await clearPrivateData();
+      setState(await readAuthState());
+    });
+  }
+
   function google() {
     void run(async () => {
       const result = await startGoogle();
@@ -163,6 +178,12 @@ export function AuthGate({
     );
   }
 
+  if (state.tenants.length === 0 && state.onboarding) {
+    return (
+      <BusinessSetup busy={busy} error={error} onSubmit={createBusiness} onSignOut={signOut} />
+    );
+  }
+
   const selected =
     state.tenants.find((tenant) => tenant.id === tenantId) ??
     (state.tenants.length === 1 ? state.tenants[0] : undefined);
@@ -177,7 +198,7 @@ export function AuthGate({
         </h1>
         {state.tenants.length === 0 && (
           <p className="text-sm text-muted-foreground">
-            Sua conta foi identificada. A criação do estabelecimento ainda está em desenvolvimento.
+            Sua conta foi identificada. A criação do estabelecimento ainda não está habilitada.
           </p>
         )}
         {state.tenants.map((tenant) => (
