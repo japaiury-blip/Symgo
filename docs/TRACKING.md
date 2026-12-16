@@ -13,3 +13,5 @@ O executor GitHub 49818260452 permaneceu pending sem jobs; tentativa de acessar 
 
 ## D025 — retomada de validação
 CI 49818961360 completed/success, 13 arquivos/41 testes, typecheck/lint/build e checks isolados após formatação; patch Prettier incorporado aos arquivos. QRCodeSVG qrcode.react 4.2.0 reintroduzido no commit b9a362c3cf8ee02d46c4f398c6e61518cbece829 após verificação documental (ISC, React 19). CI anterior cancelado por commits de integração; geração de bun.lock e validação final ainda pendentes na execução de D025. Não declarar QR pronto antes do frozen install e scanner real. Tracking segue desativado; rate limit/logs/HTTP e aparelho pendentes.
+
+D025 conclusão de integração: CI 49822294738 success, qrcode.react 4.2.0 instalado, lock Bun commit 25f83e556611102018cb72f88cd284276126fbab e QRCodeSVG compilado. Workflow estrito restaurado. Scanner físico, HTTP/abuso, logs e autorização ainda são gates; não ativar flag.
