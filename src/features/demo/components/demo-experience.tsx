@@ -22,12 +22,15 @@ import { AuthScreen, type AuthMode } from "@/features/auth/components/auth-scree
 import { BusinessSetup } from "@/features/onboarding/components/business-setup";
 import { OperationSetup } from "@/features/onboarding/components/operation-setup";
 import { ConnectSetup } from "@/features/connect/components/connect-setup";
+import { CustomerProfileView } from "@/features/customers/components/customer-profile-view";
+import type { CustomerProfile } from "@/features/customers/domain/customer-input";
 import { OperationCard } from "@/features/agenda/components/operation-card";
 import {
   moneyLabel,
   nextOperation,
   canCancelOperation,
   type AttendanceMode,
+  type ServiceAttendanceMode,
   type AppointmentItem,
   type OperationState,
 } from "@/features/agenda/domain/agenda-input";
@@ -91,7 +94,8 @@ export function DemoExperience() {
   const [selectedSlot, setSelectedSlot] = useState("14:00");
   const [customerSearch, setCustomerSearch] = useState("");
   const [capacity, setCapacity] = useState(3);
-  const [services, setServices] = useState(demoServices);
+  const [services, setServices] = useState<(typeof demoServices[number] & { attendance_mode?: ServiceAttendanceMode })[]>(demoServices);
+  const [selectedCustomer, setSelectedCustomer] = useState<string | null>(null);
   const [attendance, setAttendance] = useState<AttendanceMode>("hybrid");
   const [receiveServices, setReceiveServices] = useState<string[]>([]);
   const [identified, setIdentified] = useState(false);
@@ -113,9 +117,25 @@ export function DemoExperience() {
     graphite: "#30343B",
   };
 
+  function demoProfile(customer: string): CustomerProfile {
+    const history = items.filter((item) => item.customer === customer);
+    return {
+      id: customer,
+      name: customer,
+      phone: null,
+      created_at: "2026-12-16T00:00:00Z",
+      timezone: "America/Bahia",
+      vehicles: [...new Map(history.map((item) => [item.plate, { id: item.plate, model: item.vehicle, plate: item.plate }])).values()],
+      vehicles_truncated: false,
+      history: history.map((item) => ({ id: item.id, at: item.start, vehicle_id: item.plate, vehicle: item.vehicle, plate: item.plate, state: item.operation_status, source: item.source ?? "booking", services: item.service, price_cents: item.price_cents })),
+      history_truncated: false,
+    };
+  }
+
   function go(next: Screen) {
     setNotice("");
     setScreen(next);
+    if (next !== "customers") setSelectedCustomer(null);
     if (typeof window !== "undefined") window.scrollTo(0, 0);
   }
 
@@ -132,6 +152,7 @@ export function DemoExperience() {
     setSelectedService("premium");
     setSelectedSlot("14:00");
     setCustomerSearch("");
+    setSelectedCustomer(null);
     setPeriod("7");
     setMode("login");
     setAttendance("hybrid");
@@ -170,7 +191,7 @@ export function DemoExperience() {
       setNotice("Agendamento desativado neste modelo.");
       return;
     }
-    const service = services.find((row) => row.id === selectedService);
+    const service = services.find((row) => row.id === selectedService && row.attendance_mode !== "queue");
     if (!service) {
       setNotice("Selecione um serviço.");
       return;
@@ -218,7 +239,7 @@ export function DemoExperience() {
       setNotice("Este veículo já está em atendimento.");
       return;
     }
-    const chosen = services.filter((service) => receiveServices.includes(service.id));
+    const chosen = services.filter((service) => receiveServices.includes(service.id) && service.attendance_mode !== "booking");
     if (!chosen.length) return;
     const duration = chosen.reduce((sum, service) => sum + service.duration_minutes, 0);
     const receivedAt = "2026-12-16T13:00:00Z";
@@ -485,7 +506,7 @@ export function DemoExperience() {
                     <p className="text-sm text-muted-foreground">Cliente exemplo · DEM9A99</p>
                   </div>
                   <p className="text-sm font-medium">Serviços</p>
-                  {services.map((service) => (
+                  {services.filter((service) => service.attendance_mode !== "booking").map((service) => (
                     <label
                       key={service.id}
                       className="flex items-center gap-3 rounded-xl border p-3 text-sm"
@@ -626,7 +647,7 @@ export function DemoExperience() {
                   value={selectedService}
                   onChange={(event) => setSelectedService(event.target.value)}
                 >
-                  {services.map((item) => (
+                  {services.filter((item) => item.attendance_mode !== "queue").map((item) => (
                     <option key={item.id} value={item.id}>
                       {item.name} · {moneyLabel(item.price_cents)}
                     </option>
@@ -653,35 +674,22 @@ export function DemoExperience() {
         )}
         {screen === "customers" && (
           <section className="space-y-4">
-            <input
-              aria-label="Buscar cliente ou placa"
-              placeholder="Buscar nome ou placa"
-              className="h-12 w-full rounded-xl border bg-card px-3"
-              value={customerSearch}
-              onChange={(event) => setCustomerSearch(event.target.value)}
-            />
-            {items
-              .filter((item) =>
-                (item.customer + item.plate + item.vehicle)
-                  .toLowerCase()
-                  .includes(customerSearch.toLowerCase()),
-              )
-              .map((item) => (
-                <div
-                  key={item.id}
-                  className="flex items-center gap-3 rounded-2xl border bg-card p-4"
-                >
-                  <span className="grid size-11 place-items-center rounded-xl bg-muted">
-                    <CarFront size={22} />
-                  </span>
-                  <div>
-                    <p className="font-medium">{item.customer}</p>
-                    <p className="text-sm text-muted-foreground">
-                      {item.vehicle} · {item.plate}
-                    </p>
-                  </div>
-                </div>
-              ))}
+            {selectedCustomer ? (
+              <>
+                <Button variant="ghost" onClick={() => setSelectedCustomer(null)}>Voltar aos clientes</Button>
+                <CustomerProfileView key={selectedCustomer} profile={demoProfile(selectedCustomer)} />
+              </>
+            ) : (
+              <>
+                <input aria-label="Buscar cliente ou placa" placeholder="Buscar nome ou placa" className="h-12 w-full rounded-xl border bg-card px-3" value={customerSearch} onChange={(event) => setCustomerSearch(event.target.value)} />
+                {[...new Set(items.filter((item) => (item.customer + item.plate + item.vehicle).toLowerCase().includes(customerSearch.toLowerCase())).map((item) => item.customer))].map((customer) => (
+                  <button key={customer} type="button" className="flex w-full items-center gap-3 rounded-2xl bg-brand-canvas p-4 text-left" onClick={() => setSelectedCustomer(customer)}>
+                    <span className="grid size-11 place-items-center rounded-xl bg-muted"><Users size={22} /></span>
+                    <span className="flex-1"><span className="block font-medium">{customer}</span><span className="block text-sm text-muted-foreground">{demoProfile(customer).vehicles.length} veículos</span></span>
+                  </button>
+                ))}
+              </>
+            )}
           </section>
         )}
         {screen === "finance" && (
