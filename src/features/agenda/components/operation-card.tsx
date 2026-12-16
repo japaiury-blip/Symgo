@@ -47,7 +47,9 @@ export function OperationCard({ item, timezone, busy, onAdvance }: Props) {
         </span>
       </div>
       <div>
-        <p className="font-medium">{item.vehicle} · {item.plate}</p>
+        <p className="font-medium">
+          {item.vehicle} · {item.plate}
+        </p>
         <p className="text-sm text-muted-foreground">{item.customer}</p>
       </div>
       <div className="flex justify-between gap-2 text-sm">
@@ -74,8 +76,8 @@ export function OperationCard({ item, timezone, busy, onAdvance }: Props) {
           </Button>
         </>
       )}
-      {canCancelOperation(item.operation_status) && (
-        cancelOpen ? (
+      {canCancelOperation(item.operation_status) &&
+        (cancelOpen ? (
           <div className="space-y-2">
             <label className="block text-sm">
               Motivo do cancelamento
@@ -88,14 +90,35 @@ export function OperationCard({ item, timezone, busy, onAdvance }: Props) {
               />
             </label>
             <div className="flex gap-2">
-              <Button type="button" variant="outline" disabled={busy} onClick={() => setCancelOpen(false)}>Voltar</Button>
-              <Button type="button" variant="destructive" disabled={busy || reason.trim().length < 3} onClick={() => onAdvance(item, "cancelled", reason.trim())}>Confirmar cancelamento</Button>
+              <Button
+                type="button"
+                variant="outline"
+                disabled={busy}
+                onClick={() => setCancelOpen(false)}
+              >
+                Voltar
+              </Button>
+              <Button
+                type="button"
+                variant="destructive"
+                disabled={busy || reason.trim().length < 3}
+                onClick={() => onAdvance(item, "cancelled", reason.trim())}
+              >
+                Confirmar cancelamento
+              </Button>
             </div>
           </div>
         ) : (
-          <Button type="button" variant="ghost" className="w-full text-muted-foreground" disabled={busy} onClick={() => setCancelOpen(true)}>Cancelar agendamento</Button>
-        )
-      )}
+          <Button
+            type="button"
+            variant="ghost"
+            className="w-full text-muted-foreground"
+            disabled={busy}
+            onClick={() => setCancelOpen(true)}
+          >
+            Cancelar agendamento
+          </Button>
+        ))}
     </article>
   );
 }
