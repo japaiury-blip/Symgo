@@ -37,17 +37,29 @@ export const readAuthState = createServerFn({ method: "GET" }).handler(
         client.from("tenant_onboarding").select("tenant_id,completed_steps"),
         client.from("tenant_operation_settings").select("tenant_id,attendance_mode"),
       ]);
-      if (tenants.error || memberships.error || progress.error || modes.error) return { kind: "error" };
+      if (tenants.error || memberships.error || progress.error || modes.error)
+        return { kind: "error" };
       const roles = new Map(memberships.data.map((row) => [row.tenant_id, row.role]));
       const steps = new Map(progress.data.map((row) => [row.tenant_id, row.completed_steps]));
-      const modeMap = new Map(modes.data.map((row) => [row.tenant_id, attendanceMode.safeParse(row.attendance_mode)]));
+      const modeMap = new Map(
+        modes.data.map((row) => [row.tenant_id, attendanceMode.safeParse(row.attendance_mode)]),
+      );
       return {
         kind: "signed-in",
         onboarding: config.onboarding,
         tenants: tenants.data.flatMap((row) => {
           const role = roles.get(row.id);
           const mode = modeMap.get(row.id);
-          return role ? [{ ...row, role, completedSteps: steps.get(row.id) ?? null, ...(mode?.success ? { attendanceMode: mode.data } : {}) }] : [];
+          return role
+            ? [
+                {
+                  ...row,
+                  role,
+                  completedSteps: steps.get(row.id) ?? null,
+                  ...(mode?.success ? { attendanceMode: mode.data } : {}),
+                },
+              ]
+            : [];
         }),
       };
     } catch {
