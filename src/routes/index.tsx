@@ -13,6 +13,8 @@ import { AgendaPanel } from "@/features/agenda/components/agenda-panel";
 import { loadAgendaDay, loadOperationQueue } from "@/features/agenda/application/agenda-actions";
 import { summarizeOperation } from "@/features/home/domain/operation-summary";
 import { DemoExperience } from "@/features/demo/components/demo-experience";
+import { TrackingPage } from "@/features/tracking/components/tracking-page";
+import type { TrackingShare } from "@/features/tracking/domain/tracking-input";
 import { shouldOpenDemo } from "@/features/demo/domain/demo-access";
 
 export const Route = createFileRoute("/")({
@@ -39,6 +41,7 @@ function Index() {
     setDemo(shouldOpenDemo(window.location.hostname, window.location.search));
   }, [search]);
 
+  if (new URLSearchParams(search).get("track") === "1") return <TrackingPage />;
   if (demo === null) {
     return (
       <main className="grid min-h-dvh place-items-center bg-brand-midnight text-white">
@@ -85,6 +88,7 @@ function MerchantPreview({
   const [section, setSection] = useState<MerchantPage>("home");
   const [notice, setNotice] = useState("");
   const [openForm, setOpenForm] = useState(false);
+  const [trackingShares, setTrackingShares] = useState<Record<string, TrackingShare>>({});
   const [active, setActive] = useState<Exclude<MerchantSection, "register">>("home");
 
   const [home, setHome] = useState<ReturnType<typeof summarizeOperation> | null>(null);
@@ -190,6 +194,8 @@ function MerchantPreview({
           initialView={section === "operation" ? "queue" : "day"}
           initialForm={openForm}
           canConfigure={role === "owner" || role === "manager"}
+          trackingShares={trackingShares}
+          onTrackingShare={(id, value) => setTrackingShares((current) => { const next = { ...current }; if (value) next[id] = value; else delete next[id]; return next; })}
         />
       ) : (
         <section className="space-y-4">
