@@ -2,9 +2,9 @@
 Atualizado em 15/12/2026. Leia AGENTS.md na raiz antes de qualquer ação.
 
 ## Estado verificado
-Repositório japaiury-blip/Symgo; branch de trabalho lab/foundation criada a partir de main. Base original cee9a291dc9237276b226be6d3325eec31f42b7d. O GitHub foi criado/vinculado pelo Lovable; o Supabase externo será integrado por nós, não pelo Lovable. Projeto Supabase Symgo previamente consultado: ativo, região São Paulo, PostgreSQL 17.12 e schema public sem tabelas naquele momento. Confirme o projeto na conta autorizada por nome e referência antes de qualquer alteração; não grave credenciais no repositório.
-Main contém template React 19/TypeScript/TanStack Start, Tailwind 4, Radix/shadcn, Zod, React Query, Vitest e Bun lockfile; rota inicial placeholder. O README original refere-se a uma calculadora, não ao produto real. Nenhuma feature comercial implementada/verificada nesta etapa.
-A inspeção anterior apontou repo público e app Lovable publicado; não autoriza mudança de visibilidade/publicação. Não tocar no Lovable. Nenhuma imagem gerada.
+Repositório japaiury-blip/Symgo; branch oficial de trabalho main; lab/foundation é histórico da fundação, incorporado por fast-forward. Base original cee9a291dc9237276b226be6d3325eec31f42b7d. O GitHub foi criado/vinculado pelo Lovable; o Supabase externo será integrado por nós, não pelo Lovable. Projeto Supabase Symgo previamente consultado: ativo, região São Paulo, PostgreSQL 17.12 e schema public sem tabelas naquele momento. Confirme o projeto na conta autorizada por nome e referência antes de qualquer alteração; não grave credenciais no repositório.
+O template original contém React 19/TypeScript/TanStack Start, Tailwind 4, Radix/shadcn, Zod, React Query, Vitest e Bun lockfile; rota inicial placeholder. O README original refere-se a uma calculadora, não ao produto real. Nenhuma feature comercial implementada/verificada nesta etapa.
+A inspeção anterior apontou repo público e app Lovable publicado; não autoriza mudança de visibilidade; publicação direta gratuita autorizada em D006 após gates. Lovable apenas sync e publicação direta sem créditos, condicionada aos gates; nunca agente. Nenhuma imagem gerada.
 
 ## Ordem de leitura
 1. AGENTS.md: restrições e definição de pronto.
@@ -25,3 +25,6 @@ Tela placeholder externa e telemetria de erro do root retiradas; .env protegido 
 
 ## Atualização D005
 Fundação visual em src/components/shared e src/styles.css; rota / apenas prévia interna. Política de cache src/lib/query-policy.ts; PWA mínima public/manifest.webmanifest, offline.html, sw.js e src/lib/pwa.ts. CI .github/workflows/foundation-ci.yml criado, sem deploy. Reproduzir testes isolados com Node 22+: node --experimental-strip-types scripts/verify-foundation.mjs. Os 15 asserts passaram em cópias conferidas pelos hashes Git dos arquivos centrais; CI completo não confirmado. Ler D005 antes de avançar; não criar Auth/rotas privadas sem isolamento e testes.
+
+## D006
+Proprietário autorizou main como branch de desenvolvimento. Fast-forward verificado sem force-push, preservando 56 commits. Controlar custos de CI e consultar DECISIONS antes de publicar.
