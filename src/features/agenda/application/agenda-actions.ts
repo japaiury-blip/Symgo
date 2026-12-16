@@ -24,6 +24,13 @@ import {
   type SaleProjection,
   type SaleCatalog,
 } from "@/features/sales/domain/sale-input";
+import {
+  financeMonthInput,
+  financeEntryInput,
+  financeReverseInput,
+  financeMonth,
+  type FinanceMonth,
+} from "@/features/finance/domain/finance-input";
 import type { Database } from "@/lib/database.types";
 import {
   createAuthClient,
@@ -633,6 +640,72 @@ export const voidSale = createServerFn({ method: "POST" })
       return result.error || result.data !== true
         ? { ok: false, message: "Confira a comanda e estorne os recebimentos antes de cancelar." }
         : { ok: true, value: true };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const loadFinanceMonth = createServerFn({ method: "POST" })
+  .inputValidator(financeMonthInput)
+  .handler(async ({ data }): Promise<Result<FinanceMonth>> => {
+    try {
+      const { server, userId, isOwner } = await salesContext(data.tenantId);
+      if (!isOwner) return { ok: false, message: "Acesso não autorizado." };
+      const result = await server.rpc("read_finance_month", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_offset: data.offset,
+        ...(data.month ? { p_month: data.month } : {}),
+      });
+      const parsed = financeMonth.safeParse(result.data);
+      return result.error || !parsed.success
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: parsed.data };
+    } catch {
+      return { ok: false, message: "Financeiro indisponível ou acesso não autorizado." };
+    }
+  });
+
+export const addFinanceEntry = createServerFn({ method: "POST" })
+  .inputValidator(financeEntryInput)
+  .handler(async ({ data }): Promise<Result<string>> => {
+    try {
+      const { server, userId, isOwner } = await salesContext(data.tenantId);
+      if (!isOwner) return { ok: false, message: "Acesso não autorizado." };
+      const result = await server.rpc("add_finance_entry", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_request_id: data.requestId,
+        p_direction: data.direction,
+        p_category: data.category,
+        p_description: data.description,
+        p_amount_cents: data.amountCents,
+        p_day: data.day,
+      });
+      return result.error || !result.data
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: result.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const reverseFinanceEntry = createServerFn({ method: "POST" })
+  .inputValidator(financeReverseInput)
+  .handler(async ({ data }): Promise<Result<string>> => {
+    try {
+      const { server, userId, isOwner } = await salesContext(data.tenantId);
+      if (!isOwner) return { ok: false, message: "Acesso não autorizado." };
+      const result = await server.rpc("reverse_finance_entry", {
+        p_user_id: userId,
+        p_tenant_id: data.tenantId,
+        p_entry_id: data.entryId,
+        p_request_id: data.requestId,
+        p_reason: data.reason,
+      });
+      return result.error || !result.data
+        ? { ok: false, message: unavailable }
+        : { ok: true, value: result.data };
     } catch {
       return { ok: false, message: unavailable };
     }
