@@ -30,18 +30,20 @@ export const readAuthState = createServerFn({ method: "GET" }).handler(
         return { kind: "signed-out", google: config.google };
       }
       if (recoveryUser() === user.id) return { kind: "recovery" };
-      const [tenants, memberships] = await Promise.all([
+      const [tenants, memberships, progress] = await Promise.all([
         client.from("tenants").select("id,name,slug").order("name"),
         client.from("tenant_memberships").select("tenant_id,role").eq("user_id", user.id),
+        client.from("tenant_onboarding").select("tenant_id,completed_steps"),
       ]);
-      if (tenants.error || memberships.error) return { kind: "error" };
+      if (tenants.error || memberships.error || progress.error) return { kind: "error" };
       const roles = new Map(memberships.data.map((row) => [row.tenant_id, row.role]));
+      const steps = new Map(progress.data.map((row) => [row.tenant_id, row.completed_steps]));
       return {
         kind: "signed-in",
         onboarding: config.onboarding,
         tenants: tenants.data.flatMap((row) => {
           const role = roles.get(row.id);
-          return role ? [{ ...row, role }] : [];
+          return role ? [{ ...row, role, completedSteps: steps.get(row.id) ?? null }] : [];
         }),
       };
     } catch {
