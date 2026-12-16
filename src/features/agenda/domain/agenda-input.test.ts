@@ -12,7 +12,14 @@ describe("agenda input", () => {
     expect(minuteLabel(510)).toBe("08:30");
   });
   it("rejects out-of-range booking minutes", () => {
-    const input = { tenantId: id, day: "2026-12-16", serviceId: id, vehicleId: id, customerId: id, requestId: id };
+    const input = {
+      tenantId: id,
+      day: "2026-12-16",
+      serviceId: id,
+      vehicleId: id,
+      customerId: id,
+      requestId: id,
+    };
     expect(bookingInput.safeParse({ ...input, startMinute: 480 }).success).toBe(true);
     expect(bookingInput.safeParse({ ...input, startMinute: 1440 }).success).toBe(false);
   });
