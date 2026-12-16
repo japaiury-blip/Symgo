@@ -75,3 +75,6 @@ Proprietário corrigiu explicitamente: remover marca no cabeçalho merchant (sau
 
 ### D017 — validação
 CI 49766280077 aprovado: TypeScript, lint, 15 verificações isoladas, 12 arquivos Vitest/35 testes e build, após formatação temporária. Patch aplicado com verificação de contexto em quatro arquivos. Workflow estrito restaurado em 2bb5d27828a138534829efd0d75d8cbdd96168f4; último estado: [{"id":49766509372,"status":"pending","conclusion":null}]. Lovable preview: {"sha":"2bb5d27828a138534829efd0d75d8cbdd96168f4","status":"ready"}. Não houve publicação, agente Lovable ou teste de layout em iPhone.
+
+## D018 — proporção do menu inferior
+Proprietário solicitou voltar à altura e ao arredondamento anteriores. CSS: grupo 64px (antes 54), raio 28px (antes 999), alvos 48px, padding horizontal 8px, gap ícone/rótulo 4px. + separado preservado 54px. Padding inferior 100px + safe-area. Alteração exclusivamente visual em src/styles.css, commit 36ce95169a37365017ec21ea41038ac07d91f2b2. Sem deploy, alteração de banco, dependências ou agente Lovable. Validar CI e revisão do proprietário em iPhone.
