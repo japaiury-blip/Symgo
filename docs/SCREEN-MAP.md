@@ -37,9 +37,9 @@ Menu flutuante: Início | Agenda | Operação | Mais; + Registrar separado. Atal
 | A29 /evolucao/movimento | Heatmap de dias/horas, picos, ranking serviços e modelos | Timezone local; mostrar ausência de amostra |
 | A30 /metas | Meta mensal, progresso, saldo, meta diária, recordes | Calendário operacional, definir período |
 | A31 /impacto | Receita associada a ações, reservas, reativação, razão receita/mensalidade | Não afirmar lucro/incrementalidade |
-| A32 /financeiro | Receitas, despesas, caixa, resultado simplificado | Separar competência, recebido, pendente; não ERP |
-| A33 /financeiro/despesas/nova | Descrição, categoria, valor, data, pagamento | Valor inteiro centavos, auditável |
-| A34 /financeiro/historico | Lançamentos, vendas, filtros, detalhe | Paginação, totais coerentes |
+| A32 /financeiro | Entradas, saídas, resultado, período e movimentações | Recebimento efetivo, sem caixa/recuperação de vendas; owner inicialmente |
+| A33 modal Nova entrada / Nova saída | Descrição, categoria, valor, data | Centavos BRL, idempotência, auditoria |
+| A34 movimentações em Financeiro | Lançamentos e recebimentos no período, correções | Paginação, sem central de recuperação de vendas |
 | A35 /connect | Link, copiar/compartilhar, prévia, visitas e reservas | Slug único; não publicar sem ação autorizada |
 | A36 /connect/editor | Logo/capa, cor, bio, blocos ativar/reordenar, preview | Tema por tenant, publicar revisão validada; sem HTML arbitrário |
 | A37 /connect/analytics | Dia/semana/mês, tendência, origens, cliques por bloco, reservas, conversão | Sem PII em eventos; bots/duplicação tratados |
@@ -98,4 +98,6 @@ Cabeçalho merchant com saudação na Home ou título nas demais páginas; sem n
 Início/Agenda/Operação/Mais; + separado. Home operacional comum, atalhos Venda/Agenda/Clientes/Operação, Próximas atividades e Ativar hoje. Mais > Financeiro. Operação abre fila ativa, Agenda abre dia. Demonstração financeira é isolada; fluxo autenticado exibe somente placeholder para owner, gerente com permissão futura. Não declarar venda, clientes ou financeiro completos.
 
 ## D020 — extensão híbrida aprovada
-Mapa vigente complementar em HYBRID-PRODUCT.md. Novos fluxos: seleção modo de operação, Receber veículo sem horário, multi-serviço, vínculo de veículo ao cliente existente, detalhes e histórico de atendimento, compartilhar/QR/WhatsApp, tracking público restrito ao atendimento, vendas e caixa, estoque/consumo/fornecedores, loja/carrinho/checkout, pagamentos e permissões. Agenda mantém compromissos; Operação fila única. Preservar Home e menu aprovados. Não contar essas telas como implementadas.
+Mapa vigente complementar em HYBRID-PRODUCT.md. Novos fluxos: seleção modo de operação, Receber veículo sem horário, multi-serviço, vínculo de veículo ao cliente existente, detalhes e histórico de atendimento, compartilhar/QR/WhatsApp, tracking público restrito ao atendimento, vendas e financeiro simples (D027), estoque/consumo/fornecedores, loja/carrinho/checkout, pagamentos e permissões. Agenda mantém compromissos; Operação fila única. Preservar Home e menu aprovados. Não contar essas telas como implementadas.
+
+D027: [FINANCE.md](FINANCE.md) prevalece sobre propostas antigas de caixa. Não criar central de recuperação de vendas nem consulta manual UUID; preservar vínculo interno e idempotência.
