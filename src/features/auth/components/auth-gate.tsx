@@ -21,6 +21,10 @@ import {
   type OperationInput,
 } from "@/features/onboarding/domain/operation-input";
 
+import { saveInitialConnect } from "@/features/connect/application/connect-actions";
+import { ConnectSetup } from "@/features/connect/components/connect-setup";
+import type { ConnectInput } from "@/features/connect/domain/connect-input";
+
 type Tenant = Extract<AuthState, { kind: "signed-in" }>["tenants"][number];
 
 export function AuthGate({
@@ -146,6 +150,19 @@ export function AuthGate({
     });
   }
 
+  function saveConnect(data: ConnectInput) {
+    void run(async () => {
+      const result = await saveInitialConnect({ data });
+      if (!result.ok) {
+        setError(result.message);
+        return;
+      }
+      await queryClient.cancelQueries();
+      queryClient.clear();
+      setState(await readAuthState());
+    });
+  }
+
   function google() {
     void run(async () => {
       const result = await startGoogle();
@@ -219,6 +236,16 @@ export function AuthGate({
           onSubmit={saveOperation}
           onSignOut={signOut}
         />
+      );
+    }
+    if (
+      state.onboarding &&
+      selected.completedSteps &&
+      !selected.completedSteps.includes("connect") &&
+      (selected.role === "owner" || selected.role === "manager")
+    ) {
+      return (
+        <ConnectSetup key={selected.id} tenantId={selected.id} name={selected.name} slug={selected.slug} busy={busy} error={error} onSubmit={saveConnect} onSignOut={signOut} />
       );
     }
     return children(selected, signOut, busy, error);
