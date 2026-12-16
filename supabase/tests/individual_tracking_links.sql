@@ -38,6 +38,13 @@ begin
  if public.read_tracking_link(h2) is not null or public.read_tracking_link(h3) is null then raise exception 'revoke scope wrong'; end if;
 end$$;
 reset role;
+-- Expire one synthetic link using the migration owner; application role cannot edit expiry.
+update public.tracking_links set created_at=now()-interval '8 days',expires_at=now()-interval '1 day' where token_hash=repeat('c',64);
+set local role service_role;
+do $$begin
+ if public.read_tracking_link(repeat('c',64)) is not null then raise exception 'expired link accessible'; end if;
+end$$;
+reset role;
 set local role authenticated;
 do $$begin
  begin perform 1 from public.tracking_links; raise exception 'table accessible'; exception when insufficient_privilege then null; end;
