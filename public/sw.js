@@ -5,21 +5,25 @@ const OFFLINE_URL = "/offline.html";
 
 self.addEventListener("install", (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) =>
-      cache.add(new Request(OFFLINE_URL, { cache: "reload", credentials: "omit" })),
-    ),
+    caches
+      .open(CACHE_NAME)
+      .then((cache) =>
+        cache.add(new Request(OFFLINE_URL, { cache: "reload", credentials: "omit" })),
+      ),
   );
 });
 
 self.addEventListener("activate", (event) => {
   event.waitUntil(
-    caches.keys().then((names) =>
-      Promise.all(
-        names
-          .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
-          .map((name) => caches.delete(name)),
+    caches
+      .keys()
+      .then((names) =>
+        Promise.all(
+          names
+            .filter((name) => name.startsWith(CACHE_PREFIX) && name !== CACHE_NAME)
+            .map((name) => caches.delete(name)),
+        ),
       ),
-    ),
   );
 });
 
