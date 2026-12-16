@@ -9,6 +9,8 @@ import { MerchantHome } from "@/features/home/components/merchant-home";
 import { AuthGate } from "@/features/auth/components/auth-gate";
 import { Button } from "@/components/ui/button";
 import { AgendaPanel } from "@/features/agenda/components/agenda-panel";
+import { loadAgendaDay, loadOperationQueue } from "@/features/agenda/application/agenda-actions";
+import { summarizeOperation } from "@/features/home/domain/operation-summary";
 import { DemoExperience } from "@/features/demo/components/demo-experience";
 import { shouldOpenDemo } from "@/features/demo/domain/demo-access";
 
@@ -16,11 +18,14 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-const titles: Record<MerchantSection, string> = {
+type MerchantPage = MerchantSection | "finance";
+
+const titles: Record<MerchantPage, string> = {
   home: "Início",
   agenda: "Minha agenda",
   register: "Registrar",
-  evolution: "Minha evolução",
+  operation: "Operação",
+  finance: "Financeiro",
   more: "Meu negócio",
 };
 
@@ -50,6 +55,7 @@ function Index() {
           key={tenant.id}
           name={tenant.name}
           tenantId={tenant.id}
+          role={tenant.role}
           signOut={signOut}
           busy={busy}
           error={error}
@@ -62,24 +68,48 @@ function Index() {
 function MerchantPreview({
   name,
   tenantId,
+  role,
   signOut,
   busy,
   error,
 }: {
   name: string;
   tenantId: string;
+  role: string;
   signOut: () => void;
   busy: boolean;
   error: string;
 }) {
-  const [section, setSection] = useState<MerchantSection>("home");
+  const [section, setSection] = useState<MerchantPage>("home");
   const [notice, setNotice] = useState("");
   const [active, setActive] = useState<Exclude<MerchantSection, "register">>("home");
 
-  function navigate(next: MerchantSection) {
+  const [home, setHome] = useState<ReturnType<typeof summarizeOperation> | null>(null);
+  const [homeError, setHomeError] = useState(false);
+  const [homeRevision, setHomeRevision] = useState(0);
+  useEffect(() => {
+    if (section !== "home") return;
+    let alive = true;
+    setHome(null);
+    setHomeError(false);
+    void Promise.all([
+      loadAgendaDay({ data: { tenantId } }),
+      loadOperationQueue({ data: { tenantId } }),
+    ]).then(([day, queue]) => {
+      if (!alive) return;
+      if (day.ok && queue.ok && !day.value.truncated && !queue.value.truncated) {
+        setHome(summarizeOperation(day.value.appointments, queue.value.items, day.value.timezone));
+      } else setHomeError(true);
+    }).catch(() => { if (alive) setHomeError(true); });
+    return () => { alive = false; };
+  }, [tenantId, section, homeRevision]);
+
+  function navigate(next: MerchantPage) {
+    if (next === "finance" && role !== "owner") return;
     setNotice("");
     setSection(next);
-    if (next !== "register") setActive(next);
+    if (next === "finance") setActive("more");
+    else if (next !== "register") setActive(next);
   }
 
   return (
@@ -106,17 +136,22 @@ function MerchantPreview({
         </p>
       )}
       {section === "home" ? (
+        <>
+        {homeError && <Button variant="outline" className="mb-3 w-full" onClick={() => setHomeRevision((value) => value + 1)}>Atualizar operação</Button>}
         <MerchantHome
-          summary={null}
+          summary={home?.summary ?? null}
+          activities={home?.activities ?? []}
+          onActivity={(item) => navigate(item.ready ? "operation" : "agenda")}
           opportunities={[]}
           onNavigate={(next) => {
-            if (next === "agenda" || next === "register" || next === "evolution") navigate(next);
+            if (next === "agenda" || next === "register" || next === "operation") navigate(next);
             else setNotice("Módulo ainda indisponível.");
           }}
           onOpportunity={() => setNotice("Radar comercial ainda indisponível.")}
         />
-      ) : section === "agenda" ? (
-        <AgendaPanel key={tenantId} tenantId={tenantId} />
+        </>
+      ) : section === "agenda" || section === "operation" ? (
+        <AgendaPanel key={tenantId + section} tenantId={tenantId} initialView={section === "operation" ? "queue" : "day"} />
       ) : (
         <section className="space-y-4">
           {section === "register" && (
@@ -124,9 +159,12 @@ function MerchantPreview({
               Novo agendamento
             </Button>
           )}
+          {section === "more" && role === "owner" && (
+            <Button variant="outline" className="w-full" onClick={() => navigate("finance")}>Financeiro</Button>
+          )}
           <FeedbackState
             kind="empty"
-            title="Módulo em desenvolvimento"
+            title={section === "finance" ? "Financeiro em desenvolvimento" : "Módulo em desenvolvimento"}
             description="Este módulo ainda está em desenvolvimento."
           />
           {section === "more" && (
