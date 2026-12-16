@@ -40,3 +40,5 @@ D013: tabelas customers, vehicles, appointments e RPCs de cadastro, agenda diár
 D014: CI estrito D013 49696294817 aprovado. Ciclo operacional, fila ativa multi-dia, ocupação efetiva, cancelamento com motivo e histórico append-only implementados; 21 novas verificações SQL (102 acumuladas conforme contagem histórica). UI ligada à agenda; CI D014 pendente de confirmação, flags desativadas. Reagendamento, clientes completos, pagamentos, Connect, HTTP/SSR e dispositivos pendentes. Fases integralmente homologadas permanecem não encerradas.
 
 D015: prévia navegável separada via ?demo=1, dados fictícios locais, login/onboarding reutilizados, Home, agenda, operação, clientes, registro, evolução e Connect. Não contabilizar como funcionalidade comercial nem como homologação. Validar CI e acesso no iPhone; Auth/host/DB continuam desativados para o fluxo real.
+
+D017: proprietário aprovou Home e navegação global, implementação em componentes compartilhados e demo. Sem mudanças de banco, permissões, dados financeiros ou progresso comercial. Demais telas serão refinadas uma a uma. CI e inspeção visual no iPhone pendentes nesta anotação.
