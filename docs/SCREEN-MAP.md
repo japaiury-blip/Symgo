@@ -87,3 +87,6 @@ Linktree inteligente, não site convencional; experiência sem instalação. Mar
 
 ## Fluxos críticos
 Cadastro > configuração > Connect > reserva > agenda > atendimento > venda/pagamento > histórico/fidelidade > métricas > retorno. Cliente avulso > venda sem reserva. Cancelamento/estorno > reverter efeitos elegíveis. Troca de empresa > autorização e cache segregado. Reserva concorrente > apenas capacidade disponível. Erro de rede > não criar vendas/reservas duplicadas. Mapa é inventário funcional, não obrigação de criar página separada para cada modal/estado.
+
+## D008 — A01–A03 visual aprovado
+Login dark contínuo, formas orgânicas no topo, marca central, título único, email/senha, mostrar senha, recuperação, CTA gradiente, Google quando habilitado, link Criar minha conta. Cadastro e reset no mesmo layout, sem texto comercial. Apple previsto em fase futura. AuthScreen presentacional recebe ações de controlador; só conectar rotas definitivas após SDK/sessão/autorização e testes, sem simular sucesso de login. Painel interno claro preservado.
