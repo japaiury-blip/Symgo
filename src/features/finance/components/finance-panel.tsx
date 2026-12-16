@@ -81,8 +81,14 @@ export function FinancePanel({ tenantId }: { tenantId: string }) {
   async function submit() {
     if (pending.current || !report) return;
     const cents = parsePaymentCents(amount);
-    if (target ? reason.trim().length < 3 : !direction || cents === null ||
-        description.trim().length < 3 || !day || day > report.today) return;
+    if (
+      target
+        ? reason.trim().length < 3
+        : !direction || cents === null || description.trim().length < 3 || !day || day > report.today
+    ) {
+      setError("Confira a descrição, o valor e a data do lançamento.");
+      return;
+    }
     const key = JSON.stringify(
       target ? [target, reason.trim()] : [direction, category, description.trim(), cents, day],
     );
