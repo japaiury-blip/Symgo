@@ -3,8 +3,8 @@ Pesos de escopo, não tempo. Fases só concluídas após definição de pronto d
 
 | Fase | Peso | Entrega / gate | Estado |
 |---|---:|---|---|
-| 1 Fundação | 7% | Repo, docs, tokens, shell, components, PWA base, CI, ambiente seguro | tokens/componentes/cache e PWA inicial em código; 15 asserts isolados; CI/build e testes de dispositivo pendentes |
-| 2 Auth e segurança | 10% | Auth, onboarding, memberships/RLS, seleção empresa, testes negativos | pendente |
+| 1 Fundação | 7% | Repo, docs, tokens, shell, components, PWA base, CI, ambiente seguro | tokens/componentes/cache e PWA inicial; CI/build aprovados em 79ab602; teste dispositivo/SSR e wrapper pendentes |
+| 2 Auth e segurança | 10% | Auth, onboarding, memberships/RLS, seleção empresa, testes negativos | schema tenant inicial e 11 asserts SQL aprovados; Auth/SDK e escrita segura pendentes |
 | 3 Cadastros | 8% | Cliente/veículo, serviços, equipe, horários/capacidade, dados reais | pendente |
 | 4 Agenda/operação | 13% | Reservas, fila, status, venda/pagamento, concorrência/idempotência | pendente |
 | 5 Connect | 13% | Perfil e blocos, agenda pública, tracking, ofertas, portfolio, orçamento, analytics | pendente |
@@ -22,3 +22,5 @@ Atualização 15/12/2026: auditoria estática e 5 arquivos de código/configura�
 D005: componentes compartilhados, tokens, política cache, manifesto/offline SW e workflow CI versionados. Fase 1 permanece aberta (0% de fases integralmente concluídas). Gates imediatos: CI com instalação/build/lint/typecheck/Vitest, smoke SSR/browser, revisão wrapper de build, ícones aprovados, PWA real; depois integração Supabase/Auth. Ver DECISIONS e PWA.
 
 D006: main é branch oficial após fast-forward da fundação; CI econômico na main, publicação direta gratuita permitida somente após gates. Nenhuma fase comercial adicional concluída.
+
+D007: CI main 49688259687 verde; duas migrations Supabase aplicadas e versionadas; 11 testes SQL de autorização aprovados e rollback verificado; advisors segurança/performance sem findings após ajuste. Próxima entrega: integração Auth SDK/SSR com lockfile, signup/login/reset, bootstrap transacional do estabelecimento e seleção de tenant. Fases completas ainda 0% pelo critério integral; não bloquear trabalho preparatório da fase 2 enquanto gates finais da fase 1 estão abertos.
