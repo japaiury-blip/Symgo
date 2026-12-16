@@ -43,7 +43,7 @@ jobs:
         run: bun install --frozen-lockfile
       - name: Resolve pinned Supabase dependencies (one-time, read-only)
         run: |
-          bun add --exact --ignore-scripts @supabase/supabase-js@2.120.1 @supabase/ssr@0.12.7
+          bun add --exact --ignore-scripts @supabase/supabase-js@2.114.0 @supabase/ssr@0.12.7
           echo SYMGO_DEP_DIFF_BEGIN
           git diff --no-color -- package.json bun.lock
           echo SYMGO_DEP_DIFF_END
