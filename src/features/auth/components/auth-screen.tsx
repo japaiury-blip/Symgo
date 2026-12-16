@@ -122,7 +122,9 @@ export function AuthScreen({
                 id="auth-password"
                 name="password"
                 type={showPassword ? "text" : "password"}
-                autoComplete={demonstration ? "off" : mode === "login" ? "current-password" : "new-password"}
+                autoComplete={
+                  demonstration ? "off" : mode === "login" ? "current-password" : "new-password"
+                }
                 defaultValue={demonstration ? "demo-only-1234" : undefined}
                 readOnly={demonstration}
                 minLength={mode === "login" ? 1 : 12}
