@@ -21,6 +21,73 @@ export const bookingInput = slotsInput.extend({
   startMinute: z.number().int().min(0).max(1439),
 });
 
+export const operationState = z.enum([
+  "scheduled", "received", "in_service", "finishing", "ready", "delivered", "cancelled",
+]);
+export type OperationState = z.infer<typeof operationState>;
+
+export const operationLabels: Record<OperationState, string> = {
+  scheduled: "Agendado",
+  received: "Recebido",
+  in_service: "Em serviço",
+  finishing: "Acabamento",
+  ready: "Pronto para retirada",
+  delivered: "Entregue",
+  cancelled: "Cancelado",
+};
+
+const transitions: Record<OperationState, OperationState | null> = {
+  scheduled: "received",
+  received: "in_service",
+  in_service: "finishing",
+  finishing: "ready",
+  ready: "delivered",
+  delivered: null,
+  cancelled: null,
+};
+
+export function nextOperation(state: OperationState) {
+  return transitions[state];
+}
+
+export function canCancelOperation(state: OperationState) {
+  return state === "scheduled" || state === "received";
+}
+
+export const transitionInput = z.object({
+  tenantId: uuid,
+  appointmentId: uuid,
+  requestId: uuid,
+  expected: operationState,
+  next: operationState,
+  reason: z.string().trim().max(240),
+}).refine((value) => value.next === "cancelled"
+  ? canCancelOperation(value.expected) && value.reason.length >= 3
+  : nextOperation(value.expected) === value.next && value.reason === "");
+
+export const appointmentItem = z.object({
+  id: uuid,
+  start: z.string(),
+  end: z.string(),
+  customer: z.string(),
+  vehicle: z.string(),
+  plate: z.string(),
+  service: z.string(),
+  price_cents: z.number().int(),
+  status: z.enum(["scheduled", "cancelled"]),
+  operation_status: operationState,
+});
+export type AppointmentItem = z.infer<typeof appointmentItem>;
+
+export const operationQueue = z.object({
+  items: z.array(appointmentItem),
+  truncated: z.boolean(),
+  occupied: z.number().int().min(0),
+  capacity: z.number().int().nullable(),
+});
+export type OperationQueue = z.infer<typeof operationQueue>;
+export const operationQueueInput = z.object({ tenantId: uuid });
+
 export const agendaDay = z.object({
   day,
   today: day,
@@ -35,19 +102,7 @@ export const agendaDay = z.object({
       duration_minutes: z.number().int(),
     }),
   ),
-  appointments: z.array(
-    z.object({
-      id: uuid,
-      start: z.string(),
-      end: z.string(),
-      customer: z.string(),
-      vehicle: z.string(),
-      plate: z.string(),
-      service: z.string(),
-      price_cents: z.number().int(),
-      status: z.enum(["scheduled", "cancelled"]),
-    }),
-  ),
+  appointments: z.array(appointmentItem),
 });
 export type AgendaDay = z.infer<typeof agendaDay>;
 export type VehicleChoice = {
