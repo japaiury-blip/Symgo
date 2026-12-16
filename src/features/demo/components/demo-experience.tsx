@@ -44,14 +44,27 @@ type Screen =
   | "register-menu";
 
 const opportunities: HomeOpportunity[] = [
-  { kind: "return", title: "8 clientes no período de retorno", description: "Convide para a próxima lavagem" },
-  { kind: "birthday", title: "Aniversário de Carlos Lima", description: "Crie uma oportunidade especial" },
+  {
+    kind: "return",
+    title: "8 clientes no período de retorno",
+    description: "Convide para a próxima lavagem",
+  },
+  {
+    kind: "birthday",
+    title: "Aniversário de Carlos Lima",
+    description: "Crie uma oportunidade especial",
+  },
   { kind: "idle", title: "Preencha os horários ociosos", description: "Quarta-feira à tarde" },
 ];
 
 const pageTitles: Record<string, string> = {
-  agenda: "Minha agenda", register: "Novo agendamento", "register-menu": "Registrar",
-  evolution: "Minha evolução", more: "Meu negócio", customers: "Clientes", radar: "Ativar hoje",
+  agenda: "Minha agenda",
+  register: "Novo agendamento",
+  "register-menu": "Registrar",
+  evolution: "Minha evolução",
+  more: "Meu negócio",
+  customers: "Clientes",
+  radar: "Ativar hoje",
 };
 
 export function DemoExperience() {
@@ -291,9 +304,7 @@ export function DemoExperience() {
               {showHours && (
                 <div className="rounded-2xl border p-4">
                   <h2 className="font-medium">Horários de funcionamento</h2>
-                  <p className="text-sm text-muted-foreground">
-                    Segunda a sábado, 08h às 18h.
-                  </p>
+                  <p className="text-sm text-muted-foreground">Segunda a sábado, 08h às 18h.</p>
                 </div>
               )}
               <p className="text-center text-xs text-muted-foreground">
@@ -306,12 +317,21 @@ export function DemoExperience() {
     );
 
   const nav = (
-    screen === "customers" || screen === "radar" ? "more" : screen === "register" || screen === "register-menu" ? "home" : screen
+    screen === "customers" || screen === "radar"
+      ? "more"
+      : screen === "register" || screen === "register-menu"
+        ? "home"
+        : screen
   ) as Exclude<MerchantSection, "register">;
   return (
     <>
       <AppShell
-        navigation={<FloatingBottomNav active={nav} onNavigate={(next) => go(next === "register" ? "register-menu" : next)} />}
+        navigation={
+          <FloatingBottomNav
+            active={nav}
+            onNavigate={(next) => go(next === "register" ? "register-menu" : next)}
+          />
+        }
         className="max-w-md"
       >
         <div className="mb-6">
@@ -322,7 +342,10 @@ export function DemoExperience() {
               onNotifications={() => setNotice("Nenhuma notificação.")}
             />
           ) : (
-            <MerchantPageHeader title={pageTitles[screen] ?? "Meu negócio"} onBack={() => go("home")} />
+            <MerchantPageHeader
+              title={pageTitles[screen] ?? "Meu negócio"}
+              onBack={() => go("home")}
+            />
           )}
         </div>
         {notice && (
@@ -340,22 +363,57 @@ export function DemoExperience() {
             }}
             opportunities={opportunities}
             onNavigate={(target) => go(target === "register" ? "register-menu" : target)}
-            onOpportunity={(item) => { go("radar"); setNotice(item.title); }}
+            onOpportunity={(item) => {
+              go("radar");
+              setNotice(item.title);
+            }}
           />
         )}
         {screen === "register-menu" && (
           <section className="space-y-3">
             <h2 className="text-xl font-medium">O que deseja registrar?</h2>
-            <Button variant="outline" className="h-14 w-full justify-start" onClick={() => setNotice("Registro de vendas em desenvolvimento.")}><Wallet size={20} /> Nova venda</Button>
-            <Button variant="outline" className="h-14 w-full justify-start" onClick={() => go("register")}><CalendarDays size={20} /> Novo agendamento</Button>
-            <Button variant="outline" className="h-14 w-full justify-start" onClick={() => go("customers")}><Users size={20} /> Novo cliente</Button>
-            <Button variant="outline" className="h-14 w-full justify-start" onClick={() => { setQueue(false); go("agenda"); }}><CarFront size={20} /> Receber veículo</Button>
+            <Button
+              variant="outline"
+              className="h-14 w-full justify-start"
+              onClick={() => setNotice("Registro de vendas em desenvolvimento.")}
+            >
+              <Wallet size={20} /> Nova venda
+            </Button>
+            <Button
+              variant="outline"
+              className="h-14 w-full justify-start"
+              onClick={() => go("register")}
+            >
+              <CalendarDays size={20} /> Novo agendamento
+            </Button>
+            <Button
+              variant="outline"
+              className="h-14 w-full justify-start"
+              onClick={() => go("customers")}
+            >
+              <Users size={20} /> Novo cliente
+            </Button>
+            <Button
+              variant="outline"
+              className="h-14 w-full justify-start"
+              onClick={() => {
+                setQueue(false);
+                go("agenda");
+              }}
+            >
+              <CarFront size={20} /> Receber veículo
+            </Button>
           </section>
         )}
         {screen === "radar" && (
           <section className="space-y-3">
             {opportunities.map((item) => (
-              <button key={item.kind} type="button" className="w-full rounded-2xl bg-brand-canvas p-4 text-left" onClick={() => go(item.kind === "idle" ? "agenda" : "customers")}>
+              <button
+                key={item.kind}
+                type="button"
+                className="w-full rounded-2xl bg-brand-canvas p-4 text-left"
+                onClick={() => go(item.kind === "idle" ? "agenda" : "customers")}
+              >
                 <p className="font-medium">{item.title}</p>
                 <p className="text-sm text-muted-foreground">{item.description}</p>
               </button>
@@ -377,9 +435,7 @@ export function DemoExperience() {
               <p className="mt-2 text-3xl font-light">
                 {occupied}/{capacity}
               </p>
-              <p className="text-xs text-brand-mint">
-                {activeItems.length} veículos na operação
-              </p>
+              <p className="text-xs text-brand-mint">{activeItems.length} veículos na operação</p>
             </div>
             <Button className="w-full" variant="outline" onClick={() => go("register")}>
               <Plus size={18} /> Agendar
@@ -400,14 +456,10 @@ export function DemoExperience() {
         )}
         {screen === "register" && (
           <section className="space-y-4">
-            <p className="text-sm text-muted-foreground">
-              Selecione o serviço e o horário.
-            </p>
+            <p className="text-sm text-muted-foreground">Selecione o serviço e o horário.</p>
             <div className="space-y-3 rounded-2xl border bg-card p-4">
               <p className="font-medium">Cliente e veículo</p>
-              <p className="text-sm text-muted-foreground">
-                Novo cliente · veículo
-              </p>
+              <p className="text-sm text-muted-foreground">Novo cliente · veículo</p>
               <label className="block space-y-2 text-sm">
                 Serviço
                 <select
