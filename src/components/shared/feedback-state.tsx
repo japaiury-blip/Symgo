@@ -15,7 +15,12 @@ export function FeedbackState({ kind, title, description, action }: FeedbackStat
       role={kind === "error" ? "alert" : undefined}
       className="rounded-2xl border border-border bg-card p-6 text-center"
     >
-      <Icon className="mx-auto mb-3 text-muted-foreground" size={28} strokeWidth={1.5} aria-hidden="true" />
+      <Icon
+        className="mx-auto mb-3 text-muted-foreground"
+        size={28}
+        strokeWidth={1.5}
+        aria-hidden="true"
+      />
       <h2 className="text-lg font-medium">{title}</h2>
       <p className="mt-2 text-sm text-muted-foreground">{description}</p>
       {action && (
