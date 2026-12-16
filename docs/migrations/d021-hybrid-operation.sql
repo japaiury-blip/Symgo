@@ -14,7 +14,7 @@ create table public.work_orders (
  foreign key(tenant_id,customer_id,vehicle_id) references public.vehicles(tenant_id,customer_id,id) on delete restrict,
  foreign key(tenant_id,appointment_id) references public.appointments(tenant_id,id) on delete restrict,
  foreign key(tenant_id,created_by) references public.tenant_memberships(tenant_id,user_id) on delete restrict,
- check((source='booking' and appointment_id=id) or (source='walk_in' and appointment_id is null and received_at is not null and created_by is not null))
+ check((source='booking' and appointment_id is not null and appointment_id=id) or (source='walk_in' and appointment_id is null and received_at is not null and created_by is not null))
 );
 create unique index work_orders_one_active_vehicle on public.work_orders(tenant_id,vehicle_id)
  where operation_status in ('received','in_service','finishing','ready');
@@ -104,6 +104,9 @@ begin
   then return v_existing.id; end if;
   raise exception 'request mismatch' using errcode='22023';
  end if;
+ if exists(select 1 from public.appointments where tenant_id=p_tenant_id and request_id=p_request_id)
+ or exists(select 1 from public.appointment_events where tenant_id=p_tenant_id and request_id=p_request_id)
+ or exists(select 1 from public.work_order_events where tenant_id=p_tenant_id and request_id=p_request_id) then raise exception 'request mismatch' using errcode='22023'; end if;
  select attendance_mode into v_mode from public.tenant_operation_settings where tenant_id=p_tenant_id;
  if v_mode is null or v_mode='booking' then raise exception 'walk-in disabled' using errcode='23514'; end if;
  if not exists(select 1 from public.vehicles where tenant_id=p_tenant_id and customer_id=p_customer_id and id=p_vehicle_id) then raise exception 'invalid vehicle' using errcode='22023'; end if;
@@ -143,6 +146,7 @@ begin
   if v_existing.customer_id=p_customer_id and v_existing.vehicle_id=p_vehicle_id and v_existing.service_id=p_service_id and v_existing.starts_at=v_start then return v_existing.id; end if;
   raise exception 'request mismatch' using errcode='22023';
  end if;
+ if exists(select 1 from public.work_orders where tenant_id=p_tenant_id and request_id=p_request_id) then raise exception 'request mismatch' using errcode='22023'; end if;
  if not exists(select 1 from public.tenant_operation_settings where tenant_id=p_tenant_id and attendance_mode in ('booking','hybrid')) then raise exception 'booking disabled' using errcode='23514'; end if;
  if p_day>(now() at time zone v_zone)::date+90 or v_start<=now() then raise exception 'invalid date' using errcode='22023'; end if;
  select simultaneous_capacity into v_capacity from public.tenant_operation_settings where tenant_id=p_tenant_id;
