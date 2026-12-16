@@ -48,7 +48,7 @@ export const demoAppointments: AppointmentItem[] = examples.map((item, index) =>
     id: `f0000000-0000-4000-8000-${String(index + 11).padStart(12, "0")}`,
     start: start.toISOString(),
     end: new Date(start.getTime() + 45 * 60_000).toISOString(),
-    customer: "Cliente exemplo " + (index + 1),
+    customer: index < 2 ? "Carlos Lima" : "Cliente exemplo " + (index + 1),
     vehicle: item.vehicle,
     plate: "DEM1A" + String(index + 1).padStart(2, "0"),
     service: item.service,
