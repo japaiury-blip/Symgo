@@ -1,5 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { trackingToken, trackingMessage, trackingWhatsApp, trackingProjection } from "./tracking-input";
+import {
+  trackingToken,
+  trackingMessage,
+  trackingWhatsApp,
+  trackingProjection,
+} from "./tracking-input";
 
 describe("tracking privacy and sharing", () => {
   it("requires an opaque 256-bit hex token", () => {
@@ -15,7 +20,17 @@ describe("tracking privacy and sharing", () => {
     expect(trackingWhatsApp("invalid", message)).toBeNull();
   });
   it("strips unexpected private projection fields", () => {
-    const result = trackingProjection.parse({ business: "Example", vehicle: "Corolla", plate_masked: "ABC••23", state: "received", updated_at: "2026-12-16T00:00:00Z", timezone: "America/Bahia", scheduled_at: null, items: [{name:"Lavagem",price_cents:5000,quantity:1}], phone:"private" });
+    const result = trackingProjection.parse({
+      business: "Example",
+      vehicle: "Corolla",
+      plate_masked: "ABC••23",
+      state: "received",
+      updated_at: "2026-12-16T00:00:00Z",
+      timezone: "America/Bahia",
+      scheduled_at: null,
+      items: [{ name: "Lavagem", price_cents: 5000, quantity: 1 }],
+      phone: "private",
+    });
     expect(result).not.toHaveProperty("phone");
   });
 });
