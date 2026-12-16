@@ -14,9 +14,15 @@ describe("isolated visual demonstration", () => {
     expect(screen.getByLabelText("E-mail")).toHaveAttribute("readonly");
     expect(screen.getByLabelText("Senha")).toHaveAttribute("readonly");
     fireEvent.click(screen.getByRole("button", { name: "Entrar" }));
-    expect(screen.getByRole("heading", { name: "Olá, empreendedor." })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "João Santos" })).toBeInTheDocument();
+    expect(screen.getByText("R$ 28.400,00")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Ocultar valores" }));
+    expect(screen.queryByText("R$ 28.400,00")).not.toBeInTheDocument();
+    expect(screen.queryByText("R$ 1.280,00")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Mostrar valores" }));
+    expect(screen.getByText("R$ 28.400,00")).toBeInTheDocument();
     fireEvent.click(screen.getAllByRole("button", { name: "Agenda" })[0]!);
-    expect(screen.getByRole("heading", { name: "Agenda" })).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Minha agenda" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Iniciar acabamento" }));
     expect(screen.getByRole("button", { name: "Marcar como pronto" })).toBeInTheDocument();
   });
