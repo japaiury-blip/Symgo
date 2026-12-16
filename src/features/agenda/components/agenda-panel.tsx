@@ -13,11 +13,16 @@ import {
   registerVehicle,
   receiveWalkIn,
   changeAttendanceMode,
+  changeServiceAttendanceMode,
+  searchCustomers,
+  attachVehicle,
 } from "../application/agenda-actions";
 import {
   bookingInput,
   walkInInput,
   attendanceMode,
+  serviceAttendanceMode,
+  type ServiceAttendanceMode,
   type AttendanceMode,
   minuteLabel,
   moneyLabel,
@@ -31,6 +36,7 @@ import {
   type VehicleChoice,
 } from "../domain/agenda-input";
 
+import { attachVehicleInput, type CustomerList } from "@/features/customers/domain/customer-input";
 import { OperationCard } from "./operation-card";
 
 const field = "min-h-12 w-full min-w-0 rounded-xl border border-input bg-card px-3 text-base";
@@ -63,6 +69,12 @@ export function AgendaPanel({
   const [plate, setPlate] = useState("");
   const [vehicle, setVehicle] = useState<VehicleChoice | null>(null);
   const [missing, setMissing] = useState(false);
+  const [customerQuery, setCustomerQuery] = useState("");
+  const [customerMatches, setCustomerMatches] = useState<CustomerList>([]);
+  const [existingCustomer, setExistingCustomer] = useState<CustomerList[number] | null>(null);
+  const [searchedCustomers, setSearchedCustomers] = useState(false);
+  const [serviceModeDrafts, setServiceModeDrafts] = useState<Record<string, ServiceAttendanceMode>>({});
+  const linkRequest = useRef<{ key: string; id: string } | null>(null);
   const [serviceId, setServiceId] = useState("");
   const [serviceIds, setServiceIds] = useState<string[]>([]);
   const [modeDraft, setModeDraft] = useState<AttendanceMode | null>(null);
@@ -70,6 +82,7 @@ export function AgendaPanel({
   const mode = queue?.attendance_mode;
   const canReceive = mode === "queue" || mode === "hybrid";
   const canBook = mode === "booking" || mode === "hybrid";
+  const eligibleServices = agenda?.services.filter((service) => view === "queue" ? service.attendance_mode !== "booking" : service.attendance_mode !== "queue") ?? [];
   const [slots, setSlots] = useState<number[] | null>(null);
   const [minute, setMinute] = useState<number | null>(null);
   const registration = useRef<{ key: string; customerId: string; vehicleId: string } | null>(null);
@@ -135,6 +148,10 @@ export function AgendaPanel({
       }
       setVehicle(null);
       setMissing(false);
+      setExistingCustomer(null);
+      setCustomerQuery("");
+      setCustomerMatches([]);
+      setSearchedCustomers(false);
       clearSlots();
       const result = await findVehicle({ data: input.data });
       if (!result.ok) {
@@ -143,6 +160,19 @@ export function AgendaPanel({
       }
       setVehicle(result.value);
       setMissing(!result.value);
+    });
+  }
+
+  function searchExisting(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    void run(async () => {
+      setExistingCustomer(null);
+      setSearchedCustomers(false);
+      setCustomerMatches([]);
+      const result = await searchCustomers({ data: { tenantId, query: customerQuery.trim() } });
+      if (!result.ok) { setError(result.message); return; }
+      setCustomerMatches(result.value);
+      setSearchedCustomers(true);
     });
   }
 
@@ -157,6 +187,21 @@ export function AgendaPanel({
       model: String(form.get("model") ?? "").trim(),
     };
     void run(async () => {
+      if (existingCustomer) {
+        const payload = { tenantId, customerId: existingCustomer.id, model: values.model, plate: values.plate };
+        const key = JSON.stringify(payload);
+        if (linkRequest.current?.key !== key) linkRequest.current = { key, id: crypto.randomUUID() };
+        const input = attachVehicleInput.safeParse({ ...payload, vehicleId: linkRequest.current.id });
+        if (!input.success) { setError("Confira a placa e o modelo."); return; }
+        const result = await attachVehicle({ data: input.data });
+        if (!result.ok) { setError(result.message); return; }
+        setVehicle({ id: result.value, customerId: existingCustomer.id, name: existingCustomer.name, model: input.data.model, plate: input.data.plate });
+        setMissing(false);
+        setExistingCustomer(null);
+        linkRequest.current = null;
+        clearSlots();
+        return;
+      }
       const key = JSON.stringify(values);
       if (registration.current?.key !== key) {
         registration.current = {
@@ -186,8 +231,23 @@ export function AgendaPanel({
     });
   }
 
+  function saveServiceMode(serviceId: string) {
+    const mode = serviceModeDrafts[serviceId];
+    if (!mode || !canConfigure) return;
+    void run(async () => {
+      const result = await changeServiceAttendanceMode({ data: { tenantId, serviceId, mode } });
+      if (!result.ok) { setError(result.message); return; }
+      setServiceModeDrafts({});
+      setServiceIds([]);
+      setServiceId("");
+      clearSlots();
+      setNotice("Modelo do serviço atualizado.");
+      setRevision((value) => value + 1);
+    });
+  }
+
   function availability() {
-    if (!agenda || !vehicle || !serviceId) return;
+    if (!agenda || !vehicle || !eligibleServices.some((service) => service.id === serviceId)) return;
     const data = { tenantId, day: agenda.day, serviceId, vehicleId: vehicle.id };
     void run(async () => {
       clearSlots();
@@ -201,7 +261,7 @@ export function AgendaPanel({
   }
 
   function reserve() {
-    if (!agenda || !vehicle || !serviceId || minute === null) return;
+    if (!agenda || !vehicle || !eligibleServices.some((service) => service.id === serviceId) || minute === null) return;
     const values = {
       tenantId,
       day: agenda.day,
@@ -235,7 +295,7 @@ export function AgendaPanel({
   }
 
   function receive() {
-    if (!vehicle || !serviceIds.length || !canReceive) return;
+    if (!vehicle || !serviceIds.length || !canReceive || serviceIds.some((id) => !eligibleServices.some((service) => service.id === id))) return;
     const values = {
       tenantId,
       customerId: vehicle.customerId,
@@ -406,6 +466,10 @@ export function AgendaPanel({
                 setPlate(event.target.value.toUpperCase());
                 setVehicle(null);
                 setServiceIds([]);
+                setExistingCustomer(null);
+                setCustomerQuery("");
+                setCustomerMatches([]);
+                setSearchedCustomers(false);
                 setMissing(false);
                 clearSlots();
               }}
@@ -415,33 +479,30 @@ export function AgendaPanel({
             </Button>
           </form>
           {missing && (
-            <form onSubmit={register} className="space-y-3">
-              <p className="text-sm text-muted-foreground">
-                Veículo não cadastrado. Cadastre o cliente e o veículo.
-              </p>
-              <label className="block space-y-1 text-sm">
-                Cliente
-                <input
-                  className={field}
-                  name="name"
-                  autoComplete="off"
-                  maxLength={120}
-                  required
-                  disabled={busy}
-                />
-              </label>
-              <label className="block space-y-1 text-sm">
-                Telefone (opcional)
-                <input className={field} name="phone" type="tel" maxLength={24} disabled={busy} />
-              </label>
-              <label className="block space-y-1 text-sm">
-                Modelo do veículo
-                <input className={field} name="model" maxLength={100} required disabled={busy} />
-              </label>
-              <Button type="submit" className="w-full" disabled={busy}>
-                Cadastrar
-              </Button>
-            </form>
+            <div className="space-y-3">
+              <p className="text-sm text-muted-foreground">Veículo não cadastrado. Vincule a um cliente existente ou cadastre um novo.</p>
+              <form className="flex gap-2" onSubmit={searchExisting}>
+                <input className={field} aria-label="Buscar cliente existente" placeholder="Nome, telefone ou placa" value={customerQuery} maxLength={120} disabled={busy} onChange={(event) => { setCustomerQuery(event.target.value); setExistingCustomer(null); setSearchedCustomers(false); setCustomerMatches([]); }} />
+                <Button variant="outline" type="submit" disabled={busy || !customerQuery.trim()}><Search size={18} /> Buscar cliente</Button>
+              </form>
+              {searchedCustomers && !customerMatches.length && <p className="text-sm text-muted-foreground">Nenhum cliente localizado.</p>}
+              {customerMatches.map((customer) => (
+                <Button key={customer.id} type="button" variant={existingCustomer?.id === customer.id ? "default" : "outline"} className="h-auto min-h-12 w-full justify-start whitespace-normal text-left" aria-pressed={existingCustomer?.id === customer.id} disabled={busy} onClick={() => setExistingCustomer(customer)}>
+                  {customer.name} · {customer.vehicle_count} veículos · {customer.phone ?? "Sem telefone"}
+                </Button>
+              ))}
+              {existingCustomer && <Button variant="ghost" disabled={busy} onClick={() => setExistingCustomer(null)}>Cadastrar outro cliente</Button>}
+              <form onSubmit={register} className="space-y-3">
+                {existingCustomer ? <p className="text-sm font-medium">Vincular a {existingCustomer.name}</p> : (
+                  <>
+                    <label className="block space-y-1 text-sm">Novo cliente<input className={field} name="name" autoComplete="off" maxLength={120} required disabled={busy} /></label>
+                    <label className="block space-y-1 text-sm">Telefone (opcional)<input className={field} name="phone" type="tel" maxLength={24} disabled={busy} /></label>
+                  </>
+                )}
+                <label className="block space-y-1 text-sm">Modelo do veículo<input className={field} name="model" maxLength={100} required disabled={busy} /></label>
+                <Button type="submit" className="w-full" disabled={busy}>{existingCustomer ? "Vincular veículo" : "Cadastrar"}</Button>
+              </form>
+            </div>
           )}
           {vehicle && (
             <>
@@ -457,7 +518,7 @@ export function AgendaPanel({
               {view === "queue" ? (
                 <div className="space-y-3">
                   <p className="text-sm font-medium">Selecione os serviços</p>
-                  {agenda.services.map((service) => (
+                  {eligibleServices.map((service) => (
                     <label
                       key={service.id}
                       className="flex items-center gap-3 rounded-xl border p-3 text-sm"
@@ -481,7 +542,7 @@ export function AgendaPanel({
                   <p className="text-sm font-medium">
                     Total:{" "}
                     {moneyLabel(
-                      agenda.services
+                      eligibleServices
                         .filter((service) => serviceIds.includes(service.id))
                         .reduce((sum, service) => sum + service.price_cents, 0),
                     )}
@@ -509,7 +570,7 @@ export function AgendaPanel({
                       }}
                     >
                       <option value="">Selecione</option>
-                      {agenda.services.map((service) => (
+                      {eligibleServices.map((service) => (
                         <option key={service.id} value={service.id}>
                           {service.name} · {moneyLabel(service.price_cents)} ·{" "}
                           {service.duration_minutes} min
@@ -597,10 +658,30 @@ export function AgendaPanel({
               )}
             </div>
           )}
+          {canConfigure && mode && (
+            <details className="rounded-xl border p-3">
+              <summary className="cursor-pointer text-sm font-medium">Modelos por serviço</summary>
+              <div className="mt-3 space-y-3">
+                {agenda.services.map((service) => (
+                  <div key={service.id} className="space-y-2">
+                    <label className="block text-sm">{service.name}
+                      <select className={field} value={serviceModeDrafts[service.id] ?? service.attendance_mode ?? "inherit"} disabled={busy} onChange={(event) => { const parsed = serviceAttendanceMode.safeParse(event.target.value); if (parsed.success) setServiceModeDrafts((current) => ({ ...current, [service.id]: parsed.data })); }}>
+                        <option value="inherit">Mesmo do estabelecimento</option>
+                        {mode !== "booking" && <option value="queue">Ordem de chegada</option>}
+                        {mode !== "queue" && <option value="booking">Somente agendamento</option>}
+                        <option value="hybrid">Ambos, conforme estabelecimento</option>
+                      </select>
+                    </label>
+                    {serviceModeDrafts[service.id] && serviceModeDrafts[service.id] !== service.attendance_mode && <Button variant="outline" className="w-full" disabled={busy} onClick={() => saveServiceMode(service.id)}>Salvar serviço</Button>}
+                  </div>
+                ))}
+              </div>
+            </details>
+          )}
           {canReceive ? (
             <Button
               className="w-full"
-              disabled={busy || !agenda.services.length}
+              disabled={busy || !eligibleServices.length}
               onClick={() => {
                 setFormOpen((value) => !value);
                 setError("");
