@@ -1,0 +1,20 @@
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it, vi } from "vitest";
+import { FloatingBottomNav } from "./floating-bottom-nav";
+
+afterEach(cleanup);
+
+describe("FloatingBottomNav", () => {
+  it("marks the active section and exposes five labeled buttons", () => {
+    render(<FloatingBottomNav active="home" onNavigate={vi.fn()} />);
+    expect(screen.getByRole("button", { name: "Início" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getAllByRole("button")).toHaveLength(5);
+  });
+
+  it("dispatches navigation without coupling to the router", () => {
+    const onNavigate = vi.fn();
+    render(<FloatingBottomNav active="agenda" onNavigate={onNavigate} />);
+    fireEvent.click(screen.getByRole("button", { name: "Registrar" }));
+    expect(onNavigate).toHaveBeenCalledWith("register");
+  });
+});
