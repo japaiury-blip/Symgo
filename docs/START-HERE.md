@@ -61,3 +61,6 @@ Primeira migration híbrida aplicada/versionada (20261216133910), testes SQL de 
 
 ## D022
 CI estrito D021 49810892905 confirmado success. Migration D022 20261216135614_hybrid_capacity_and_customer_relationship aplicada/versionada, regressões e testes CRM/capacidade aprovados; ler DATABASE/AGENDA/ONBOARDING. Modo global no onboarding, restrições por serviço, múltiplos veículos por cliente, histórico e busca integrados no código. CI D022 08866fdb11cbed69c1eb332eda5ef951edd067aa a verificar/restaurar estrito. Próximo: reserva multi-serviço, concorrência e tracking. Não ativar flags ou publicar.
+
+## D023
+Migration 20261216140659_multi_service_reservations aplicada/versionada. SQL D014/D021/D022/D023 PASS, tipos regenerados, UI multi-serviço integrada. CI D022 falhou apenas em formatação; corrigida no D023, conferir CI 7cafc59d3876cca832d1e993423d1ec3e9147a71 e restaurar workflow estrito. Próximo tracking seguro conforme HYBRID-PRODUCT.md. Manter flags desativadas, sem deploy.
