@@ -16,7 +16,10 @@ import { BusinessSetup } from "@/features/onboarding/components/business-setup";
 import type { BusinessInput } from "@/features/onboarding/domain/business-input";
 import { saveOperationSetup } from "@/features/onboarding/application/operation-actions";
 import { OperationSetup } from "@/features/onboarding/components/operation-setup";
-import { nextOperationStep, type OperationInput } from "@/features/onboarding/domain/operation-input";
+import {
+  nextOperationStep,
+  type OperationInput,
+} from "@/features/onboarding/domain/operation-input";
 
 type Tenant = Extract<AuthState, { kind: "signed-in" }>["tenants"][number];
 
@@ -207,7 +210,15 @@ export function AuthGate({
     const step = selected.completedSteps ? nextOperationStep(selected.completedSteps) : null;
     if (state.onboarding && step && (selected.role === "owner" || selected.role === "manager")) {
       return (
-        <OperationSetup key={selected.id + step} tenantId={selected.id} step={step} busy={busy} error={error} onSubmit={saveOperation} onSignOut={signOut} />
+        <OperationSetup
+          key={selected.id + step}
+          tenantId={selected.id}
+          step={step}
+          busy={busy}
+          error={error}
+          onSubmit={saveOperation}
+          onSignOut={signOut}
+        />
       );
     }
     return children(selected, signOut, busy, error);
