@@ -35,7 +35,9 @@ export function summarizeOperation(
     summary: {
       total: today.length,
       expected: expected.length,
-      inService: queue.filter((item) => item.operation_status === "in_service" || item.operation_status === "finishing").length,
+      inService: queue.filter(
+        (item) => item.operation_status === "in_service" || item.operation_status === "finishing",
+      ).length,
       ready: ready.length,
     },
     activities,
