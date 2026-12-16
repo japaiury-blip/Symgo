@@ -90,3 +90,6 @@ Cadastro > configuração > Connect > reserva > agenda > atendimento > venda/pag
 
 ## D008 — A01–A03 visual aprovado
 Login dark contínuo, formas orgânicas no topo, marca central, título único, email/senha, mostrar senha, recuperação, CTA gradiente, Google quando habilitado, link Criar minha conta. Cadastro e reset no mesmo layout, sem texto comercial. Apple previsto em fase futura. AuthScreen presentacional recebe ações de controlador; só conectar rotas definitivas após SDK/sessão/autorização e testes, sem simular sucesso de login. Painel interno claro preservado.
+
+## D017 — revisão de navegação aprovada
+Cabeçalho merchant com saudação na Home ou título nas demais páginas; sem nome do app. Cápsula inferior preta Início/Agenda/Evolução/Mais; + circular à direita, ação Registrar, sem rótulo visível. Home com banner faturamento orgânico, glass, eye toggle, quatro atalhos e Ativar hoje. Preview implementado; menu de registro encaminha ações disponíveis, venda ainda indisponível e clientes ainda em revisão. Não declarar funções comerciais prontas.
