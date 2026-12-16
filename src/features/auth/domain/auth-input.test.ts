@@ -9,7 +9,8 @@ describe("authentication input", () => {
   });
   it("requires a stronger password when creating or recovering an account", () => {
     expect(
-      authInput.safeParse({ mode: "signup", email: "a@example.invalid", password: "short" }).success,
+      authInput.safeParse({ mode: "signup", email: "a@example.invalid", password: "short" })
+        .success,
     ).toBe(false);
     expect(
       authInput.safeParse({ mode: "new-password", password: "long-test-password" }).success,
