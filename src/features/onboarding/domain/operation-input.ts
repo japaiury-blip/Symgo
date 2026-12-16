@@ -1,10 +1,12 @@
 import { z } from "zod";
 
-const day = z.object({
-  weekday: z.number().int().min(0).max(6),
-  opens_minute: z.number().int().min(0).max(1439),
-  closes_minute: z.number().int().min(1).max(1440),
-}).refine((value) => value.opens_minute < value.closes_minute);
+const day = z
+  .object({
+    weekday: z.number().int().min(0).max(6),
+    opens_minute: z.number().int().min(0).max(1439),
+    closes_minute: z.number().int().min(1).max(1440),
+  })
+  .refine((value) => value.opens_minute < value.closes_minute);
 
 const service = z.object({
   name: z.string().trim().min(2).max(100),
@@ -19,18 +21,25 @@ export const operationInput = z.discriminatedUnion("step", [
     step: z.literal("hours"),
     payload: z.object({
       capacity: z.number().int().min(1).max(50),
-      days: z.array(day).min(1).max(7).refine(
-        (days) => new Set(days.map((item) => item.weekday)).size === days.length,
-      ),
+      days: z
+        .array(day)
+        .min(1)
+        .max(7)
+        .refine((days) => new Set(days.map((item) => item.weekday)).size === days.length),
     }),
   }),
   z.object({
     tenantId: z.string().uuid(),
     step: z.literal("services"),
     payload: z.object({
-      services: z.array(service).min(1).max(20).refine(
-        (services) => new Set(services.map((item) => item.name.toLowerCase())).size === services.length,
-      ),
+      services: z
+        .array(service)
+        .min(1)
+        .max(20)
+        .refine(
+          (services) =>
+            new Set(services.map((item) => item.name.toLowerCase())).size === services.length,
+        ),
     }),
   }),
 ]);
