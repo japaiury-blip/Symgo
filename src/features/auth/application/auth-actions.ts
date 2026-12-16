@@ -101,7 +101,8 @@ export const submitAuth = createServerFn({ method: "POST" })
       if (error) return { ok: false, message: unavailable };
       const logout = await client.auth.signOut({ scope: "local" });
       setRecoveryUser(null);
-      if (logout.error) return { ok: false, message: "Senha alterada. Encerre a sessão novamente." };
+      if (logout.error)
+        return { ok: false, message: "Senha alterada. Encerre a sessão novamente." };
       return { ok: true, next: "password-updated" };
     } catch {
       return { ok: false, message: unavailable };
