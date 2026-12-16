@@ -10,6 +10,7 @@ import { AuthGate } from "@/features/auth/components/auth-gate";
 import { Button } from "@/components/ui/button";
 import { SalePanel } from "@/features/sales/components/sale-panel";
 import { FinancePanel } from "@/features/finance/components/finance-panel";
+import { StockPanel } from "@/features/stock/components/stock-panel";
 import { CustomerPanel } from "@/features/customers/components/customer-panel";
 import { AgendaPanel } from "@/features/agenda/components/agenda-panel";
 import { loadAgendaDay, loadOperationQueue } from "@/features/agenda/application/agenda-actions";
@@ -23,7 +24,7 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-type MerchantPage = MerchantSection | "finance" | "customers" | "sale";
+type MerchantPage = MerchantSection | "finance" | "stock" | "customers" | "sale";
 
 const titles: Record<MerchantPage, string> = {
   home: "Início",
@@ -31,6 +32,7 @@ const titles: Record<MerchantPage, string> = {
   register: "Registrar",
   operation: "Operação",
   finance: "Financeiro",
+  stock: "Estoque",
   sale: "Comanda",
   customers: "Clientes",
   more: "Meu negócio",
@@ -134,7 +136,7 @@ function MerchantPreview({
   }, [tenantId, section, homeRevision]);
 
   function navigate(next: MerchantPage) {
-    if (next === "finance" && role !== "owner") return;
+    if ((next === "finance" || next === "stock") && role !== "owner") return;
     if (next === "sale" && !canReceivePayments) {
       setNotice("Acesso a recebimentos não autorizado.");
       return;
@@ -146,7 +148,7 @@ function MerchantPreview({
     setNotice("");
     setOpenForm(false);
     setSection(next);
-    if (next === "finance" || next === "customers") setActive("more");
+    if (next === "finance" || next === "stock" || next === "customers") setActive("more");
     else if (next === "sale") setActive("home");
     else if (next !== "register") setActive(next);
   }
@@ -211,6 +213,8 @@ function MerchantPreview({
         />
       ) : section === "finance" && role === "owner" ? (
         <FinancePanel key={tenantId} tenantId={tenantId} />
+      ) : section === "stock" && role === "owner" ? (
+        <StockPanel key={tenantId} tenantId={tenantId} />
       ) : section === "customers" ? (
         <CustomerPanel key={tenantId} tenantId={tenantId} />
       ) : section === "agenda" || section === "operation" ? (
@@ -279,6 +283,11 @@ function MerchantPreview({
           {section === "more" && role === "owner" && (
             <Button variant="outline" className="w-full" onClick={() => navigate("finance")}>
               Financeiro
+            </Button>
+          )}
+          {section === "more" && role === "owner" && (
+            <Button variant="outline" className="w-full" onClick={() => navigate("stock")}>
+              Estoque
             </Button>
           )}
           <FeedbackState
