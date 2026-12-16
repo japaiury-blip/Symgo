@@ -20,6 +20,10 @@ import {
   operationQueueInput,
   transitionInput,
   operationState,
+  attendanceMode,
+  attendanceModeInput,
+  walkInInput,
+  type AttendanceMode,
   type OperationQueue,
   type OperationState,
 } from "../domain/agenda-input";
@@ -222,6 +226,46 @@ export const advanceAppointment = createServerFn({ method: "POST" })
         };
       }
       const parsed = operationState.safeParse(response.data);
+      if (response.error || !parsed.success) return { ok: false, message: unavailable };
+      return { ok: true, value: parsed.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const receiveWalkIn = createServerFn({ method: "POST" })
+  .inputValidator(walkInInput)
+  .handler(async ({ data }): Promise<Result<string>> => {
+    try {
+      const { server, userId } = await staffContext(data.tenantId);
+      const response = await server.rpc("receive_walk_in", {
+        p_tenant_id: data.tenantId,
+        p_user_id: userId,
+        p_request_id: data.requestId,
+        p_customer_id: data.customerId,
+        p_vehicle_id: data.vehicleId,
+        p_service_ids: data.serviceIds,
+      });
+      if (response.error?.code === "23514")
+        return { ok: false, message: "Confira o modo de atendimento e se o veículo já está na fila ou tem reserva hoje." };
+      if (response.error || !response.data) return { ok: false, message: unavailable };
+      return { ok: true, value: response.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const changeAttendanceMode = createServerFn({ method: "POST" })
+  .inputValidator(attendanceModeInput)
+  .handler(async ({ data }): Promise<Result<AttendanceMode>> => {
+    try {
+      const { server, userId } = await staffContext(data.tenantId);
+      const response = await server.rpc("set_attendance_mode", {
+        p_tenant_id: data.tenantId,
+        p_user_id: userId,
+        p_mode: data.mode,
+      });
+      const parsed = attendanceMode.safeParse(response.data);
       if (response.error || !parsed.success) return { ok: false, message: unavailable };
       return { ok: true, value: parsed.data };
     } catch {
