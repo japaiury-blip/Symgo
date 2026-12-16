@@ -14,12 +14,65 @@ export type Database = {
   }
   public: {
     Tables: {
+      appointment_events: {
+        Row: {
+          actor_user_id: string
+          appointment_id: string
+          id: string
+          next_state: string
+          occurred_at: string
+          previous_state: string
+          reason: string | null
+          request_id: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          actor_user_id: string
+          appointment_id: string
+          id?: string
+          next_state: string
+          occurred_at?: string
+          previous_state: string
+          reason?: string | null
+          request_id: string
+          tenant_id: string
+        }
+        Update: {
+          actor_user_id?: string
+          appointment_id?: string
+          id?: string
+          next_state?: string
+          occurred_at?: string
+          previous_state?: string
+          reason?: string | null
+          request_id?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointment_events_tenant_id_actor_user_id_fkey"
+            columns: ["tenant_id", "actor_user_id"]
+            isOneToOne: false
+            referencedRelation: "tenant_memberships"
+            referencedColumns: ["tenant_id", "user_id"]
+          },
+          {
+            foreignKeyName: "appointment_events_tenant_id_appointment_id_fkey"
+            columns: ["tenant_id", "appointment_id"]
+            isOneToOne: false
+            referencedRelation: "appointments"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       appointments: {
         Row: {
           created_at: string
           customer_id: string
           ends_at: string
           id: string
+          operation_status: string
           price_cents: number
           request_id: string
           service_id: string
@@ -35,6 +88,7 @@ export type Database = {
           customer_id: string
           ends_at: string
           id?: string
+          operation_status?: string
           price_cents: number
           request_id: string
           service_id: string
@@ -49,6 +103,7 @@ export type Database = {
           customer_id?: string
           ends_at?: string
           id?: string
+          operation_status?: string
           price_cents?: number
           request_id?: string
           service_id?: string
@@ -474,6 +529,10 @@ export type Database = {
         }
         Returns: number[]
       }
+      read_operation_queue: {
+        Args: { p_tenant_id: string; p_user_id: string }
+        Returns: Json
+      }
       read_published_connect: { Args: { p_slug: string }; Returns: Json }
       register_customer_vehicle: {
         Args: {
@@ -509,6 +568,18 @@ export type Database = {
           p_user_id: string
         }
         Returns: boolean
+      }
+      transition_appointment: {
+        Args: {
+          p_appointment_id: string
+          p_expected: string
+          p_next: string
+          p_reason: string
+          p_request_id: string
+          p_tenant_id: string
+          p_user_id: string
+        }
+        Returns: string
       }
     }
     Enums: {
