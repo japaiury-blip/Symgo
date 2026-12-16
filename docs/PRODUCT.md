@@ -5,8 +5,8 @@ Gestão que gera crescimento. SaaS mobile-first para lava-jatos e estéticas aut
 Três experiências: painel da empresa, Symgo Connect (consumidor), administração interna da plataforma.
 
 ## Escopo funcional
-- Home: saudação, faturamento, movimento diário, ações rápidas, Ativar hoje, desempenho, visitas Connect e meta.
-- Agenda/operação: calendário diário/semanal, capacidade por horário e duração, reservas internas e online, fila, etapas de serviço e previsão de retirada, cancelamento, venda e pagamento.
+- Home: saudação, operação diária, ações rápidas, próximas atividades e Ativar hoje; totais financeiros separados em Mais > Financeiro (D019/D020).
+- Agenda/operação: modo ordem de chegada, agendamento exclusivo ou híbrido; atendimento independente, reserva opcional, serviços múltiplos, calendário e fila única, capacidade e previsão, etapas e tracking (D020).
 - Clientes/veículos: cadastro, histórico, consumo total, visitas, permissões de contato, aniversários, múltiplos veículos; identificação segura do consumidor e acesso ao próprio painel.
 - Connect: link de bio inteligente personalizável; logo, capa, cor, bio, horários, blocos ativáveis/reordenáveis. Agendamento, disponibilidade instantânea, catálogo, acompanhamento, clube, portfólio antes/depois, ofertas com validade, solicitação de orçamento, WhatsApp e localização. Dados operacionais sincronizados, não recadastrados. Link ideal slug.symgo.com; alternativa por path. Domínio não confirmado.
 - Inteligência: radar, previsão de retorno por serviço/histórico, clientes inativos, aniversário, ocupação baixa, upsell quando apropriado; fila de contato manual e campanhas com mensagens sugeridas e consentimento. Registrar ação, resposta e venda associada, sem atribuir causalidade não demonstrada.
@@ -23,3 +23,6 @@ Fora do MVP: IA paga, mensagens automáticas, rede social, ERP fiscal, editor de
 
 ## D019 — operação primeiro
 Home única para proprietário, gerente e operador, sem resumo monetário. Próximas atividades seguidas do radar Ativar hoje. Evolução financeira acessível por Mais > Financeiro; dono tem acesso, gerente somente com permissão explícita futura, operador sem acesso a totais. Ocultar interface não é autorização: implementar e testar permissões no servidor e banco antes de liberar dados financeiros. Valores individuais necessários à operação são distintos de totais gerenciais.
+
+## D020 — escopo aprovado
+Contrato de produto vigente: [HYBRID-PRODUCT.md](HYBRID-PRODUCT.md). Inclui venda de produtos, estoque comercial e operacional, CRM com múltiplos veículos, link individual/QR e WhatsApp manual, loja no Connect e Mercado Pago (sandbox antes de ativar), fidelidade, pacotes, frotas, notificações opcionais. Atendimento é entidade central, não depende de agendamento. Não significa funcionalidades já entregues; fases e gates no contrato. Preço e custos comerciais continuam sujeitos a validação.
