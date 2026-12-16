@@ -14,6 +14,7 @@ import {
 import { AppShell } from "@/components/shared/app-shell";
 import { MerchantPageHeader } from "@/components/shared/merchant-page-header";
 import { MerchantHome, type HomeOpportunity } from "@/features/home/components/merchant-home";
+import { summarizeOperation } from "@/features/home/domain/operation-summary";
 import { Button } from "@/components/ui/button";
 import { MetricTile } from "@/components/shared/metric-tile";
 import { FloatingBottomNav, type MerchantSection } from "@/components/shared/floating-bottom-nav";
@@ -41,7 +42,8 @@ type Screen =
   | "connect"
   | "customers"
   | "radar"
-  | "register-menu";
+  | "register-menu"
+  | "finance";
 
 const opportunities: HomeOpportunity[] = [
   {
@@ -61,7 +63,8 @@ const pageTitles: Record<string, string> = {
   agenda: "Minha agenda",
   register: "Novo agendamento",
   "register-menu": "Registrar",
-  evolution: "Minha evolução",
+  operation: "Operação",
+  finance: "Financeiro",
   more: "Meu negócio",
   customers: "Clientes",
   radar: "Ativar hoje",
@@ -77,13 +80,12 @@ export function DemoExperience() {
   const [showServices, setShowServices] = useState(true);
   const [showHours, setShowHours] = useState(true);
   const [items, setItems] = useState(() => demoAppointments.map((item) => ({ ...item })));
-  const [queue, setQueue] = useState(false);
   const [notice, setNotice] = useState("");
   const [period, setPeriod] = useState("7");
   const [selectedService, setSelectedService] = useState("premium");
   const [selectedSlot, setSelectedSlot] = useState("14:00");
   const [customerSearch, setCustomerSearch] = useState("");
-  const [capacity, setCapacity] = useState(2);
+  const [capacity, setCapacity] = useState(3);
   const [services, setServices] = useState(demoServices);
   const occupied = items.filter(
     (item) => item.operation_status === "in_service" || item.operation_status === "finishing",
@@ -91,6 +93,7 @@ export function DemoExperience() {
   const activeItems = items.filter((item) =>
     ["received", "in_service", "finishing", "ready"].includes(item.operation_status),
   );
+  const home = summarizeOperation(items, activeItems, "America/Bahia");
   const colors: Record<string, string> = {
     midnight: "#07131F",
     ocean: "#164B70",
@@ -112,12 +115,11 @@ export function DemoExperience() {
     setTheme("midnight");
     setShowServices(true);
     setShowHours(true);
-    setCapacity(2);
+    setCapacity(3);
     setServices(demoServices);
     setSelectedService("premium");
     setSelectedSlot("14:00");
     setCustomerSearch("");
-    setQueue(false);
     setPeriod("7");
     setMode("login");
     go("login");
@@ -317,7 +319,7 @@ export function DemoExperience() {
     );
 
   const nav = (
-    screen === "customers" || screen === "radar"
+    screen === "customers" || screen === "radar" || screen === "finance"
       ? "more"
       : screen === "register" || screen === "register-menu"
         ? "home"
@@ -338,7 +340,7 @@ export function DemoExperience() {
           {screen === "home" ? (
             <MerchantPageHeader
               greeting="Bom dia,"
-              name="João Santos"
+              name="Marcos Silva"
               onNotifications={() => setNotice("Nenhuma notificação.")}
             />
           ) : (
@@ -355,12 +357,9 @@ export function DemoExperience() {
         )}
         {screen === "home" && (
           <MerchantHome
-            summary={{
-              monthly: "R$ 28.400,00",
-              today: "R$ 1.280,00",
-              vehicles: "18",
-              comparison: "12% em relação ao mês anterior",
-            }}
+            summary={home.summary}
+            activities={home.activities}
+            onActivity={(item) => go(item.ready ? "operation" : "agenda")}
             opportunities={opportunities}
             onNavigate={(target) => go(target === "register" ? "register-menu" : target)}
             onOpportunity={(item) => {
@@ -397,8 +396,7 @@ export function DemoExperience() {
               variant="outline"
               className="h-14 w-full justify-start"
               onClick={() => {
-                setQueue(false);
-                go("agenda");
+                            go("agenda");
               }}
             >
               <CarFront size={20} /> Receber veículo
@@ -420,13 +418,13 @@ export function DemoExperience() {
             ))}
           </section>
         )}
-        {screen === "agenda" && (
+        {(screen === "agenda" || screen === "operation") && (
           <section className="space-y-4">
             <div className="grid grid-cols-2 gap-2">
-              <Button variant={queue ? "outline" : "default"} onClick={() => setQueue(false)}>
+              <Button variant={screen === "operation" ? "outline" : "default"} onClick={() => { go("agenda"); }}>
                 Agenda
               </Button>
-              <Button variant={queue ? "default" : "outline"} onClick={() => setQueue(true)}>
+              <Button variant={screen === "operation" ? "default" : "outline"} onClick={() => { go("operation"); }}>
                 Em operação
               </Button>
             </div>
@@ -440,7 +438,7 @@ export function DemoExperience() {
             <Button className="w-full" variant="outline" onClick={() => go("register")}>
               <Plus size={18} /> Agendar
             </Button>
-            {(queue ? activeItems : items).map((item) => (
+            {(screen === "operation" ? activeItems : items).map((item) => (
               <OperationCard
                 key={item.id + item.operation_status}
                 item={item}
@@ -449,7 +447,7 @@ export function DemoExperience() {
                 onAdvance={advance}
               />
             ))}
-            {queue && activeItems.length === 0 && (
+            {screen === "operation" && activeItems.length === 0 && (
               <p className="rounded-2xl border p-4 text-sm">Nenhum veículo em operação.</p>
             )}
           </section>
@@ -525,7 +523,7 @@ export function DemoExperience() {
               ))}
           </section>
         )}
-        {screen === "evolution" && (
+        {screen === "finance" && (
           <section className="space-y-4">
             <div className="grid grid-cols-3 gap-2">
               {["7", "30", "90"].map((p) => (
@@ -570,6 +568,7 @@ export function DemoExperience() {
             {(
               [
                 { label: "Clientes e veículos", Icon: Users, target: "customers" },
+                { label: "Financeiro", Icon: Wallet, target: "finance" },
                 { label: "Meu Symgo Connect", Icon: Globe, target: "connect" },
                 { label: "Configurar estabelecimento", Icon: CarFront, target: "business" },
                 { label: "Horários e capacidade", Icon: CalendarDays, target: "hours" },
