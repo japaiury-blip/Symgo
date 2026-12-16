@@ -44,3 +44,5 @@ D015: prévia navegável separada via ?demo=1, dados fictícios locais, login/on
 D017: proprietário aprovou Home e navegação global, implementação em componentes compartilhados e demo. Sem mudanças de banco, permissões, dados financeiros ou progresso comercial. Demais telas serão refinadas uma a uma. CI e inspeção visual no iPhone pendentes nesta anotação.
 
 D018: refinamento do menu global solicitado pelo proprietário (64px/28px), demais decisões D017 preservadas; sem avanço comercial ou alterações de backend. Revisão visual e CI da alteração pendentes nesta anotação.
+
+D019: Home operacional comum conforme referência aprovada, menu Operação no lugar de Evolução, Financeiro em Mais. Preview com fixtures coerentes 18/6/3/2, resumo autenticado usando consultas existentes autorizadas quando habilitadas, sem totais monetários; acesso visual financeiro somente owner até permissões específicas. Sem novas migrations, sem avanço de homologação comercial. CI e revisão visual pendentes nesta anotação.
