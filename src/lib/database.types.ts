@@ -286,6 +286,7 @@ export type Database = {
       services: {
         Row: {
           active: boolean
+          attendance_mode: string
           created_at: string
           duration_minutes: number
           id: string
@@ -297,6 +298,7 @@ export type Database = {
         ComputedFields: never
         Insert: {
           active?: boolean
+          attendance_mode?: string
           created_at?: string
           duration_minutes: number
           id?: string
@@ -307,6 +309,7 @@ export type Database = {
         }
         Update: {
           active?: boolean
+          attendance_mode?: string
           created_at?: string
           duration_minutes?: number
           id?: string
@@ -657,6 +660,17 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      attach_customer_vehicle: {
+        Args: {
+          p_customer_id: string
+          p_model: string
+          p_plate: string
+          p_tenant_id: string
+          p_user_id: string
+          p_vehicle_id: string
+        }
+        Returns: string
+      }
       bootstrap_merchant: {
         Args: {
           p_name: string
@@ -688,6 +702,16 @@ export type Database = {
         }
         Returns: boolean
       }
+      has_hybrid_booking_capacity: {
+        Args: {
+          p_capacity: number
+          p_end: string
+          p_start: string
+          p_tenant_id: string
+          p_vehicle_id: string
+        }
+        Returns: boolean
+      }
       read_agenda_day: {
         Args: { p_day?: string; p_tenant_id: string; p_user_id: string }
         Returns: Json
@@ -701,6 +725,10 @@ export type Database = {
           p_vehicle_id: string
         }
         Returns: number[]
+      }
+      read_customer_profile: {
+        Args: { p_customer_id: string; p_tenant_id: string; p_user_id: string }
+        Returns: Json
       }
       read_operation_queue: {
         Args: { p_tenant_id: string; p_user_id: string }
@@ -753,8 +781,21 @@ export type Database = {
         }
         Returns: boolean
       }
+      search_customers: {
+        Args: { p_query?: string; p_tenant_id: string; p_user_id: string }
+        Returns: Json
+      }
       set_attendance_mode: {
         Args: { p_mode: string; p_tenant_id: string; p_user_id: string }
+        Returns: string
+      }
+      set_service_attendance_mode: {
+        Args: {
+          p_mode: string
+          p_service_id: string
+          p_tenant_id: string
+          p_user_id: string
+        }
         Returns: string
       }
       transition_appointment: {
