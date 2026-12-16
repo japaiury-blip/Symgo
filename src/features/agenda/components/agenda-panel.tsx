@@ -38,6 +38,8 @@ import {
 
 import { attachVehicleInput, type CustomerList } from "@/features/customers/domain/customer-input";
 import { OperationCard } from "./operation-card";
+import { TrackingSharePanel } from "@/features/tracking/components/tracking-share-panel";
+import type { TrackingShare } from "@/features/tracking/domain/tracking-input";
 
 const field = "min-h-12 w-full min-w-0 rounded-xl border border-input bg-card px-3 text-base";
 
@@ -46,11 +48,15 @@ export function AgendaPanel({
   initialView = "day",
   initialForm = false,
   canConfigure = false,
+  trackingShares,
+  onTrackingShare,
 }: {
   tenantId: string;
   initialView?: "day" | "queue";
   initialForm?: boolean;
   canConfigure?: boolean;
+  trackingShares?: Record<string, TrackingShare>;
+  onTrackingShare?: (id: string, value: TrackingShare | null) => void;
 }) {
   const [day, setDay] = useState("");
   const [view, setView] = useState<"day" | "queue">(initialView);
@@ -856,7 +862,9 @@ export function AgendaPanel({
               timezone={agenda.timezone}
               busy={busy}
               onAdvance={advance}
-            />
+            >
+              {onTrackingShare && <TrackingSharePanel tenantId={tenantId} item={item} share={trackingShares?.[item.id] ?? null} setShare={(value) => onTrackingShare(item.id, value)} />}
+            </OperationCard>
           ))}
         </>
       )}
@@ -902,7 +910,9 @@ export function AgendaPanel({
               timezone={agenda.timezone}
               busy={busy}
               onAdvance={advance}
-            />
+            >
+              {onTrackingShare && <TrackingSharePanel tenantId={tenantId} item={item} share={trackingShares?.[item.id] ?? null} setShare={(value) => onTrackingShare(item.id, value)} />}
+            </OperationCard>
           ))}
         </>
       )}
