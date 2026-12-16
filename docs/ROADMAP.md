@@ -61,3 +61,5 @@ D023: reserva multi-serviço implementada no banco e integrada em código, snaps
 D024: base de tracking individual, SQL e API/UI, link/cópia/QR/WhatsApp manual e demo. SQL PASS; CI e lock em validação; ainda não homologado, flags desligadas. Gates em TRACKING.md. Próximo reforçar tracking e desenvolver venda/comanda/caixa; estoque e Connect loja depois.
 
 D025: tracking frontend validado (41 testes), QR reintroduzido aguardando lock/CI. Base de venda/comanda e ledger manual implementada/testada no banco; API/UI e demo em validação. Não contar fase 4 completa. Próximo: finalizar QR e CI, recuperação/lista de vendas, permissões/estorno UI, caixa por turno, depois estoque. Flags e publicação desligadas.
+
+D026: interface de estorno manual integral e cancelamento restrita a owner, reutilizando RPCs D025; validação e confirmação de motivo, testes de entrada adicionados. CI estrito D025 aprovado; CI D026 a confirmar. Próximo: recuperação de comandas/lista autorizada, gestão de permissão da equipe e caixa por turno. Sem incremento percentual ou homologação.
