@@ -247,7 +247,11 @@ export const receiveWalkIn = createServerFn({ method: "POST" })
         p_service_ids: data.serviceIds,
       });
       if (response.error?.code === "23514")
-        return { ok: false, message: "Confira o modo de atendimento e se o veículo já está na fila ou tem reserva hoje." };
+        return {
+          ok: false,
+          message:
+            "Confira o modo de atendimento e se o veículo já está na fila ou tem reserva hoje.",
+        };
       if (response.error || !response.data) return { ok: false, message: unavailable };
       return { ok: true, value: response.data };
     } catch {
