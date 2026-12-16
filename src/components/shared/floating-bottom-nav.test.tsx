@@ -9,6 +9,8 @@ describe("FloatingBottomNav", () => {
     render(<FloatingBottomNav active="home" onNavigate={vi.fn()} />);
     expect(screen.getByRole("button", { name: "Início" })).toHaveAttribute("aria-current", "page");
     expect(screen.getAllByRole("button")).toHaveLength(5);
+    expect(screen.getByRole("button", { name: "Registrar" })).toHaveTextContent(/^$/);
+    expect(screen.getByRole("button", { name: "Registrar" })).toHaveClass("symgo-nav-plus");
   });
 
   it("dispatches navigation without coupling to the router", () => {
