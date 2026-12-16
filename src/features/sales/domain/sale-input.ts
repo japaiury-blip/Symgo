@@ -30,7 +30,21 @@ export const paymentInput = z.object({
   method: paymentMethod,
   amountCents: cents.min(1),
 });
+const correctionReason = z.string().trim().min(3).max(240);
+export const reversePaymentInput = z.object({
+  tenantId: uuid,
+  saleId: uuid,
+  paymentId: uuid,
+  requestId: uuid,
+  reason: correctionReason,
+});
+export const voidSaleInput = z.object({
+  tenantId: uuid,
+  saleId: uuid,
+  reason: correctionReason,
+});
 export const saleProjection = z.object({
+  can_manage: z.boolean().optional(),
   id: uuid,
   work_order_id: uuid.nullable(),
   status: z.enum(["open", "voided"]),
