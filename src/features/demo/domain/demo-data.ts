@@ -8,14 +8,38 @@ export const demoServices = [
 ];
 
 const examples = [
-  { vehicle: "Toyota Corolla", hour: 10, minute: 0, service: "Lavagem completa", state: "scheduled" },
+  {
+    vehicle: "Toyota Corolla",
+    hour: 10,
+    minute: 0,
+    service: "Lavagem completa",
+    state: "scheduled",
+  },
   { vehicle: "Honda Civic", hour: 8, minute: 0, service: "Lavagem completa", state: "ready" },
   { vehicle: "Jeep Compass", hour: 9, minute: 0, service: "Lavagem premium", state: "in_service" },
   { vehicle: "Fiat Strada", hour: 9, minute: 15, service: "Lavagem completa", state: "in_service" },
-  { vehicle: "Hyundai HB20", hour: 9, minute: 30, service: "Lavagem completa", state: "in_service" },
+  {
+    vehicle: "Hyundai HB20",
+    hour: 9,
+    minute: 30,
+    service: "Lavagem completa",
+    state: "in_service",
+  },
   { vehicle: "VW Polo", hour: 8, minute: 30, service: "Lavagem completa", state: "ready" },
-  ...[11, 12, 13, 14, 15].map((hour) => ({ vehicle: "Veículo " + hour, hour, minute: 0, service: "Lavagem completa", state: "scheduled" as const })),
-  ...Array.from({ length: 7 }, (_, index) => ({ vehicle: "Veículo " + (index + 1), hour: 7 + Math.floor(index / 3), minute: (index % 3) * 15, service: "Lavagem completa", state: "delivered" as const })),
+  ...[11, 12, 13, 14, 15].map((hour) => ({
+    vehicle: "Veículo " + hour,
+    hour,
+    minute: 0,
+    service: "Lavagem completa",
+    state: "scheduled" as const,
+  })),
+  ...Array.from({ length: 7 }, (_, index) => ({
+    vehicle: "Veículo " + (index + 1),
+    hour: 7 + Math.floor(index / 3),
+    minute: (index % 3) * 15,
+    service: "Lavagem completa",
+    state: "delivered" as const,
+  })),
 ] as const;
 
 export const demoAppointments: AppointmentItem[] = examples.map((item, index) => {
