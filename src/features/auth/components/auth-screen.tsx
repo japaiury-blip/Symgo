@@ -16,6 +16,7 @@ type AuthScreenProps = {
   busy?: boolean;
   error?: string;
   notice?: string;
+  demonstration?: boolean;
 };
 
 const titles: Record<AuthMode, string> = {
@@ -61,6 +62,7 @@ export function AuthScreen({
   busy = false,
   error,
   notice,
+  demonstration = false,
 }: AuthScreenProps) {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -101,7 +103,9 @@ export function AuthScreen({
               <input
                 name="email"
                 type="email"
-                autoComplete="email"
+                autoComplete={demonstration ? "off" : "email"}
+                defaultValue={demonstration ? "demo@example.invalid" : undefined}
+                readOnly={demonstration}
                 placeholder="E-mail"
                 required
                 disabled={busy}
@@ -118,7 +122,9 @@ export function AuthScreen({
                 id="auth-password"
                 name="password"
                 type={showPassword ? "text" : "password"}
-                autoComplete={mode === "login" ? "current-password" : "new-password"}
+                autoComplete={demonstration ? "off" : mode === "login" ? "current-password" : "new-password"}
+                defaultValue={demonstration ? "demo-only-1234" : undefined}
+                readOnly={demonstration}
                 minLength={mode === "login" ? 1 : 12}
                 maxLength={128}
                 placeholder="Senha"
