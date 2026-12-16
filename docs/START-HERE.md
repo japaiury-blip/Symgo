@@ -22,3 +22,6 @@ Antes de editar, inspecione a branch, commits e arquivos vigentes; consulte docu
 
 ## Atualização da auditoria inicial
 Tela placeholder externa e telemetria de erro do root retiradas; .env protegido por gitignore; wrapper SSR sem capturador global; CSRF preservado. Build e testes pendentes por limitação de rede/Bun. Ler BASELINE-AUDIT antes de iniciar implementação; manter wrapper de build até validação comparativa.
+
+## Atualização D005
+Fundação visual em src/components/shared e src/styles.css; rota / apenas prévia interna. Política de cache src/lib/query-policy.ts; PWA mínima public/manifest.webmanifest, offline.html, sw.js e src/lib/pwa.ts. CI .github/workflows/foundation-ci.yml criado, sem deploy. Reproduzir testes isolados com Node 22+: node --experimental-strip-types scripts/verify-foundation.mjs. Os 15 asserts passaram em cópias conferidas pelos hashes Git dos arquivos centrais; CI completo não confirmado. Ler D005 antes de avançar; não criar Auth/rotas privadas sem isolamento e testes.
