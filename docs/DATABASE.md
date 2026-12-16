@@ -41,3 +41,6 @@ D025: sales, sale_items, manual_payment_entries, can_receive_payments explícito
 
 ## D028 — financeiro simplificado
 Migration 20261216160114_simple_finance_entries aplicada e versionada. finance_manual_entries RLS deny-default, service_role SELECT/INSERT apenas, FK tenant/actor/reversal, request UUID, correções append-only. read_finance_month soma ledger manual e manual_payment_entries sem duplicar; limites mensais locais, paginação 30, total independente da página. add_finance_entry/reverse_finance_entry/read_finance_month server-only, owner revalidado pelo require_sale_access. Suite supabase/tests/simple_finance_entries.sql e D025 PASS. Nenhuma flag ativada. Ver FINANCE.md e D028 para gates.
+
+## D029
+Migration 20261216160616_simple_stock_foundation; stock_items, stock_movements, RLS deny default, FK tenant, ledger append-only e RPCs owner-only. Ver STOCK.md e D029. Testes SQL estoque e regressão financeira PASS. Índice FK reversão financeira adicionado.
