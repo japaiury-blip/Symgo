@@ -16,6 +16,12 @@ import {
   vehicleLookupInput,
   type AgendaDay,
   type VehicleChoice,
+  operationQueue,
+  operationQueueInput,
+  transitionInput,
+  operationState,
+  type OperationQueue,
+  type OperationState,
 } from "../domain/agenda-input";
 
 const unavailable = "Não foi possível concluir. Tente novamente.";
@@ -173,6 +179,48 @@ export const createAppointment = createServerFn({ method: "POST" })
         return { ok: false, message: "Horário indisponível. Consulte novamente." };
       if (result.error || !result.data) return { ok: false, message: unavailable };
       return { ok: true, value: result.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const loadOperationQueue = createServerFn({ method: "POST" })
+  .inputValidator(operationQueueInput)
+  .handler(async ({ data }): Promise<Result<OperationQueue>> => {
+    try {
+      const { server, userId } = await staffContext(data.tenantId);
+      const response = await server.rpc("read_operation_queue", {
+        p_tenant_id: data.tenantId,
+        p_user_id: userId,
+      });
+      const parsed = operationQueue.safeParse(response.data);
+      if (response.error || !parsed.success) return { ok: false, message: unavailable };
+      return { ok: true, value: parsed.data };
+    } catch {
+      return { ok: false, message: unavailable };
+    }
+  });
+
+export const advanceAppointment = createServerFn({ method: "POST" })
+  .inputValidator(transitionInput)
+  .handler(async ({ data }): Promise<Result<OperationState>> => {
+    try {
+      const { server, userId } = await staffContext(data.tenantId);
+      const response = await server.rpc("transition_appointment", {
+        p_tenant_id: data.tenantId,
+        p_user_id: userId,
+        p_appointment_id: data.appointmentId,
+        p_request_id: data.requestId,
+        p_expected: data.expected,
+        p_next: data.next,
+        p_reason: data.reason,
+      });
+      if (response.error?.code === "23514") {
+        return { ok: false, message: "Etapa indisponível. Confira a ocupação e atualize a agenda." };
+      }
+      const parsed = operationState.safeParse(response.data);
+      if (response.error || !parsed.success) return { ok: false, message: unavailable };
+      return { ok: true, value: parsed.data };
     } catch {
       return { ok: false, message: unavailable };
     }
