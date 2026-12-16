@@ -22,7 +22,13 @@ export type AuthState =
   | {
       kind: "signed-in";
       onboarding: boolean;
-      tenants: { id: string; name: string; slug: string; role: string; completedSteps: string[] | null }[];
+      tenants: {
+        id: string;
+        name: string;
+        slug: string;
+        role: string;
+        completedSteps: string[] | null;
+      }[];
     }
   | { kind: "error" };
 
