@@ -64,7 +64,9 @@ describe("isolated visual demonstration", () => {
     fireEvent.click(screen.getAllByRole("button", { name: "Visualizar acompanhamento" })[0]!);
     expect(screen.getByRole("heading", { name: "Andamento do serviço" })).toBeInTheDocument();
     expect(screen.getByText("Total contratado")).toBeInTheDocument();
-    expect(screen.getByText("Prévia do cliente, sem link real ou envio de mensagem.")).toBeInTheDocument();
+    expect(
+      screen.getByText("Prévia do cliente, sem link real ou envio de mensagem."),
+    ).toBeInTheDocument();
   });
   it("opens the first onboarding screen on simulated signup", () => {
     vi.spyOn(window, "scrollTo").mockImplementation(() => {});
