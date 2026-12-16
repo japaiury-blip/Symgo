@@ -1,0 +1,19 @@
+# START HERE — Symgo
+Atualizado em 15/12/2026. Leia AGENTS.md na raiz antes de qualquer ação.
+
+## Estado verificado
+Repositório japaiury-blip/Symgo; branch de trabalho lab/foundation criada a partir de main. Base original cee9a291dc9237276b226be6d3325eec31f42b7d. O GitHub foi criado/vinculado pelo Lovable; o Supabase externo será integrado por nós, não pelo Lovable. Projeto Supabase Symgo previamente consultado: ativo, região São Paulo, PostgreSQL 17.12 e schema public sem tabelas naquele momento. Confirme o projeto na conta autorizada por nome e referência antes de qualquer alteração; não grave credenciais no repositório.
+Main contém template React 19/TypeScript/TanStack Start, Tailwind 4, Radix/shadcn, Zod, React Query, Vitest e Bun lockfile; rota inicial placeholder. O README original refere-se a uma calculadora, não ao produto real. Nenhuma feature comercial implementada/verificada nesta etapa.
+A inspeção anterior apontou repo público e app Lovable publicado; não autoriza mudança de visibilidade/publicação. Não tocar no Lovable. Nenhuma imagem gerada.
+
+## Ordem de leitura
+1. AGENTS.md: restrições e definição de pronto.
+2. PRODUCT.md: escopo e regras.
+3. SCREEN-MAP.md: inventário de telas, fluxos e aceite.
+4. DESIGN-SYSTEM.md: visual aprovado e componentes.
+5. ARCHITECTURE.md: fronteiras, PWA, dados, performance.
+6. SECURITY.md: ameaça, autorização, privacidade e testes.
+7. ROADMAP.md e DECISIONS.md: status e próximo passo.
+
+## Continuação
+Antes de editar, inspecione a branch, commits e arquivos vigentes; consulte documentação oficial para versões e integrações. Não assumir que o protótipo do chat é código de produção. A primeira entrega após documentação será fundação visual, componentes e configuração do backend externo em ambiente isolado. Não avançar para produção sem gates. Reportar o que foi feito e o que realmente foi testado.
