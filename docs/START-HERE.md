@@ -1,5 +1,8 @@
 # START HERE — Symgo
-Atualizado em 15/12/2026. Leia AGENTS.md na raiz antes de qualquer ação.
+Atualizado em 16/12/2026. Leia AGENTS.md na raiz antes de qualquer ação.
+
+## Prioridade vigente D020
+Leia [HYBRID-PRODUCT.md](HYBRID-PRODUCT.md) antes de continuar. O proprietário aprovou a operação híbrida e o escopo ampliado (CRM, tracking, estoque, loja, pagamentos, inteligência). Preservar Home D019, menu D018/D019 e restrições AGENTS. Próxima fatia: migrar modelo de reserva para atendimento independente com reserva opcional, entrada espontânea e fila única. Não implementar módulos dependentes sobre o modelo legado; não apagar dados, não habilitar flags nem publicar sem gates. CI estrito D019 49771812534 confirmado aprovado. D020 é documentação e planejamento, não migração aplicada.
 
 ## Estado verificado
 Repositório japaiury-blip/Symgo; branch oficial de trabalho main; lab/foundation é histórico da fundação, incorporado por fast-forward. Base original cee9a291dc9237276b226be6d3325eec31f42b7d. O GitHub foi criado/vinculado pelo Lovable; o Supabase externo será integrado por nós, não pelo Lovable. Projeto Supabase Symgo previamente consultado: ativo, região São Paulo, PostgreSQL 17.12 e schema public sem tabelas naquele momento. Confirme o projeto na conta autorizada por nome e referência antes de qualquer alteração; não grave credenciais no repositório.
