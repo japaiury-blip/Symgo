@@ -27,3 +27,6 @@ Gates: testes negativos obrigatórios, RLS/advisors revisados, nenhuma vulnerabi
 
 ## D007 — fronteira inicial implementada
 RLS e grants mínimos nas três tabelas comerciais, sem escrita de clientes; membros ativos só leem suas memberships, tenants ativos vinculados e onboarding owner/manager; usuário anônimo ou autenticado anon não obtém acesso. Teste SQL com role e claims simulados validou 11 asserts, não equivale a sessão real ou teste HTTP Data API. Suspensão não deve ser inferida de membership isolada. Dois avisos de EXECUTE no event_trigger RLS preexistente corrigidos por revoke, trigger mantido; advisors segurança/performance retornaram vazio. Ver DATABASE.md; ainda falta autenticação, controle admin, JWT/sessão real, autorização de mutações, storage, rate-limit, LGPD operacional e auditoria de produção.
+
+## D009 — sessão inicial
+Implementação server-only com getUser, cookies HttpOnly, host-only, SameSite=Lax/Secure HTTPS, PKCE, origem exata e no-store. Nenhum service_role utilizado. A autorização de leitura usa RLS e vínculo retornado; AuthGate é UX, não substitui autorização server-side. Signup/Google desabilitados por padrão; verificar controles reais do provedor, SMTP, rate limit, redirect allowlist, CSRF, cookie injection cross-subdomain, revogação/refresh e recovery em dispositivo. Sem operação comercial de escrita. Ver AUTH.md.
