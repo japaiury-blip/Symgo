@@ -53,6 +53,11 @@ export function DemoExperience() {
     setShowHours(true);
     setCapacity(2);
     setServices(demoServices);
+    setSelectedService("premium");
+    setSelectedSlot("14:00");
+    setCustomerSearch("");
+    setQueue(false);
+    setPeriod("7");
     setMode("login");
     go("login");
   }
@@ -90,7 +95,7 @@ export function DemoExperience() {
     <>{banner}<AppShell>
       <Button variant="ghost" onClick={() => go("more")}><ArrowLeft size={18} /> Voltar ao painel</Button>
       <div className="mt-3 overflow-hidden rounded-3xl border bg-card">
-        <header className="space-y-4 px-6 py-10 text-center text-white" style={{ background: colors[theme] ?? colors.midnight }}>
+        <header className="space-y-4 px-6 py-10 text-center text-white" style={{ background: colors[theme] ?? colors["midnight"] }}>
           <div className="mx-auto grid size-20 place-items-center rounded-full border border-white/30"><CarFront size={36} strokeWidth={1.4} /></div>
           <h1 className="text-3xl font-light">{name}</h1>
           <p className="text-sm">{bio}</p>
