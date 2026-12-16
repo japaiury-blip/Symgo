@@ -38,6 +38,7 @@ export const readAuthState = createServerFn({ method: "GET" }).handler(
       const roles = new Map(memberships.data.map((row) => [row.tenant_id, row.role]));
       return {
         kind: "signed-in",
+        onboarding: config.onboarding,
         tenants: tenants.data.flatMap((row) => {
           const role = roles.get(row.id);
           return role ? [{ ...row, role }] : [];
