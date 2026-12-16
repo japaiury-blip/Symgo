@@ -1,8 +1,6 @@
 export function canRegisterServiceWorker(): boolean {
   return (
-    typeof window !== "undefined" &&
-    window.isSecureContext &&
-    "serviceWorker" in window.navigator
+    typeof window !== "undefined" && window.isSecureContext && "serviceWorker" in window.navigator
   );
 }
 
