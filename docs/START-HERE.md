@@ -49,3 +49,6 @@ Ler AGENDA.md e final de DECISIONS. Migrations clientes/veículos/agenda já apl
 
 ## D014
 CI estrito D013 aprovado. Ciclo operacional e fila ativa implementados, migration e teste SQL versionados. Ler AGENDA.md e D014. Confirmar CI e restaurar workflow estrito; manter flags desligadas. Próximo: reagendamento, clientes completos, pagamentos separados e homologação real.
+
+## D015
+Modo demonstração explícito via /?demo=1, isolado do AuthGate e banco. DemoExperience em src/features/demo, componentes aprovados reutilizados. Não usar dados reais; não publicar demo como versão comercial. Ver decisão D015, validar CI e preview; retomar módulos reais após feedback visual.
