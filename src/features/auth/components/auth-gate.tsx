@@ -238,7 +238,7 @@ export function AuthGate({
           key={selected.id + step}
           tenantId={selected.id}
           step={step}
-          attendanceMode={selected.attendanceMode}
+          {...(selected.attendanceMode ? { attendanceMode: selected.attendanceMode } : {})}
           busy={busy}
           error={error}
           onSubmit={saveOperation}
