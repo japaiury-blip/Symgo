@@ -14,6 +14,67 @@ export type Database = {
   }
   public: {
     Tables: {
+      appointments: {
+        Row: {
+          created_at: string
+          customer_id: string
+          ends_at: string
+          id: string
+          price_cents: number
+          request_id: string
+          service_id: string
+          service_name: string
+          starts_at: string
+          status: string
+          tenant_id: string
+          vehicle_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_id: string
+          ends_at: string
+          id?: string
+          price_cents: number
+          request_id: string
+          service_id: string
+          service_name: string
+          starts_at: string
+          status?: string
+          tenant_id: string
+          vehicle_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          ends_at?: string
+          id?: string
+          price_cents?: number
+          request_id?: string
+          service_id?: string
+          service_name?: string
+          starts_at?: string
+          status?: string
+          tenant_id?: string
+          vehicle_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "appointments_tenant_id_customer_id_vehicle_id_fkey"
+            columns: ["tenant_id", "customer_id", "vehicle_id"]
+            isOneToOne: false
+            referencedRelation: "vehicles"
+            referencedColumns: ["tenant_id", "customer_id", "id"]
+          },
+          {
+            foreignKeyName: "appointments_tenant_id_service_id_fkey"
+            columns: ["tenant_id", "service_id"]
+            isOneToOne: false
+            referencedRelation: "services"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
       business_hours: {
         Row: {
           closes_minute: number
@@ -129,6 +190,39 @@ export type Database = {
             foreignKeyName: "connect_publications_tenant_id_fkey"
             columns: ["tenant_id"]
             isOneToOne: true
+            referencedRelation: "tenants"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
+      customers: {
+        Row: {
+          created_at: string
+          id: string
+          name: string
+          phone: string | null
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          id?: string
+          name: string
+          phone?: string | null
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          id?: string
+          name?: string
+          phone?: string | null
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "customers_tenant_id_fkey"
+            columns: ["tenant_id"]
+            isOneToOne: false
             referencedRelation: "tenants"
             referencedColumns: ["id"]
           },
@@ -294,6 +388,42 @@ export type Database = {
         }
         Relationships: []
       }
+      vehicles: {
+        Row: {
+          created_at: string
+          customer_id: string
+          id: string
+          model: string
+          plate: string
+          tenant_id: string
+        }
+        ComputedFields: never
+        Insert: {
+          created_at?: string
+          customer_id: string
+          id?: string
+          model: string
+          plate: string
+          tenant_id: string
+        }
+        Update: {
+          created_at?: string
+          customer_id?: string
+          id?: string
+          model?: string
+          plate?: string
+          tenant_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "vehicles_tenant_id_customer_id_fkey"
+            columns: ["tenant_id", "customer_id"]
+            isOneToOne: false
+            referencedRelation: "customers"
+            referencedColumns: ["tenant_id", "id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -308,7 +438,42 @@ export type Database = {
         }
         Returns: string
       }
+      create_manual_appointment: {
+        Args: {
+          p_customer_id: string
+          p_day: string
+          p_request_id: string
+          p_service_id: string
+          p_start_minute: number
+          p_tenant_id: string
+          p_user_id: string
+          p_vehicle_id: string
+        }
+        Returns: string
+      }
+      has_appointment_capacity: {
+        Args: {
+          p_capacity: number
+          p_end: string
+          p_start: string
+          p_tenant_id: string
+        }
+        Returns: boolean
+      }
       read_published_connect: { Args: { p_slug: string }; Returns: Json }
+      register_customer_vehicle: {
+        Args: {
+          p_customer_id: string
+          p_model: string
+          p_name: string
+          p_phone: string
+          p_plate: string
+          p_tenant_id: string
+          p_user_id: string
+          p_vehicle_id: string
+        }
+        Returns: string
+      }
       save_initial_connect: {
         Args: {
           p_address: string
