@@ -22,3 +22,6 @@ Etapas 2 e 3 implementadas em OperationSetup com formulário mobile, dias seleci
 
 ## D012 — configuração inicial do Connect
 Etapa 4 adicionada: bio opcional, quatro temas fixos, visibilidade de catálogo/horários, WhatsApp e endereço comercial opcionais, prévia privada. Salvar rascunho grava connect_profiles e passo connect atomicamente, nunca publica. AuthGate retoma a etapa quando horas/serviços estão concluídos e Connect pendente. Após salvar, segue preview interno; first_action ainda não é concluída. Assets, edição posterior, blocos avançados, publicação explícita, página pública e agenda seguem pendentes. Endereço .symgo.com ilustrativo. Não confundir prévia de blocos com catálogo renderizado real.
+
+## D013 — primeira ação
+Reserva manual válida agora registra first_action atomicamente após Connect configurado. AgendaPanel permite busca/cadastro inicial e consulta de slots. Não marcar automaticamente por visitar tela, não criar dados fictícios, não contar receita. Retomada lê progresso persistido. Falta homologação real e checklist contextual na Home, instalação e notificações.
